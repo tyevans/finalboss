@@ -1,0 +1,35 @@
+# Final Boss API Requirements
+
+# FastAPI and web framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Database
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+alembic==1.12.1
+
+# Authentication
+python-keycloak==3.7.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Data validation and serialization
+pydantic[email]==2.5.0
+pydantic-settings==2.1.0
+
+# HTTP client for testing
+requests==2.31.0
+
+# Logging and utilities
+python-dotenv==1.0.0
+
+# Development and testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2
+
+# Type checking
+mypy==1.7.1
+types-requests==2.31.0.10

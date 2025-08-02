@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # Database service (shared by app and keycloak)
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: finalboss
+      POSTGRES_USER: finalboss
+      POSTGRES_PASSWORD: finalboss_password
+      # Additional databases for keycloak
+      POSTGRES_MULTIPLE_DATABASES: finalboss,keycloak
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-database.sh:/docker-entrypoint-initdb.d/init-database.sh:ro
+    networks:
+      - finalboss-network
+
+  # Optional: Admin interface for database
+  adminer:
+    image: adminer:4.8.1
+    ports:
+      - "9081:8080"
+    depends_on:
+      - db
+    networks:
+      - finalboss-network
+
+volumes:
+  postgres_data:
+
+networks:
+  finalboss-network:
+    driver: bridge

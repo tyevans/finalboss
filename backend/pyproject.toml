@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "finalboss-api"
+version = "0.1.0"
+description = ""
+authors = ["Ty Evans <tyler@poorlythoughtout.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.116.1"
+uvicorn = {version = "^0.35.0", extras = ["standard"]}
+python-jose = {version = "^3.5.0", extras = ["cryptography"]}
+python-keycloak = "^5.7.0"
+python-multipart = "^0.0.20"
+pydantic-settings = "^2.10.1"
+requests = "^2.32.4"
+python-dotenv = "^1.1.1"
+redis = "^6.2.0"
+psycopg2-binary = "^2.9.10"
+sqlalchemy = "^2.0.42"
+alembic = "^1.16.4"
+pydantic = {version = "^2.11.7", extras = ["email"]}
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,18 @@
+/* ==============================================
+   BASE STYLES - GLOBAL FOUNDATION
+   ============================================== */
+
+/* Import Design System */
+@import './design-system.css';
+
+/* Import Component Styles */
+@import './reset.css';
+@import './typography.css';
+@import './layout.css';
+@import './forms.css';
+@import './cards.css';
+@import './components.css';
+@import './navigation.css';
+@import './states.css';
+@import './modals.css';
+@import './responsive.css';

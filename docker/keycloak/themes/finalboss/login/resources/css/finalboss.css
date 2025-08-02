@@ -1,0 +1,845 @@
+/* ==============================================
+   FINAL BOSS KEYCLOAK THEME
+   Based on Final Boss Design System
+   ============================================== */
+
+/* Import our design system variables */
+:root {
+  /* Color Palette from Final Boss Design System */
+  --color-primary-50: #f0f4ff;
+  --color-primary-100: #e0e9ff;
+  --color-primary-200: #c7d8ff;
+  --color-primary-300: #a5bcff;
+  --color-primary-400: #8b97ff;
+  --color-primary-500: #667eea;
+  --color-primary-600: #5b6cd6;
+  --color-primary-700: #4f58c0;
+  --color-primary-800: #4145a0;
+  --color-primary-900: #393e7a;
+
+  --color-secondary-500: #764ba2;
+
+  /* Accent Colors */
+  --color-accent-orange: #feca57;
+  --color-accent-red: #ff6b6b;
+  --color-accent-blue: #48cae4;
+  --color-accent-pink: #f38ba8;
+
+  /* Dark Theme Colors */
+  --color-dark-800: #1e293b;
+  --color-dark-900: #0f172a;
+
+  /* Background Gradients */
+  --gradient-primary: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-secondary-500) 100%);
+  --gradient-dark: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+  --gradient-accent-alt: linear-gradient(45deg, var(--color-accent-red), var(--color-accent-orange), var(--color-accent-blue), var(--color-accent-pink));
+
+  /* Typography */
+  --font-family-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  
+  /* Spacing */
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Border Radius */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Glass Effect */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-blur: blur(10px);
+
+  /* Shadows */
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+/* Global styles */
+body {
+  font-family: var(--font-family-primary) !important;
+  background: var(--gradient-dark) !important;
+  color: white !important;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Main login container */
+.login-pf {
+  background: var(--gradient-dark) !important;
+  min-height: 100vh;
+}
+
+.login-pf body {
+  background: transparent !important;
+}
+
+/* Card styling */
+.card-pf {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-xl) !important;
+  color: white !important;
+  max-width: 420px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+
+.login-pf-page .card-pf {
+  margin-top: 8vh !important;
+  margin-bottom: 2vh !important;
+}
+
+.login-pf-page {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 100vh !important;
+  padding: var(--space-4) !important;
+}
+
+/* Header styling */
+#kc-header {
+  background: transparent !important;
+  color: white !important;
+  text-align: center !important;
+  padding: var(--space-4) 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.login-pf-header {
+  padding: var(--space-6) var(--space-6) var(--space-4) var(--space-6) !important;
+  text-align: center !important;
+}
+
+#kc-page-title {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+#kc-header-wrapper {
+  font-size: 2rem !important;
+  font-weight: 900 !important;
+  background: var(--gradient-accent-alt);
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 3s ease-in-out infinite alternate;
+  margin-top: var(--space-4) !important;
+  margin-bottom: var(--space-4) !important;
+}
+
+.kc-logo-text {
+  background-image: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--space-1) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.kc-logo-text::before {
+  content: "🎮";
+  font-size: 2.5rem;
+  filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Form styling */
+#kc-form {
+  padding: 0 var(--space-6) var(--space-6) var(--space-6) !important;
+}
+
+#kc-form-wrapper {
+  width: 100% !important;
+}
+
+.form-group {
+  margin-bottom: var(--space-4) !important;
+  position: relative !important;
+}
+
+.form-group:last-of-type {
+  margin-bottom: var(--space-6) !important;
+}
+
+/* Password form group specific styling */
+.form-group:has(input[type="password"]) {
+  margin-bottom: var(--space-4) !important;
+}
+
+.form-group .pf-c-input-group {
+  margin-top: var(--space-2) !important;
+}
+
+/* Content area */
+#kc-content {
+  padding: 0 !important;
+}
+
+/* Input styling */
+.form-control, .pf-c-form-control {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-md) !important;
+  color: white !important;
+  padding: var(--space-3) var(--space-4) !important;
+  font-size: 0.875rem !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: var(--glass-blur) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: auto !important;
+  min-height: 42px !important;
+}
+
+.form-control:focus, .pf-c-form-control:focus {
+  outline: none !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.form-control::placeholder, .pf-c-form-control::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Input group styling for password field */
+.pf-c-input-group {
+  display: flex !important;
+  width: 100% !important;
+  position: relative !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+.pf-c-input-group .pf-c-form-control {
+  flex: 1 !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-right: none !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  margin: 0 !important;
+}
+
+.pf-c-input-group .pf-c-form-control:focus {
+  outline: none !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  z-index: 2 !important;
+}
+
+.pf-c-input-group .pf-c-button {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-left: none !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  padding: 0 var(--space-3) !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.3s ease !important;
+  cursor: pointer !important;
+  backdrop-filter: var(--glass-blur) !important;
+  margin: 0 !important;
+}
+
+.pf-c-input-group .pf-c-button:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  border-color: var(--color-primary-500) !important;
+}
+
+.pf-c-input-group .pf-c-button:focus {
+  outline: none !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2) !important;
+  z-index: 3 !important;
+}
+
+.pf-c-input-group .pf-c-button i {
+  font-size: 0.875rem !important;
+}
+
+/* Fix for input group focus state */
+.pf-c-input-group:focus-within {
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+/* Password field specific styling */
+input[type="password"] {
+  font-family: var(--font-family-primary) !important;
+  letter-spacing: normal !important;
+}
+
+/* Password input in input group */
+.pf-c-input-group input[type="password"] {
+  font-family: var(--font-family-primary) !important;
+  letter-spacing: normal !important;
+}
+
+/* Standalone password field (without toggle button) */
+input[type="password"]:not(.pf-c-input-group input) {
+  border-radius: var(--radius-md) !important;
+  width: 100% !important;
+}
+
+/* Password visibility toggle button styling */
+.pf-c-input-group .pf-c-button[aria-label*="password"], 
+.pf-c-input-group .pf-c-button[title*="password"],
+.pf-c-input-group button[onclick*="password"],
+.pf-c-input-group .password-visibility-toggle {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-left: none !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: var(--glass-blur) !important;
+  cursor: pointer !important;
+}
+
+.pf-c-input-group .pf-c-button[aria-label*="password"]:hover,
+.pf-c-input-group .pf-c-button[title*="password"]:hover,
+.pf-c-input-group button[onclick*="password"]:hover,
+.pf-c-input-group .password-visibility-toggle:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  border-color: var(--color-primary-500) !important;
+}
+
+/* Ensure password confirmation fields match */
+input[name="password-confirm"], 
+input[name="password-new"], 
+input[name="password-old"],
+input[id*="password"],
+input[name*="password"] {
+  font-family: var(--font-family-primary) !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-md) !important;
+  color: white !important;
+  padding: var(--space-3) var(--space-4) !important;
+  font-size: 0.875rem !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: var(--glass-blur) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 42px !important;
+}
+
+input[name="password-confirm"]:focus,
+input[name="password-new"]:focus,
+input[name="password-old"]:focus,
+input[id*="password"]:focus,
+input[name*="password"]:focus {
+  outline: none !important;
+  border-color: var(--color-primary-500) !important;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Fix for password fields in input groups on older Keycloak versions */
+.input-group {
+  display: flex !important;
+  width: 100% !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden !important;
+}
+
+.input-group input[type="password"] {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-right: none !important;
+  flex: 1 !important;
+}
+
+.input-group .input-group-addon,
+.input-group-btn {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-left: none !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  padding: var(--space-3) !important;
+  min-width: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  backdrop-filter: var(--glass-blur) !important;
+}
+
+/* Label styling */
+.control-label, .pf-c-form__label, .pf-c-form__label-text {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  margin-bottom: var(--space-2) !important;
+  display: block !important;
+}
+
+/* Button styling */
+.btn-primary, .pf-c-button.pf-m-primary {
+  background: var(--gradient-primary) !important;
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  padding: var(--space-3) var(--space-6) !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  transition: all 0.3s ease !important;
+  width: 100% !important;
+  margin-top: var(--space-4) !important;
+  color: white !important;
+  cursor: pointer !important;
+  min-height: 42px !important;
+}
+
+.btn-primary:hover, .pf-c-button.pf-m-primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-lg) !important;
+  filter: brightness(1.1) !important;
+}
+
+.btn-primary:active, .pf-c-button.pf-m-primary:active {
+  transform: translateY(0) !important;
+}
+
+.btn-lg {
+  padding: var(--space-4) var(--space-6) !important;
+  font-size: 1rem !important;
+  min-height: 48px !important;
+}
+
+/* Secondary button styling */
+.btn-default, .btn-link {
+  background: transparent !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-md) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  padding: var(--space-2) var(--space-4) !important;
+  font-size: 0.75rem !important;
+  transition: all 0.3s ease !important;
+  text-decoration: none !important;
+}
+
+.btn-default:hover, .btn-link:hover {
+  background: var(--glass-bg) !important;
+  color: white !important;
+  border-color: var(--color-primary-500) !important;
+}
+
+/* Alert styling */
+.alert {
+  border-radius: var(--radius-md) !important;
+  border: none !important;
+  backdrop-filter: var(--glass-blur) !important;
+  margin-bottom: var(--space-4) !important;
+}
+
+.alert-error {
+  background: rgba(255, 107, 107, 0.2) !important;
+  color: #ff6b6b !important;
+  border: 1px solid rgba(255, 107, 107, 0.3) !important;
+}
+
+.alert-warning {
+  background: rgba(254, 202, 87, 0.2) !important;
+  color: #feca57 !important;
+  border: 1px solid rgba(254, 202, 87, 0.3) !important;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.2) !important;
+  color: rgb(34, 197, 94) !important;
+  border: 1px solid rgba(34, 197, 94, 0.3) !important;
+}
+
+.alert-info {
+  background: rgba(72, 202, 228, 0.2) !important;
+  color: #48cae4 !important;
+  border: 1px solid rgba(72, 202, 228, 0.3) !important;
+}
+
+/* Link styling */
+a {
+  color: var(--color-primary-400) !important;
+  text-decoration: none !important;
+  transition: color 0.3s ease !important;
+}
+
+a:hover {
+  color: var(--color-primary-300) !important;
+}
+
+/* Login actions */
+#kc-form-options, .login-pf-settings {
+  margin-top: var(--space-4) !important;
+  margin-bottom: var(--space-4) !important;
+  text-align: center !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: var(--space-2) !important;
+  padding: 0 !important;
+}
+
+#kc-form-options {
+  flex: 1 !important;
+  text-align: left !important;
+}
+
+#kc-form-options a {
+  font-size: 0.75rem !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  text-decoration: none !important;
+  transition: color 0.3s ease !important;
+}
+
+#kc-form-options a:hover {
+  color: var(--color-primary-400) !important;
+}
+
+.login-pf-settings > div {
+  flex: 1 !important;
+}
+
+.login-pf-settings > div:first-child {
+  text-align: left !important;
+}
+
+.login-pf-settings > div:last-child {
+  text-align: right !important;
+}
+
+.login-pf-settings a {
+  font-size: 0.875rem !important;
+  color: var(--color-primary-400) !important;
+  text-decoration: none !important;
+  transition: all 0.3s ease !important;
+  padding: var(--space-2) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.login-pf-settings a:hover {
+  color: var(--color-primary-300) !important;
+  background: rgba(102, 126, 234, 0.1) !important;
+}
+
+/* Registration link */
+#kc-registration, .login-pf-signup {
+  text-align: center !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: var(--space-4) var(--space-6) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+  position: relative !important;
+}
+
+#kc-registration {
+  padding: var(--space-4) var(--space-6) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+  margin: 0 !important;
+}
+
+#kc-registration a, .login-pf-signup a {
+  color: var(--color-accent-orange) !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  text-decoration: none !important;
+  transition: all 0.3s ease !important;
+  padding: var(--space-2) var(--space-3) !important;
+  border-radius: var(--radius-md) !important;
+  display: inline-block !important;
+}
+
+#kc-registration a:hover, .login-pf-signup a:hover {
+  color: var(--color-accent-orange) !important;
+  background: rgba(254, 202, 87, 0.1) !important;
+  transform: translateY(-1px) !important;
+  text-shadow: 0 0 8px rgba(254, 202, 87, 0.3) !important;
+}
+
+.login-pf-signup {
+  margin: 0 !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+}
+
+/* Info area and registration container */
+#kc-info {
+  margin-top: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+  overflow: hidden !important;
+}
+
+#kc-info-wrapper {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+}
+
+#kc-registration-container {
+  padding: var(--space-4) var(--space-6) !important;
+  text-align: center !important;
+}
+
+/* Registration text styling */
+#kc-registration span, .login-pf-signup span {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+}
+
+/* Social providers */
+#kc-social-providers {
+  margin-top: var(--space-6) !important;
+  padding-top: var(--space-4) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+#kc-social-providers ul {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#kc-social-providers li {
+  margin-bottom: var(--space-2) !important;
+}
+
+#kc-social-providers .btn {
+  width: 100% !important;
+  text-align: left !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: white !important;
+}
+
+#kc-social-providers .btn:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Checkbox styling */
+.checkbox input[type="checkbox"] {
+  margin-right: var(--space-2) !important;
+}
+
+.checkbox label {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.875rem !important;
+}
+
+/* Remove default backgrounds */
+.login-pf-background {
+  background: none !important;
+}
+
+/* Content wrapper */
+#kc-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-8);
+}
+
+/* Info area */
+#kc-info {
+  margin-top: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+  overflow: hidden !important;
+}
+
+#kc-info-wrapper {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+}
+
+#kc-registration-container {
+  padding: var(--space-4) var(--space-6) !important;
+  text-align: center !important;
+}
+
+#kc-info-message {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  padding: var(--space-4) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: var(--radius-md) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  margin: var(--space-4) !important;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .card-pf {
+    margin: var(--space-4) !important;
+    max-width: none !important;
+    width: calc(100% - 2rem) !important;
+  }
+  
+  #kc-content-wrapper {
+    padding: var(--space-4) !important;
+  }
+  
+  #kc-header-wrapper {
+    font-size: 1.75rem !important;
+  }
+  
+  .login-pf-page {
+    padding: var(--space-2) !important;
+  }
+  
+  .login-pf-page .card-pf {
+    margin-top: 4vh !important;
+  }
+  
+  .login-pf-settings {
+    flex-direction: column !important;
+    gap: var(--space-2) !important;
+  }
+  
+  .login-pf-settings > div:last-child {
+    text-align: center !important;
+  }
+}
+
+/* Additional form elements */
+.pf-c-form__group {
+  margin-bottom: var(--space-4) !important;
+}
+
+.pf-c-form__label {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-weight: 500 !important;
+  margin-bottom: var(--space-2) !important;
+}
+
+/* Modern Keycloak versions compatibility */
+.pf-c-login__main {
+  background: transparent !important;
+}
+
+.pf-c-login {
+  background: var(--gradient-dark) !important;
+}
+
+.pf-c-card {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-xl) !important;
+}
+
+/* Fix for form helper text errors */
+.pf-c-form__helper-text.pf-m-error {
+  color: var(--color-accent-red) !important;
+  font-size: 0.75rem !important;
+  margin-top: var(--space-2) !important;
+  display: block !important;
+}
+
+/* Checkbox styling improvements */
+.checkbox {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--space-2) !important;
+}
+
+.checkbox input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
+  accent-color: var(--color-primary-500) !important;
+  margin: 0 !important;
+}
+
+.checkbox label {
+  margin: 0 !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+/* Loading state for login button */
+.btn-primary:disabled, .pf-c-button.pf-m-primary:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* Focus improvements for accessibility */
+input:focus, button:focus {
+  outline: 2px solid var(--color-primary-400) !important;
+  outline-offset: 2px !important;
+}
+
+/* Remove conflicting PatternFly styles */
+.pf-c-form__group {
+  margin-bottom: var(--space-4) !important;
+}
+
+.pf-c-form__label {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-weight: 500 !important;
+  margin-bottom: var(--space-2) !important;
+}
+
+/* Enhanced glass effect */
+@supports (backdrop-filter: blur(10px)) {
+  .card-pf, .pf-c-card {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+  }
+  
+  .form-control, .pf-c-form-control {
+    background: rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+}
+
+/* Smooth animations */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease !important;
+}
+
+/* Ensure proper spacing and sizing */
+#kc-content-wrapper {
+  width: 100% !important;
+  max-width: none !important;
+}

@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend Service
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: finalboss
+      KEYCLOAK_CLIENT_ID: finalboss-client
+      DATABASE_URL: postgresql://finalboss:finalboss_password@db:5432/finalboss
+      REDIS_URL: redis://redis:6379
+      API_HOST: 0.0.0.0
+      API_PORT: 3001
+      DEBUG: "true"
+    volumes:
+      - ../backend:/app
+    depends_on:
+      - db
+      - redis
+      - keycloak
+    networks:
+      - finalboss-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+networks:
+  finalboss-network:
+    driver: bridge

@@ -1,0 +1,126 @@
+/* ==============================================
+   AGENT MANAGEMENT COMPONENT STYLES
+   ============================================== */
+
+/* Enhanced form group styling for filters */
+.agent-filters .form-group {
+  margin-bottom: 0;
+  min-width: 160px;
+}
+
+.agent-filters .form-label {
+  font-size: var(--font-size-xs);
+  margin-bottom: var(--space-1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: var(--font-weight-medium);
+}
+
+/* Status badge variants for agents */
+.agent-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  text-transform: capitalize;
+}
+
+.agent-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Agent card hover enhancements */
+.agent-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* Agent metrics grid */
+.agent-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.agent-metric {
+  text-align: center;
+}
+
+.agent-metric-value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: white;
+  margin-bottom: var(--space-1);
+}
+
+.agent-metric-label {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Health indicator */
+.agent-health {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-3);
+}
+
+.agent-health-status {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.agent-health-status.healthy {
+  color: rgb(34, 197, 94);
+}
+
+.agent-health-status.unhealthy {
+  color: rgb(239, 68, 68);
+}
+
+.agent-health-timing {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Agent card footer actions */
+.agent-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.agent-status-selector {
+  flex: 1;
+  font-size: var(--font-size-sm);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .agent-metrics {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  
+  .card-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .card-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

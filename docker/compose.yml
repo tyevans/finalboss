@@ -1,0 +1,7 @@
+version: '3.8'
+
+include:
+  - compose.database.yml
+  - compose.cache.yml
+  - compose.keycloak.yml
+  - compose.api.yml
