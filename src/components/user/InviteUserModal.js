@@ -16,7 +16,7 @@ const InviteUserModal = ({ onClose, onInvite, userRoles, currentOrganization }) 
           <h2>Invite User to {currentOrganization.name}</h2>
           <button className="modal-close-btn" onClick={onClose}>✕</button>
         </div>
-        <form className="modal-body" onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="modal-form modal-body">
           <div className="modal-form-group">
             <label className="form-label" htmlFor="email">Email Address *</label>
             <input

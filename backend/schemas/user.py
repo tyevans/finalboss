@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 class UserBase(BaseModel):
-    username: str = Field(..., min_length=3, max_length=255)
+    username: str = Field(..., min_length=2, max_length=255)
     email: EmailStr
     first_name: Optional[str] = Field(None, max_length=255)
     last_name: Optional[str] = Field(None, max_length=255)

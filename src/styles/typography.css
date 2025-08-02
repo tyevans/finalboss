@@ -33,7 +33,7 @@ a:hover {
 
 code {
   font-family: var(--font-family-mono);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--white-10);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   font-size: 0.875em;

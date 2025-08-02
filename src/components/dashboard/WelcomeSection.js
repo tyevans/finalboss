@@ -2,8 +2,9 @@ import React from 'react';
 
 const WelcomeSection = ({ user, currentOrganization }) => {
   return (
-    <section className="content-section" style={{ marginTop: 'var(--space-6)' }}>
-      <div className="card card-lg">
+    <section className="content-section welcome-section">
+      {/* Following Tufte's principle: high information density with minimal decoration */}
+      <div className="card card-lg glass-container">
         <div className="card-header">
           <div>
             <h2 className="card-title">Welcome back, {user?.firstName || user?.username}!</h2>

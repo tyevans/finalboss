@@ -74,7 +74,7 @@ const InviteMemberModal = ({
 
           <div className="modal-form-group">
             <label className="form-label">Role *</label>
-            <div className="modal-grid modal-grid-cols-1" style={{ gap: 'var(--space-3)' }}>
+            <div className="modal-grid modal-grid-cols-1">
               {availableRoles.map(role => (
                 <label key={role.value} className="flex items-start gap-3 p-3 border border-glass-border rounded-lg hover:bg-glass-bg cursor-pointer transition-colors">
                   <input
@@ -88,7 +88,7 @@ const InviteMemberModal = ({
                   />
                   <div className="flex-1">
                     <div className="font-medium text-white">{role.label}</div>
-                    <div className="text-sm text-gray-400">{role.description}</div>
+                    <div className="text-sm" style={{ color: "var(--color-dark-400)" }}>{role.description}</div>
                   </div>
                 </label>
               ))}

@@ -4,7 +4,7 @@
 
 /* Common Layout Components */
 .container {
-  max-width: 1400px;
+  max-width: var(--container-2xl);
   margin: 0 auto;
   padding: 0 var(--space-8);
 }
@@ -50,16 +50,16 @@
 
 /* Page Headers */
 .page-header {
-  background: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
+  background: var(--white-05);
+  border-bottom: 1px solid var(--white-10);
+  backdrop-filter: var(--glass-blur);
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
 }
 
 .page-header-content {
-  max-width: 1400px;
+  max-width: var(--container-2xl);
   margin: 0 auto;
   padding: var(--space-4) var(--space-8);
   display: flex;
@@ -83,11 +83,15 @@
 /* Content Areas */
 .main-content {
   flex: 1;
-  padding: var(--space-8);
+  /* Padding handled by inner content containers */
 }
 
 .content-section {
   margin-bottom: var(--space-8);
+}
+
+.welcome-section {
+  margin-top: var(--space-6);
 }
 
 .section-header {
@@ -96,7 +100,7 @@
   align-items: center;
   margin-bottom: var(--space-6);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--white-10);
 }
 
 .section-title {

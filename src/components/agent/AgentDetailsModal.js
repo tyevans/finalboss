@@ -16,26 +16,16 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content modal-lg" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <div>
+          <div className="modal-header-info">
             <h2>{agent.name}</h2>
-            <div style={{ 
-              fontFamily: 'var(--font-family-mono)', 
-              fontSize: 'var(--font-size-sm)', 
-              color: 'rgba(255, 255, 255, 0.6)',
-              background: 'var(--glass-bg)',
-              padding: 'var(--space-1) var(--space-2)',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--glass-border)',
-              backdropFilter: 'var(--glass-blur)',
-              marginTop: 'var(--space-1)'
-            }}>
+            <div className="agent-slug-badge">
               {agent.slug}
             </div>
           </div>
           <button className="modal-close-btn" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
-          <div className="modal-grid modal-grid-cols-1" style={{ gap: 'var(--space-6)' }}>
+          <div className="modal-grid modal-grid-cols-1 gap-6">
             <div className="modal-section">
               <h3 className="modal-section-title">General Information</h3>
               <div className="modal-details-grid">
@@ -67,18 +57,9 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
                 </div>
               </div>
               {agent.description && (
-                <div className="modal-detail-item full-width" style={{ marginTop: 'var(--space-4)' }}>
+                <div className="modal-detail-item full-width">
                   <label>Description:</label>
-                  <div style={{
-                    fontSize: 'var(--font-size-sm)',
-                    color: 'rgba(255, 255, 255, 0.9)',
-                    lineHeight: 'var(--line-height-relaxed)',
-                    background: 'var(--glass-bg)',
-                    padding: 'var(--space-3)',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--glass-border)',
-                    backdropFilter: 'var(--glass-blur)'
-                  }}>
+                  <div className="agent-description-display">
                     {agent.description}
                   </div>
                 </div>
@@ -157,16 +138,7 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
                   {health.error_message && (
                     <div className="modal-detail-item full-width">
                       <label>Error:</label>
-                      <span style={{
-                        color: 'var(--color-accent-red)',
-                        fontFamily: 'var(--font-family-mono)',
-                        background: 'rgba(255, 107, 107, 0.1)',
-                        padding: 'var(--space-2)',
-                        borderRadius: 'var(--radius-md)',
-                        fontSize: 'var(--font-size-xs)',
-                        border: '1px solid rgba(255, 107, 107, 0.3)',
-                        display: 'block'
-                      }}>
+                      <span className="text-error font-family-mono bg-error-bg p-2 rounded-md text-xs border border-error-border block">
                         {health.error_message}
                       </span>
                     </div>
@@ -214,7 +186,7 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
             <option value="stopping">Stopping</option>
             <option value="stopped">Stopped</option>
           </select>
-          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+          <div className="flex gap-3">
             <button 
               className="btn btn-primary"
               onClick={() => onDelete(agent.id)}

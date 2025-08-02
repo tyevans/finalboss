@@ -39,33 +39,23 @@ const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
     }
   };
 
-  const getStatusColor = (status) => {
-    const colors = {
-      inactive: '#6b7280',
-      starting: '#f59e0b',
-      active: '#10b981',
-      busy: '#3b82f6',
-      paused: '#f59e0b',
-      error: '#ef4444',
-      stopping: '#f59e0b',
-      stopped: '#6b7280'
-    };
-    return colors[status] || '#6b7280';
-  };
-
   const getStatusIndicatorClass = (status) => {
+    // Consistent with design system status classes
     switch (status) {
       case 'active':
       case 'busy':
-        return 'online';
+        return 'status-success';
       case 'error':
-        return 'error';
+        return 'status-error';
       case 'starting':
       case 'stopping':
       case 'paused':
-        return 'warning';
+        return 'status-warning';
+      case 'inactive':
+      case 'stopped':
+        return 'status-neutral';
       default:
-        return 'offline';
+        return 'status-neutral';
     }
   };
 
@@ -107,29 +97,30 @@ const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
             {agents.map(agent => {
               const health = agentHealth[agent.id];
               return (
-                <div key={agent.id} className="list-item flex items-center gap-3">
+                <div key={agent.id} className="list-item agent-fleet-item">
                   <div className={`status-indicator ${getStatusIndicatorClass(agent.status)}`}></div>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-white text-sm truncate">
+                  <div className="agent-fleet-info">
+                    <div className="agent-fleet-name">
                       {agent.name}
                     </div>
-                    <div className="text-xs text-gray-400 mt-1">
+                    <div className="agent-fleet-meta">
                       {agent.agent_type.replace('_', ' ')} • v{agent.version}
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">
+                    <div className="agent-fleet-stats">
                       {agent.total_requests} requests 
                       {agent.total_requests > 0 && 
                         ` • ${((agent.successful_requests / agent.total_requests) * 100).toFixed(0)}% success`
                       }
                       {health?.response_time_ms && (
-                        <span> • {health.response_time_ms}ms</span>
+                        <span className="agent-response-time"> • {health.response_time_ms}ms</span>
                       )}
                     </div>
                   </div>
-                  <div>
+                  <div className="agent-fleet-actions">
                     <button 
                       className="btn btn-sm"
                       onClick={() => onNavigateToAgents && onNavigateToAgents()}
+                      title="Configure agent"
                     >
                       Configure
                     </button>

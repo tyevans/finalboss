@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from functools import wraps
 import logging
+from jose import jwt
 
 from config import settings
 from database import get_db
@@ -35,7 +36,33 @@ class CurrentUser:
         self.email = keycloak_user.get("email")
         self.first_name = keycloak_user.get("given_name")
         self.last_name = keycloak_user.get("family_name")
-        self.realm_roles = keycloak_user.get("realm_access", {}).get("roles", [])
+        
+        # Extract roles from multiple possible locations
+        realm_roles = []
+        client_roles = []
+        
+        # Check realm_access for realm roles
+        if "realm_access" in keycloak_user and "roles" in keycloak_user["realm_access"]:
+            realm_roles = keycloak_user["realm_access"]["roles"]
+        
+        # Check resource_access for client roles
+        if "resource_access" in keycloak_user:
+            for client_id, client_data in keycloak_user["resource_access"].items():
+                if "roles" in client_data:
+                    client_roles.extend(client_data["roles"])
+        
+        # Also check if roles are directly in the token (some configurations)
+        if "roles" in keycloak_user:
+            realm_roles.extend(keycloak_user["roles"])
+        
+        # Combine all roles and remove duplicates
+        all_roles = list(set(realm_roles + client_roles))
+        
+        self.realm_roles = realm_roles
+        self.client_roles = client_roles
+        self.all_roles = all_roles
+        
+        logger.debug(f"User {self.username} roles - Realm: {realm_roles}, Client: {client_roles}, All: {all_roles}")
 
 
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
@@ -43,9 +70,21 @@ async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(secur
     token = credentials.credentials
     
     try:
+        # First verify the token is valid with userinfo
         userinfo = keycloak_openid.userinfo(token)
+        
+        # Decode the JWT token directly to get all claims including roles
+        # Note: This doesn't verify the signature again (userinfo already did that)
+        import jwt
+        decoded_token = jwt.decode(token, options={"verify_signature": False})
+        
+        # Merge userinfo with decoded token data, prioritizing decoded token for roles
+        combined_info = {**userinfo, **decoded_token}
+        
         logger.info(f"Token validated successfully for user: {userinfo.get('preferred_username', 'unknown')}")
-        return userinfo
+        logger.debug(f"Decoded token claims: {list(decoded_token.keys())}")
+        
+        return combined_info
         
     except Exception as e:
         logger.error(f"Token verification failed: {str(e)}")
@@ -99,7 +138,7 @@ async def get_current_user(
 
 
 def require_realm_roles(required_roles: List[str]):
-    """Decorator to require specific Keycloak realm roles"""
+    """Decorator to require specific Keycloak roles (checks both realm and client roles)"""
     def decorator(func):
         @wraps(func)
         async def wrapper(*args, **kwargs):
@@ -119,13 +158,18 @@ def require_realm_roles(required_roles: List[str]):
                     detail="Current user not found in function arguments"
                 )
             
-            user_roles = current_user.realm_roles
+            # Check all available roles (realm + client roles)
+            user_roles = current_user.all_roles
+            logger.debug(f"Role check - Required: {required_roles}, User has: {user_roles}")
+            
             if not any(role in user_roles for role in required_roles):
+                logger.warning(f"Access denied for user {current_user.username}. Required: {required_roles}, Has: {user_roles}")
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail=f"Insufficient permissions. Required roles: {required_roles}"
+                    detail=f"Insufficient permissions. Required roles: {required_roles}. User has roles: {user_roles}"
                 )
             
+            logger.info(f"Access granted for user {current_user.username} with roles: {user_roles}")
             return await func(*args, **kwargs)
         return wrapper
     return decorator

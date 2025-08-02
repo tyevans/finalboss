@@ -54,11 +54,18 @@
 
   .quick-actions {
     grid-template-columns: 1fr;
+    gap: var(--space-3);
   }
 
   .quick-action-btn {
-    min-height: 100px;
-    padding: var(--space-5);
+    padding: var(--space-4);
+    align-items: center;
+  }
+
+  .quick-action-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
   }
 
   .activity-item {

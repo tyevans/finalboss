@@ -7,7 +7,16 @@ const keycloakConfig = {
   clientId: 'finalboss-client', // You'll create this client in Keycloak
 };
 
-// Initialize Keycloak instance
-const keycloak = new Keycloak(keycloakConfig);
+// Initialize Keycloak instance only once
+let keycloakInstance = null;
+
+const getKeycloakInstance = () => {
+  if (!keycloakInstance) {
+    keycloakInstance = new Keycloak(keycloakConfig);
+  }
+  return keycloakInstance;
+};
+
+const keycloak = getKeycloakInstance();
 
 export default keycloak;

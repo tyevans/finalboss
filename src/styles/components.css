@@ -1,5 +1,23 @@
 /* ==============================================
-   UI COMPONENTS
+   UI COMPONENTS - CONSOLIDATED & OPTIMIZED
+   ============================================== 
+   
+   CONSOLIDATIONS MADE:
+   - Status colors: Combined duplicate status styles into semantic groups
+   - Glass effects: Created reusable .glass-container and .glass-container-subtle base classes
+   - Card actions: Unified duplicate card action definitions
+   - Hover effects: Standardized transform and background changes
+   - Metrics/Activities: Consolidated similar item patterns
+   - Organization components: Unified org-related component styling
+   
+   STATUS COLOR GROUPS:
+   - .status-success/.status-active: Green (success states)
+   - .status-neutral/.status-inactive/.status-stopped: Gray (neutral/inactive states)
+   - .status-warning/.status-pending/.status-maintenance: Yellow (warning states)
+   - .status-progress/.status-starting/.status-stopping: Orange (progress states)
+   - .status-error: Red (error states)
+   - .status-busy: Orange (busy states)
+   - .status-paused: Blue (paused states)
    ============================================== */
 
 /* Status Indicators */
@@ -14,73 +32,115 @@
   letter-spacing: 0.025em;
 }
 
+/* Consolidated Status Colors */
+.status-success,
 .status-active {
-  background: rgba(34, 197, 94, 0.2);
-  color: rgb(34, 197, 94);
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 1px solid var(--color-success-border);
 }
 
-.status-inactive {
-  background: rgba(156, 163, 175, 0.2);
-  color: rgb(156, 163, 175);
-  border: 1px solid rgba(156, 163, 175, 0.3);
+.status-neutral,
+.status-inactive,
+.status-stopped {
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral);
+  border: 1px solid var(--color-neutral-border);
 }
 
-.status-pending {
-  background: rgba(251, 191, 36, 0.2);
-  color: rgb(251, 191, 36);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+.status-warning,
+.status-pending,
+.status-maintenance {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning-border);
 }
 
 .status-error {
-  background: rgba(239, 68, 68, 0.2);
-  color: rgb(239, 68, 68);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border: 1px solid var(--color-error-border);
 }
 
-.status-starting {
-  background: rgba(254, 202, 87, 0.2);
-  color: rgb(254, 202, 87);
-  border: 1px solid rgba(254, 202, 87, 0.3);
+.status-progress,
+.status-starting,
+.status-stopping {
+  background: var(--color-progress-bg);
+  color: var(--color-progress);
+  border: 1px solid var(--color-progress-border);
 }
 
 .status-busy {
-  background: rgba(255, 159, 67, 0.2);
-  color: rgb(255, 159, 67);
-  border: 1px solid rgba(255, 159, 67, 0.3);
+  background: var(--color-progress-bg);
+  color: var(--color-progress);
+  border: 1px solid var(--color-progress-border);
 }
 
 .status-paused {
-  background: rgba(72, 202, 228, 0.2);
-  color: rgb(72, 202, 228);
-  border: 1px solid rgba(72, 202, 228, 0.3);
+  background: var(--color-paused-bg);
+  color: var(--color-paused);
+  border: 1px solid var(--color-paused-border);
 }
 
-.status-stopping {
-  background: rgba(254, 202, 87, 0.2);
-  color: rgb(254, 202, 87);
-  border: 1px solid rgba(254, 202, 87, 0.3);
+/* Status Indicator Dots */
+.status-indicator {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
 }
 
-.status-stopped {
-  background: rgba(156, 163, 175, 0.2);
-  color: rgb(156, 163, 175);
-  border: 1px solid rgba(156, 163, 175, 0.3);
+.status-indicator.online {
+  background: rgb(34, 197, 94);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
 }
 
-.status-maintenance {
-  background: rgba(251, 191, 36, 0.2);
-  color: rgb(251, 191, 36);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+.status-indicator.offline {
+  background: rgb(156, 163, 175);
+  box-shadow: 0 0 0 2px rgba(156, 163, 175, 0.3);
+}
+
+.status-indicator.warning {
+  background: rgb(251, 191, 36);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
+}
+
+.status-indicator.error {
+  background: rgb(239, 68, 68);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+}
+
+/* Base Glass Effect Components */
+.glass-container {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  transition: all var(--duration-300) ease;
+}
+
+.glass-container:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.glass-container-subtle {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all var(--duration-300) ease;
+}
+
+.glass-container-subtle:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
 }
 
 /* Tables */
 .table-container {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
-  backdrop-filter: var(--glass-blur);
 }
 
 .table {
@@ -121,21 +181,11 @@
 }
 
 .list-item {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
-  backdrop-filter: var(--glass-blur);
-  transition: all var(--duration-300) ease;
 }
 
-.list-item:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-1px);
-}
-
-/* Statistics/Metrics */
+/* Statistics/Metrics Base */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -143,13 +193,9 @@
 }
 
 .stat-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   text-align: center;
-  backdrop-filter: var(--glass-blur);
-  transition: all var(--duration-300) ease;
 }
 
 .stat-card:hover {
@@ -195,6 +241,32 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* Organization Statistics - Simplified */
+.organization-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.org-stat {
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.org-stat-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-orange);
+  display: block;
+}
+
+.org-stat-label {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: var(--space-1);
+}
+
 /* Context/Helper Text */
 .context-info {
   color: rgba(255, 255, 255, 0.6);
@@ -202,51 +274,7 @@
   font-weight: var(--font-weight-normal);
 }
 
-/* Status Indicators (Dots) */
-.status-indicator {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  display: inline-block;
-  position: relative;
-}
-
-.status-indicator.online {
-  background: rgb(34, 197, 94);
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
-}
-
-.status-indicator.offline {
-  background: rgb(156, 163, 175);
-  box-shadow: 0 0 0 2px rgba(156, 163, 175, 0.3);
-}
-
-.status-indicator.warning {
-  background: rgb(251, 191, 36);
-  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
-}
-
-.status-indicator.error {
-  background: rgb(239, 68, 68);
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
-}
-
-/* Loading Spinner */
-.loading-spinner {
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-top: 2px solid rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* Card Actions */
+/* Unified Card Actions */
 .card-actions {
   display: flex;
   gap: var(--space-3);
@@ -264,6 +292,11 @@
   font-size: var(--font-size-sm);
   transition: all var(--duration-200) ease;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
 }
 
 .card-action:hover {
@@ -271,30 +304,34 @@
   transform: translateY(-1px);
 }
 
-/* Quick Actions Grid */
+/* Quick Actions Grid - Following Rams: every element serves a purpose */
 .quick-actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-4);
 }
 
 .quick-action-btn {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-6);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: var(--space-4);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   color: white;
   text-decoration: none;
   transition: all var(--duration-300) ease;
   cursor: pointer;
-  min-height: 120px;
-  justify-content: center;
+  text-align: left;
   position: relative;
   overflow: hidden;
+  backdrop-filter: var(--glass-blur);
+}
+
+.quick-action-btn.primary {
+  border-color: rgba(102, 126, 234, 0.3);
+  background: rgba(102, 126, 234, 0.1);
 }
 
 .quick-action-btn::before {
@@ -313,11 +350,17 @@
   transition: opacity var(--duration-300) ease;
 }
 
+/* Bostock's principle: purposeful interaction feedback */
 .quick-action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
+}
+
+.quick-action-btn.primary:hover {
+  background: rgba(102, 126, 234, 0.15);
+  border-color: rgba(102, 126, 234, 0.4);
 }
 
 .quick-action-btn:hover::before {
@@ -329,8 +372,8 @@
 }
 
 .quick-action-icon {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  flex-shrink: 0;
   transition: transform var(--duration-300) ease;
 }
 
@@ -338,35 +381,45 @@
   transform: scale(1.1);
 }
 
-.quick-action-text {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  text-align: center;
-  line-height: var(--line-height-tight);
+.quick-action-content {
+  flex: 1;
+  min-width: 0;
 }
 
-/* Metrics Grid */
+.quick-action-text {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  margin-bottom: var(--space-1);
+}
+
+.quick-action-description {
+  font-size: var(--font-size-xs);
+  color: rgba(255, 255, 255, 0.7);
+  line-height: var(--line-height-normal);
+}
+
+/* Metrics and Activity Items - Consolidated */
 .metrics-grid {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
 
-.metric-item {
+.metric-item,
+.activity-item {
   display: flex;
-  flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
-  transition: all var(--duration-300) ease;
 }
 
-.metric-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.15);
-  transform: translateY(-1px);
+.metric-item {
+  flex-direction: column;
+}
+
+.activity-item {
+  align-items: flex-start;
 }
 
 .metric-label {
@@ -390,6 +443,18 @@
   border-radius: var(--radius-full);
   transition: width var(--duration-500) ease;
   position: relative;
+}
+
+.metric-fill-success {
+  background: var(--color-success);
+}
+
+.metric-fill-warning {
+  background: var(--color-warning);
+}
+
+.metric-fill-error {
+  background: var(--color-error);
 }
 
 .metric-fill::after {
@@ -418,24 +483,6 @@
   font-weight: var(--font-weight-bold);
   color: white;
   text-align: right;
-}
-
-/* Activity Items */
-.activity-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all var(--duration-300) ease;
-}
-
-.activity-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.15);
-  transform: translateY(-1px);
 }
 
 .activity-icon {
@@ -512,7 +559,7 @@
   margin-top: var(--space-1);
 }
 
-/* Organization Info Grid */
+/* Organization Info Grid - Consolidated */
 .org-info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -524,16 +571,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
-  transition: all var(--duration-300) ease;
-}
-
-.org-info-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
 }
 
 .org-info-item.full-width {
@@ -566,24 +604,10 @@
   padding: var(--space-8);
 }
 
-/* Organization Management Layout */
-.grid-span-1 {
-  grid-column: span 1;
-}
-
-.grid-span-2 {
-  grid-column: span 2;
-}
-
 /* Responsive adjustments for organization grid */
 @media (max-width: 1024px) {
   .grid-cols-3 {
     grid-template-columns: 1fr;
-  }
-  
-  .grid-span-1,
-  .grid-span-2 {
-    grid-column: span 1;
   }
   
   .org-info-grid {
@@ -627,4 +651,38 @@
   border: 1px solid rgba(156, 163, 175, 0.3);
 }
 
-/* Status Indicators */
+/* Apply base glass effects to existing components */
+.table-container,
+.list-item,
+.stat-card,
+.org-stat {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  transition: all var(--duration-300) ease;
+}
+
+.table-container:hover,
+.list-item:hover,
+.stat-card:hover,
+.org-stat:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.metric-item,
+.activity-item,
+.org-info-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all var(--duration-300) ease;
+}
+
+.metric-item:hover,
+.activity-item:hover,
+.org-info-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}

@@ -1,0 +1,219 @@
+/* ==============================================
+   INFERENCE BACKEND MANAGEMENT COMPONENT STYLES
+   ============================================== */
+
+/* Enhanced form group styling for filters */
+.backend-filters .form-group {
+  margin-bottom: 0;
+  min-width: 160px;
+}
+
+.backend-filters .form-label {
+  font-size: var(--font-size-xs);
+  margin-bottom: var(--space-1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: var(--font-weight-medium);
+}
+
+/* Status badge variants for backends */
+.backend-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  text-transform: capitalize;
+}
+
+.backend-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Backend card hover enhancements */
+.backend-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* Backend metrics grid */
+.backend-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.backend-metric-item {
+  text-align: center;
+  padding: var(--space-3);
+  background: var(--color-gray-50);
+  border-radius: var(--radius-lg);
+}
+
+.backend-metric-value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-600);
+}
+
+.backend-metric-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-600);
+  margin-top: var(--space-1);
+}
+
+/* Backend type badges */
+.backend-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-md);
+  background: var(--color-blue-100);
+  color: var(--color-blue-800);
+}
+
+/* Health indicator */
+.backend-health-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.backend-health-indicator.healthy {
+  color: var(--color-green-600);
+}
+
+.backend-health-indicator.unhealthy {
+  color: var(--color-red-600);
+}
+
+/* Default backend indicator */
+.backend-default-star {
+  color: var(--color-yellow-500);
+  font-size: var(--font-size-lg);
+}
+
+/* Backend configuration section */
+.backend-config-section {
+  padding: var(--space-4);
+  background: var(--color-gray-50);
+  border-radius: var(--radius-lg);
+  margin-top: var(--space-4);
+}
+
+.backend-config-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-3);
+  color: var(--color-gray-900);
+}
+
+.backend-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.backend-config-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2);
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-200);
+}
+
+.backend-config-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-600);
+  font-weight: var(--font-weight-medium);
+}
+
+.backend-config-value {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-900);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Backend stats enhancement */
+.backend-stats-enhanced {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.backend-stat-enhanced {
+  text-align: center;
+  padding: var(--space-3);
+  background: linear-gradient(135deg, var(--color-blue-50), var(--color-purple-50));
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-blue-200);
+}
+
+.backend-stat-enhanced-value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  background: linear-gradient(135deg, var(--color-blue-600), var(--color-purple-600));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.backend-stat-enhanced-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-600);
+  margin-top: var(--space-1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Modal enhancements for backend details */
+.backend-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-6);
+}
+
+.backend-modal-section {
+  padding: var(--space-4);
+  background: var(--color-gray-50);
+  border-radius: var(--radius-lg);
+}
+
+.backend-modal-section-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-4);
+  color: var(--color-gray-900);
+  border-bottom: 2px solid var(--color-primary-200);
+  padding-bottom: var(--space-2);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .backend-metrics {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  
+  .backend-config-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .backend-stats-enhanced {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

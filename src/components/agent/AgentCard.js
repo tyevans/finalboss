@@ -7,6 +7,7 @@ const AgentCard = ({ agent, health, metrics, onStatusChange, onDelete, onClick }
   };
 
   const getStatusVariant = (status) => {
+    // Following design system semantic color usage
     switch (status) {
       case 'active':
       case 'busy':
@@ -17,38 +18,47 @@ const AgentCard = ({ agent, health, metrics, onStatusChange, onDelete, onClick }
       case 'stopping':
       case 'paused':
         return 'card-warning';
+      case 'inactive':
+      case 'stopped':
+        return 'card-neutral';
       default:
         return 'card';
     }
   };
 
   const getStatusIndicatorClass = (status) => {
+    // Consistent with components.css status indicators
     switch (status) {
       case 'active':
       case 'busy':
-        return 'online';
+        return 'status-success';
       case 'error':
-        return 'error';
+        return 'status-error';
       case 'starting':
       case 'stopping':
       case 'paused':
-        return 'warning';
+        return 'status-warning';
+      case 'inactive':
+      case 'stopped':
+        return 'status-neutral';
       default:
-        return 'offline';
+        return 'status-neutral';
     }
   };
 
   return (
     <div className={`card ${getStatusVariant(agent.status)} card-interactive agent-card-interactive`} onClick={onClick}>
       <div className="card-header">
-        <div>
+        <div className="card-header-info">
           <h3 className="card-title">{agent.name}</h3>
           <p className="card-subtitle">{agent.slug}</p>
         </div>
-        <div 
-          className={`status-indicator ${getStatusIndicatorClass(agent.status)}`}
-          title={agent.status}
-        ></div>
+        <div className="card-header-status">
+          <div 
+            className={`status-indicator ${getStatusIndicatorClass(agent.status)}`}
+            title={`Status: ${agent.status}`}
+          ></div>
+        </div>
       </div>
 
       <div className="card-body">
@@ -62,7 +72,7 @@ const AgentCard = ({ agent, health, metrics, onStatusChange, onDelete, onClick }
         </div>
         
         {agent.description && (
-          <p className="text-gray-300" style={{ margin: 'var(--space-3) 0' }}>
+          <p className="agent-description">
             {agent.description}
           </p>
         )}

@@ -35,7 +35,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
         </div>
         <form className="modal-form modal-body" onSubmit={handleSubmit}>
           <div className="modal-grid modal-grid-cols-2">
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="name" className="form-label">Agent Name *</label>
               <input
                 type="text"
@@ -55,7 +55,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               />
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="slug" className="form-label">Slug *</label>
               <input
                 type="text"
@@ -70,7 +70,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               <div className="form-help">Lowercase letters, numbers, and hyphens only</div>
             </div>
 
-            <div className="form-group full-width">
+            <div className="modal-form-group full-width">
               <label htmlFor="description" className="form-label">Description</label>
               <textarea
                 id="description"
@@ -82,7 +82,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               />
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="agent_type" className="form-label">Agent Type</label>
               <select
                 id="agent_type"
@@ -98,7 +98,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               </select>
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="version" className="form-label">Version</label>
               <input
                 type="text"
@@ -110,7 +110,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               />
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="max_memory_mb" className="form-label">Max Memory (MB)</label>
               <input
                 type="number"
@@ -124,7 +124,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               <div className="form-help">128 MB - 32 GB</div>
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="max_cpu_cores" className="form-label">Max CPU Cores</label>
               <input
                 type="number"
@@ -138,7 +138,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               <div className="form-help">1 - 32 cores</div>
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="max_concurrent_tasks" className="form-label">Max Concurrent Tasks</label>
               <input
                 type="number"
@@ -152,7 +152,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               <div className="form-help">1 - 1000 tasks</div>
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="deployment_environment" className="form-label">Environment</label>
               <select
                 id="deployment_environment"
@@ -166,7 +166,7 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
               </select>
             </div>
 
-            <div className="form-group flex items-center gap-2">
+            <div className="modal-form-group flex items-center gap-2">
               <input
                 type="checkbox"
                 id="auto_restart"

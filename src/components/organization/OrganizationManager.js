@@ -127,7 +127,7 @@ const OrganizationManager = ({ onOrganizationChange }) => {
   return (
     <div className="container">
       {error && (
-        <div className="card card-danger" style={{ marginBottom: 'var(--space-6)' }}>
+        <div className="card card-danger mb-6">
           <div className="flex justify-between items-center">
             <span>{error}</span>
             <button 
@@ -148,8 +148,8 @@ const OrganizationManager = ({ onOrganizationChange }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-8">
-        <div className="grid-span-1">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="col-span-1">
           <OrganizationList
             organizations={organizations}
             selectedOrg={selectedOrg}
@@ -158,14 +158,14 @@ const OrganizationManager = ({ onOrganizationChange }) => {
           />
         </div>
 
-        <div className="grid-span-2">
+        <div className="col-span-1 md:col-span-2">
           <OrganizationDetails
             organization={selectedOrg}
             memberCount={members.length}
           />
 
           {selectedOrg && (
-            <div style={{ marginTop: 'var(--space-6)' }}>
+            <div className="mt-6">
               <MembersList
                 members={members}
                 organization={selectedOrg}

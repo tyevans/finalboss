@@ -55,7 +55,7 @@ const OrganizationDetails = ({ organization, memberCount }) => {
                 href={organization.website_url} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="info-value text-primary hover:text-primary-300"
+                className="info-value text-primary"
               >
                 {organization.website_url}
               </a>

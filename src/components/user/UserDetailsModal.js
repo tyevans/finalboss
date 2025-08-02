@@ -23,16 +23,9 @@ const UserDetailsModal = ({
             <UserAvatar user={user} size="large" />
             <div>
               <h2>{user.display_name || user.username}</h2>
-              <p className="text-gray-300">{user.email}</p>
+              <p style={{ color: "var(--color-dark-300)" }}>{user.email}</p>
               {member && (
-                <div 
-                  className="status-badge"
-                  style={{ 
-                    backgroundColor: getRoleColor(member.role),
-                    color: 'white',
-                    marginTop: '0.5rem'
-                  }}
-                >
+                <div className={`status-badge status-${member.role} mt-2`}>
                   {member.role}
                 </div>
               )}
@@ -114,13 +107,7 @@ const UserDetailsModal = ({
                 <div className="modal-details-grid">
                   <div className="modal-detail-item">
                     <label>Role:</label>
-                    <span 
-                      className="status-badge"
-                      style={{ 
-                        backgroundColor: getRoleColor(member.role),
-                        color: 'white'
-                      }}
-                    >
+                    <span className={`status-badge status-${member.role}`}>
                       {member.role}
                     </span>
                   </div>

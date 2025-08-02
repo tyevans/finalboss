@@ -11,10 +11,10 @@ const AgentFilters = ({
   loading 
 }) => {
   return (
-    <div className="content-section agent-filters">
+    <div className="agent-filters">
       <div className="flex items-center gap-6">
         <div className="form-group">
-          <label className="form-label">Status:</label>
+          <label className="form-label">Status</label>
           <select 
             value={filterStatus} 
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -28,8 +28,9 @@ const AgentFilters = ({
             ))}
           </select>
         </div>
+        
         <div className="form-group">
-          <label className="form-label">Type:</label>
+          <label className="form-label">Type</label>
           <select 
             value={filterType} 
             onChange={(e) => setFilterType(e.target.value)}
@@ -43,13 +44,15 @@ const AgentFilters = ({
             ))}
           </select>
         </div>
+        
         <button 
           className="btn btn-secondary"
           onClick={onRefresh}
           disabled={loading}
+          title="Refresh agent list"
         >
-          <span className="icon">🔄</span>
-          Refresh
+          <span className="icon" role="img" aria-label="refresh">🔄</span>
+          {loading ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
     </div>

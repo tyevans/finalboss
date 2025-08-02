@@ -4,18 +4,18 @@
 
 /* Loading States */
 .loading-spinner {
-  width: 3rem;
-  height: 3rem;
-  border: 4px solid rgba(255, 255, 255, 0.3);
+  width: var(--space-12);
+  height: var(--space-12);
+  border: 4px solid var(--white-30);
   border-top: 4px solid var(--color-accent-orange);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
 .spinner-tiny {
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 2px solid var(--white-30);
   border-top: 2px solid var(--color-accent-orange);
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -37,30 +37,42 @@
   margin-top: var(--space-5);
 }
 
-/* Error States */
+/* Error States - Following Rams' principle: honest, clear communication */
 .error-container {
   text-align: center;
   padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  max-width: 480px;
+  margin: var(--space-8) auto;
+}
+
+.error-state-icon {
+  font-size: var(--font-size-6xl);
+  margin-bottom: var(--space-4);
+  opacity: 0.6;
 }
 
 .error-title {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-accent-red);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
+  line-height: var(--line-height-tight);
 }
 
 .error-message {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-base);
   color: rgba(255, 255, 255, 0.8);
   margin-bottom: var(--space-6);
+  line-height: var(--line-height-relaxed);
 }
 
-/* Empty States */
+/* Empty States - Following Tufte's principle: minimal noise, maximum clarity */
 .empty-state {
   text-align: center;
-  padding: var(--space-12);
-  color: rgba(255, 255, 255, 0.6);
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .empty-state-icon {
@@ -72,11 +84,16 @@
 .empty-state-title {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.9);
   margin-bottom: var(--space-2);
+  line-height: var(--line-height-tight);
 }
 
 .empty-state-description {
   font-size: var(--font-size-base);
   margin-bottom: var(--space-6);
+  line-height: var(--line-height-relaxed);
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
 }

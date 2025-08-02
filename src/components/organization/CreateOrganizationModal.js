@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 
 const CreateOrganizationModal = ({ 
-  isOpen, 
   onClose, 
-  onSubmit 
+  onCreate 
 }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -33,7 +32,7 @@ const CreateOrganizationModal = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await onSubmit(formData);
+      await onCreate(formData);
       // Reset form on successful submission
       setFormData({
         name: '',
@@ -61,8 +60,6 @@ const CreateOrganizationModal = ({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content modal-lg" onClick={(e) => e.stopPropagation()}>
@@ -73,7 +70,7 @@ const CreateOrganizationModal = ({
         
         <form onSubmit={handleSubmit} className="modal-form modal-body">
           <div className="modal-grid modal-grid-cols-2">
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="org-name" className="form-label">Organization Name *</label>
               <input
                 id="org-name"
@@ -87,7 +84,7 @@ const CreateOrganizationModal = ({
               />
             </div>
             
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="org-slug" className="form-label">Slug (URL identifier) *</label>
               <input
                 id="org-slug"
@@ -100,10 +97,10 @@ const CreateOrganizationModal = ({
                 pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
                 title="Slug can only contain lowercase letters, numbers, and hyphens"
               />
-              <div className="form-help">Lowercase letters, numbers, and hyphens only</div>
+              <div className="modal-form-help">Lowercase letters, numbers, and hyphens only</div>
             </div>
 
-            <div className="form-group full-width">
+            <div className="modal-form-group full-width">
               <label htmlFor="org-description" className="form-label">Description</label>
               <textarea
                 id="org-description"
@@ -115,7 +112,7 @@ const CreateOrganizationModal = ({
               />
             </div>
 
-            <div className="form-group full-width">
+            <div className="modal-form-group full-width">
               <label htmlFor="org-website" className="form-label">Website URL</label>
               <input
                 id="org-website"
@@ -127,7 +124,7 @@ const CreateOrganizationModal = ({
               />
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="subscription-tier" className="form-label">Subscription Tier</label>
               <select
                 id="subscription-tier"
@@ -141,7 +138,7 @@ const CreateOrganizationModal = ({
               </select>
             </div>
 
-            <div className="form-group">
+            <div className="modal-form-group">
               <label htmlFor="max-users" className="form-label">Max Users</label>
               <input
                 id="max-users"
@@ -152,7 +149,7 @@ const CreateOrganizationModal = ({
                 value={formData.max_users}
                 onChange={(e) => setFormData({...formData, max_users: parseInt(e.target.value) || 1})}
               />
-              <div className="form-help">1 - 1000 users</div>
+              <div className="modal-form-help">1 - 1000 users</div>
             </div>
           </div>
 

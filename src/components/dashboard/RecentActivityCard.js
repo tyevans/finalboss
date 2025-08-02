@@ -101,7 +101,7 @@ const RecentActivityCard = ({ currentOrganization }) => {
   };
 
   return (
-    <div className="card">
+    <div className="card glass-container">
       <div className="card-header">
         <h3 className="card-title">Recent Activity</h3>
         <button 
@@ -134,6 +134,7 @@ const RecentActivityCard = ({ currentOrganization }) => {
           </div>
         ) : (
           <div className="list">
+            {/* Following Bostock's principle: functional visual design with clear patterns */}
             {activities.map((activity) => (
               <div key={activity.id} className="activity-item">
                 <div className={`activity-icon status-badge status-${getStatusClass(activity.status)}`}>

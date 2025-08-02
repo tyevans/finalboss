@@ -15,6 +15,10 @@ from .backend_configs import (
     GrokBackendConfig,
     AnthropicBackendConfig
 )
+from .project_template import ProjectTemplate
+from .project import Project
+from .project_resource import ProjectResource
+from .project_agent import ProjectAgent
 
 __all__ = [
     "User", 
@@ -28,5 +32,9 @@ __all__ = [
     "DeepSeekBackendConfig",
     "GeminiBackendConfig",
     "GrokBackendConfig",
-    "AnthropicBackendConfig"
+    "AnthropicBackendConfig",
+    "ProjectTemplate",
+    "Project",
+    "ProjectResource",
+    "ProjectAgent"
 ]

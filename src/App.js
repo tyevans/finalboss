@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from './AuthContext';
 import MarketingPage from './MarketingPage';
-import Dashboard from './Dashboard';
+import DashboardModern from './DashboardModern';
 import './App.css';
 
 function App() {
@@ -20,7 +20,7 @@ function App() {
     return <MarketingPage />;
   }
 
-  return <Dashboard />;
+  return <DashboardModern />;
 }
 
 export default App;
