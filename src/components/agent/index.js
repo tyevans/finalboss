@@ -7,3 +7,4 @@ export { default as AgentFleetCard } from './AgentFleetCard';
 export { default as AgentGrid } from './AgentGrid';
 export { default as AgentManagementHeader } from './AgentManagementHeader';
 export { default as CreateAgentModal } from './CreateAgentModal';
+export { default as AgentQueryInterface } from './AgentQueryInterface';

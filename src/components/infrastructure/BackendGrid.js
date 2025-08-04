@@ -8,6 +8,7 @@ const BackendGrid = ({
   onUpdate, 
   onDelete, 
   onBackendClick, 
+  onConfigure,
   onCreateFirst 
 }) => {
   if (backends.length === 0) {
@@ -41,6 +42,7 @@ const BackendGrid = ({
             metrics={backendMetrics[backend.id]}
             onUpdate={onUpdate}
             onDelete={onDelete}
+            onConfigure={onConfigure}
             onClick={() => onBackendClick(backend)}
           />
         ))}

@@ -7,19 +7,9 @@ from database import get_db
 from services.auth import get_current_user, CurrentUser, require_organization_access
 from schemas.inference_backend import (
     InferenceBackendCreate, InferenceBackendUpdate, InferenceBackendResponse,
-    BackendHealthStatus, BackendMetrics, BackendType, BackendStatus,
-    DummyBackendConfigCreate, DummyBackendConfigUpdate, DummyBackendConfigResponse,
-    OllamaBackendConfigCreate, OllamaBackendConfigUpdate, OllamaBackendConfigResponse,
-    OpenAIBackendConfigCreate, OpenAIBackendConfigUpdate, OpenAIBackendConfigResponse
+    BackendHealthStatus, BackendMetrics, BackendType, BackendStatus
 )
-from schemas.backend_configs import (
-    DeepSeekBackendConfigCreate, DeepSeekBackendConfigUpdate, DeepSeekBackendConfigResponse,
-    GeminiBackendConfigCreate, GeminiBackendConfigUpdate, GeminiBackendConfigResponse,
-    GrokBackendConfigCreate, GrokBackendConfigUpdate, GrokBackendConfigResponse,
-    AnthropicBackendConfigCreate, AnthropicBackendConfigUpdate, AnthropicBackendConfigResponse
-)
-from models.inference_backend import InferenceBackend, DummyBackendConfig, OllamaBackendConfig, OpenAIBackendConfig
-from models.backend_configs import DeepSeekBackendConfig, GeminiBackendConfig, GrokBackendConfig, AnthropicBackendConfig
+from models.inference_backend import InferenceBackend
 from models.organization import Organization
 
 router = APIRouter(prefix="/api/inference-backends", tags=["inference-backends"])
@@ -211,89 +201,3 @@ async def get_backend_metrics(
         total_tokens_used=backend.total_tokens_used,
         last_used_at=backend.last_used_at
     )
-
-
-# Backend Configuration Endpoints
-
-@router.post("/{backend_id}/config/dummy", response_model=DummyBackendConfigResponse, status_code=status.HTTP_201_CREATED)
-async def create_dummy_config(
-    backend_id: UUID,
-    config_data: DummyBackendConfigCreate,
-    current_user: CurrentUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Create dummy backend configuration"""
-    backend = db.query(InferenceBackend).filter(InferenceBackend.id == backend_id).first()
-    if not backend:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inference backend not found")
-    
-    await require_organization_access(str(backend.organization_id), current_user, db)
-    
-    if backend.backend_type != BackendType.DUMMY:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Backend type must be dummy")
-    
-    # Check if config already exists
-    existing_config = db.query(DummyBackendConfig).filter(
-        DummyBackendConfig.inference_backend_id == backend_id
-    ).first()
-    if existing_config:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Configuration already exists")
-    
-    config = DummyBackendConfig(inference_backend_id=backend_id, **config_data.model_dump(exclude={'inference_backend_id'}))
-    db.add(config)
-    db.commit()
-    db.refresh(config)
-    
-    return config
-
-
-@router.get("/{backend_id}/config/dummy", response_model=DummyBackendConfigResponse)
-async def get_dummy_config(
-    backend_id: UUID,
-    current_user: CurrentUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Get dummy backend configuration"""
-    backend = db.query(InferenceBackend).filter(InferenceBackend.id == backend_id).first()
-    if not backend:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inference backend not found")
-    
-    await require_organization_access(str(backend.organization_id), current_user, db)
-    
-    config = db.query(DummyBackendConfig).filter(
-        DummyBackendConfig.inference_backend_id == backend_id
-    ).first()
-    if not config:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Configuration not found")
-    
-    return config
-
-
-@router.put("/{backend_id}/config/dummy", response_model=DummyBackendConfigResponse)
-async def update_dummy_config(
-    backend_id: UUID,
-    config_data: DummyBackendConfigUpdate,
-    current_user: CurrentUser = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Update dummy backend configuration"""
-    backend = db.query(InferenceBackend).filter(InferenceBackend.id == backend_id).first()
-    if not backend:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inference backend not found")
-    
-    await require_organization_access(str(backend.organization_id), current_user, db)
-    
-    config = db.query(DummyBackendConfig).filter(
-        DummyBackendConfig.inference_backend_id == backend_id
-    ).first()
-    if not config:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Configuration not found")
-    
-    # Update fields
-    update_data = config_data.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(config, field, value)
-    
-    db.commit()
-    db.refresh(config)
-    return config

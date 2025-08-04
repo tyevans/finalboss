@@ -5,6 +5,7 @@ import BackendFilters from './BackendFilters';
 import BackendGrid from './BackendGrid';
 import CreateBackendModal from './CreateBackendModal';
 import BackendDetailsModal from './BackendDetailsModal';
+import BackendConfigModal from './BackendConfigModal';
 import './InferenceBackendManagement.css';
 
 const InferenceBackendManagement = ({ currentOrganization }) => {
@@ -13,10 +14,13 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
   const [error, setError] = useState(null);
   const [selectedBackend, setSelectedBackend] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [configBackend, setConfigBackend] = useState(null);
   const [filterStatus, setFilterStatus] = useState('');
   const [filterType, setFilterType] = useState('');
   const [backendMetrics, setBackendMetrics] = useState({});
   const [backendHealth, setBackendHealth] = useState({});
+  const [backendConfigs, setBackendConfigs] = useState({});
 
   // Backend Types from the API schema
   const backendTypes = [
@@ -61,13 +65,17 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
       // Load health and metrics for each backend
       for (const backend of backendsData) {
         try {
-          const [health, metrics] = await Promise.all([
+          const [health, metrics, config] = await Promise.all([
             apiClient.getBackendHealth(backend.id),
-            apiClient.getBackendMetrics(backend.id)
+            apiClient.getBackendMetrics(backend.id),
+            apiClient.getBackendConfig(backend.id).catch(() => null)
           ]);
           
           setBackendHealth(prev => ({ ...prev, [backend.id]: health }));
           setBackendMetrics(prev => ({ ...prev, [backend.id]: metrics }));
+          if (config) {
+            setBackendConfigs(prev => ({ ...prev, [backend.id]: config }));
+          }
         } catch (err) {
           console.warn(`Failed to load health/metrics for backend ${backend.id}:`, err);
         }
@@ -113,6 +121,11 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
         setError(err.message);
       }
     }
+  };
+
+  const handleConfigureBackend = (backend) => {
+    setConfigBackend(backend);
+    setShowConfigModal(true);
   };
 
   const formatDate = (dateString) => {
@@ -187,6 +200,7 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
             onUpdate={handleUpdateBackend}
             onDelete={handleDeleteBackend}
             onBackendClick={setSelectedBackend}
+            onConfigure={handleConfigureBackend}
             onCreateFirst={() => setShowCreateForm(true)}
           />
         )}
@@ -210,6 +224,22 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
             onClose={() => setSelectedBackend(null)}
             onUpdate={handleUpdateBackend}
             onDelete={handleDeleteBackend}
+          />
+        )}
+
+        {/* Backend Configuration Modal */}
+        {showConfigModal && configBackend && (
+          <BackendConfigModal
+            backend={configBackend}
+            onClose={() => {
+              setShowConfigModal(false);
+              setConfigBackend(null);
+            }}
+            onConfigUpdated={() => {
+              setShowConfigModal(false);
+              setConfigBackend(null);
+              loadBackends(); // Refresh backends after config update
+            }}
           />
         )}
       </div>

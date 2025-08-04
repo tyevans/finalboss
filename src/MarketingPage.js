@@ -5,6 +5,7 @@ import {
   MarketingNav,
   HeroSection,
   FeaturesSection,
+  StorySection,
   StatsSection,
   CTASection,
   MarketingFooter
@@ -20,6 +21,7 @@ const MarketingPage = () => {
         <main className="main-content">
           <HeroSection />
           <FeaturesSection />
+          <StorySection />
           <StatsSection />
           <CTASection />
         </main>

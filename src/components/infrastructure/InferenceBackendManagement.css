@@ -202,6 +202,204 @@
   padding-bottom: var(--space-2);
 }
 
+/* Backend configuration form styling */
+.backend-config-form {
+  padding: var(--space-4);
+}
+
+.backend-config-section {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-gray-50);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-gray-200);
+}
+
+.backend-config-section-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-4);
+  color: var(--color-gray-900);
+  border-bottom: 2px solid var(--color-primary-200);
+  padding-bottom: var(--space-2);
+}
+
+.backend-config-field {
+  margin-bottom: var(--space-4);
+}
+
+.backend-config-field-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* Configuration form field styling */
+.config-form-field {
+  margin-bottom: var(--space-3);
+}
+
+.config-form-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+  margin-bottom: var(--space-1);
+}
+
+.config-form-label.required::after {
+  content: ' *';
+  color: var(--color-red-500);
+}
+
+.config-form-input,
+.config-form-select,
+.config-form-textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  transition: border-color 0.2s ease;
+}
+
+.config-form-input:focus,
+.config-form-select:focus,
+.config-form-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px var(--color-primary-100);
+}
+
+.config-form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Configuration hints */
+.config-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+  margin-top: var(--space-1);
+  font-style: italic;
+}
+
+/* Configuration actions */
+.config-actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-gray-200);
+  margin-top: var(--space-4);
+}
+
+/* Backend type specific styling */
+.config-openai .config-form-input[type="password"] {
+  font-family: monospace;
+}
+
+.config-anthropic .config-form-textarea {
+  min-height: 120px;
+}
+
+.config-gemini .safety-settings {
+  background: var(--color-amber-50);
+  border: 1px solid var(--color-amber-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+/* Backend status indicators in config */
+.config-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.config-status-indicator.active {
+  background: var(--color-green-100);
+  color: var(--color-green-800);
+}
+
+.config-status-indicator.inactive {
+  background: var(--color-gray-100);
+  color: var(--color-gray-600);
+}
+
+.config-status-indicator.error {
+  background: var(--color-red-100);
+  color: var(--color-red-800);
+}
+
+/* Advanced configuration sections */
+.config-advanced {
+  border-top: 1px solid var(--color-gray-200);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.config-advanced-toggle {
+  background: none;
+  border: none;
+  color: var(--color-primary-600);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  padding: var(--space-2) 0;
+  margin-bottom: var(--space-3);
+}
+
+.config-advanced-toggle:hover {
+  color: var(--color-primary-700);
+  text-decoration: underline;
+}
+
+/* Configuration test button */
+.config-test-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
+  border: 1px solid var(--color-blue-300);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.config-test-btn:hover {
+  background: var(--color-blue-200);
+  border-color: var(--color-blue-400);
+}
+
+.config-test-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Configuration card actions enhancement */
+.backend-card .card-action.config-action {
+  background: var(--color-blue-100);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  transition: all 0.2s ease;
+}
+
+.backend-card .card-action.config-action:hover {
+  background: var(--color-blue-200);
+  transform: scale(1.1);
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .backend-metrics {
@@ -215,5 +413,13 @@
   
   .backend-stats-enhanced {
     grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .config-actions {
+    flex-direction: column;
+  }
+  
+  .backend-config-field-group {
+    grid-template-columns: 1fr;
   }
 }

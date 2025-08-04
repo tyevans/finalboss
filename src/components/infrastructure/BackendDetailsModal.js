@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import BackendConfigModal from './BackendConfigModal';
 
 const BackendDetailsModal = ({ backend, health, metrics, onClose, onUpdate, onDelete }) => {
+  const [showConfigModal, setShowConfigModal] = useState(false);
   const formatNumber = (num) => {
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + 'M';
@@ -20,6 +22,20 @@ const BackendDetailsModal = ({ backend, health, metrics, onClose, onUpdate, onDe
       minute: '2-digit'
     });
   };
+
+  // Don't render the details modal when config modal is open
+  if (showConfigModal) {
+    return (
+      <BackendConfigModal
+        backend={backend}
+        onClose={() => setShowConfigModal(false)}
+        onConfigUpdated={() => {
+          setShowConfigModal(false);
+          // Optionally trigger a refresh of the parent component
+        }}
+      />
+    );
+  }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -194,6 +210,21 @@ const BackendDetailsModal = ({ backend, health, metrics, onClose, onUpdate, onDe
         </div>
         
         <div className="modal-actions">
+          <button 
+            className="btn btn-primary"
+            onClick={() => setShowConfigModal(true)}
+          >
+            Configure
+          </button>
+          <button 
+            className={`btn ${backend.status === 'active' ? 'btn-warning' : 'btn-success'}`}
+            onClick={() => onUpdate(backend.id, { 
+              status: backend.status === 'active' ? 'inactive' : 'active' 
+            })}
+            disabled={backend.status === 'error' || backend.status === 'maintenance'}
+          >
+            {backend.status === 'active' ? 'Deactivate' : 'Activate'}
+          </button>
           <button 
             className={`btn ${backend.is_default ? 'btn-warning' : 'btn-secondary'}`}
             onClick={() => onUpdate(backend.id, { is_default: !backend.is_default })}

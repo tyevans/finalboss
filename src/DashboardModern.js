@@ -6,7 +6,6 @@ import { AgentManagement, AgentFleetCard } from './components/agent';
 import { InferenceBackendManagement } from './components/infrastructure';
 import { UserManagement } from './components/user';
 import { ProjectManagement, ProjectDashboardCard } from './components/project';
-import { TemplateManagement, TemplateDashboardCard } from './components/template';
 import { 
   WelcomeSection, 
   StatsOverview, 
@@ -129,7 +128,6 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 <ProjectDashboardCard currentOrganization={currentOrganization} />
                 <AgentFleetCard currentOrganization={currentOrganization} />
-                <TemplateDashboardCard currentUser={user} />
               </div>
               
               {/* Bostock's principle: Functional visual design with purposeful grouping */}
@@ -180,15 +178,6 @@ const Dashboard = () => {
           <div className="dashboard-content">
             <div className="container">
               <ProjectManagement currentOrganization={currentOrganization} />
-            </div>
-          </div>
-        );
-
-      case 'templates':
-        return (
-          <div className="dashboard-content">
-            <div className="container">
-              <TemplateManagement currentUser={user} />
             </div>
           </div>
         );

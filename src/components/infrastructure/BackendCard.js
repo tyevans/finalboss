@@ -1,6 +1,6 @@
 import React from 'react';
 
-const BackendCard = ({ backend, health, metrics, onUpdate, onDelete, onClick }) => {
+const BackendCard = ({ backend, health, metrics, onUpdate, onDelete, onClick, onConfigure }) => {
   const formatNumber = (num) => {
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + 'M';
@@ -13,6 +13,17 @@ const BackendCard = ({ backend, health, metrics, onUpdate, onDelete, onClick }) 
   const handleToggleDefault = async (e) => {
     e.stopPropagation();
     await onUpdate(backend.id, { is_default: !backend.is_default });
+  };
+
+  const handleToggleStatus = async (e) => {
+    e.stopPropagation();
+    const newStatus = backend.status === 'active' ? 'inactive' : 'active';
+    await onUpdate(backend.id, { status: newStatus });
+  };
+
+  const handleConfigure = (e) => {
+    e.stopPropagation();
+    onConfigure(backend);
   };
 
   const handleDelete = (e) => {
@@ -36,6 +47,21 @@ const BackendCard = ({ backend, health, metrics, onUpdate, onDelete, onClick }) 
           </div>
         </div>
         <div className="card-actions">
+          <button
+            className="card-action config-action text-blue-400"
+            onClick={handleConfigure}
+            title="Configure Backend"
+          >
+            ⚙️
+          </button>
+          <button
+            className={`card-action ${backend.status === 'active' ? 'text-green-400' : 'text-gray-400'}`}
+            onClick={handleToggleStatus}
+            title={backend.status === 'active' ? 'Deactivate Backend' : 'Activate Backend'}
+            disabled={backend.status === 'error' || backend.status === 'maintenance'}
+          >
+            {backend.status === 'active' ? '🟢' : '🔴'}
+          </button>
           <button
             className={`card-action ${backend.is_default ? 'text-yellow-400' : 'text-gray-400'}`}
             onClick={handleToggleDefault}

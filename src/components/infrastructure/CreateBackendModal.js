@@ -11,10 +11,12 @@ const CreateBackendModal = ({ onClose, onCreate, backendTypes, currentOrganizati
     timeout_seconds: 30,
     health_check_interval_seconds: 300
   });
+  const [creating, setCreating] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onCreate(formData);
+    setCreating(true);
+    onCreate(formData).finally(() => setCreating(false));
   };
 
   return (
@@ -142,8 +144,12 @@ const CreateBackendModal = ({ onClose, onCreate, backendTypes, currentOrganizati
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
-              Add Backend
+            <button 
+              type="submit" 
+              className="btn btn-primary"
+              disabled={creating}
+            >
+              {creating ? 'Creating...' : 'Add Backend'}
             </button>
           </div>
         </form>

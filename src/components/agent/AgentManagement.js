@@ -5,6 +5,7 @@ import AgentFilters from './AgentFilters';
 import AgentGrid from './AgentGrid';
 import CreateAgentModal from './CreateAgentModal';
 import AgentDetailsModal from './AgentDetailsModal';
+import AgentQueryInterface from './AgentQueryInterface';
 import './AgentManagement.css';
 
 const AgentManagement = ({ currentOrganization }) => {
@@ -17,6 +18,8 @@ const AgentManagement = ({ currentOrganization }) => {
   const [filterType, setFilterType] = useState('');
   const [agentMetrics, setAgentMetrics] = useState({});
   const [agentHealth, setAgentHealth] = useState({});
+  const [showQueryInterface, setShowQueryInterface] = useState(false);
+  const [queryAgent, setQueryAgent] = useState(null);
 
   // Agent Types from the API schema
   const agentTypes = [
@@ -119,6 +122,12 @@ const AgentManagement = ({ currentOrganization }) => {
     }
   };
 
+  const handleQueryAgent = (agent) => {
+    setQueryAgent(agent);
+    setShowQueryInterface(true);
+    setSelectedAgent(null); // Close the details modal
+  };
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -205,16 +214,37 @@ const AgentManagement = ({ currentOrganization }) => {
           />
         )}
 
-        {/* Agent Details Modal */}
+                {/* Agent Details Modal */}
         {selectedAgent && (
           <AgentDetailsModal
             agent={selectedAgent}
             health={agentHealth[selectedAgent.id]}
             metrics={agentMetrics[selectedAgent.id]}
+            currentOrganization={currentOrganization}
             onClose={() => setSelectedAgent(null)}
             onStatusChange={handleUpdateAgentStatus}
             onDelete={handleDeleteAgent}
+            onQueryAgent={handleQueryAgent}
           />
+        )}
+
+        {/* Agent Query Interface */}
+        {showQueryInterface && queryAgent && (
+          <div className="modal-overlay" onClick={() => {
+            setShowQueryInterface(false);
+            setQueryAgent(null);
+          }}>
+            <div className="modal-content modal-xl" onClick={(e) => e.stopPropagation()}>
+              <AgentQueryInterface
+                agent={queryAgent}
+                currentOrganization={currentOrganization}
+                onClose={() => {
+                  setShowQueryInterface(false);
+                  setQueryAgent(null);
+                }}
+              />
+            </div>
+          </div>
         )}
       </div>
     </div>

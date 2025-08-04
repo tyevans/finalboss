@@ -1,6 +1,56 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { apiClient } from '../../apiClient';
 
-const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, onDelete }) => {
+const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, onDelete, onQueryAgent, currentOrganization }) => {
+  const [inferenceBackends, setInferenceBackends] = useState([]);
+  const [assignedBackend, setAssignedBackend] = useState(null);
+  const [updating, setUpdating] = useState(false);
+
+  useEffect(() => {
+    if (currentOrganization) {
+      loadInferenceBackends();
+    }
+  }, [currentOrganization]);
+
+  useEffect(() => {
+    if (agent.inference_backend_id && inferenceBackends.length > 0) {
+      const backend = inferenceBackends.find(b => b.id === agent.inference_backend_id);
+      setAssignedBackend(backend);
+    }
+  }, [agent.inference_backend_id, inferenceBackends]);
+
+  const loadInferenceBackends = async () => {
+    try {
+      const backends = await apiClient.getInferenceBackends({
+        organization_id: currentOrganization.id
+      });
+      setInferenceBackends(backends);
+    } catch (err) {
+      console.error('Failed to load inference backends:', err);
+    }
+  };
+
+  const handleBackendChange = async (backendId) => {
+    setUpdating(true);
+    try {
+      const updateData = {
+        inference_backend_id: backendId || null
+      };
+      await apiClient.updateAgent(agent.id, updateData);
+      
+      // Update local state
+      const newBackend = backendId ? inferenceBackends.find(b => b.id === backendId) : null;
+      setAssignedBackend(newBackend);
+      
+      // You might want to trigger a parent component refresh here
+      // onUpdate?.(agent.id, updateData);
+    } catch (err) {
+      console.error('Failed to update agent backend:', err);
+      alert('Failed to update backend assignment');
+    } finally {
+      setUpdating(false);
+    }
+  };
   const formatDate = (dateString) => {
     if (!dateString) return 'Never';
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -64,6 +114,43 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
                   </div>
                 </div>
               )}
+            </div>
+
+            <div className="modal-section">
+              <h3 className="modal-section-title">Inference Backend</h3>
+              <div className="modal-details-grid">
+                <div className="modal-detail-item full-width">
+                  <label>Assigned Backend:</label>
+                  <div className="flex items-center gap-3 mt-2">
+                    <select
+                      value={agent.inference_backend_id || ''}
+                      onChange={(e) => handleBackendChange(e.target.value)}
+                      className="form-select flex-1"
+                      disabled={updating}
+                    >
+                      <option value="">No Default Backend</option>
+                      {inferenceBackends.map(backend => (
+                        <option key={backend.id} value={backend.id}>
+                          {backend.name} ({backend.backend_type}) - {backend.status}
+                        </option>
+                      ))}
+                    </select>
+                    {updating && <span className="text-sm text-neutral-400">Updating...</span>}
+                  </div>
+                  {assignedBackend && (
+                    <div className="mt-2 p-3 bg-glass-bg border border-glass-border rounded-md">
+                      <div className="text-sm">
+                        <strong>Current:</strong> {assignedBackend.name} ({assignedBackend.backend_type})
+                        <br />
+                        <span className="text-neutral-400">Status: {assignedBackend.status}</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="form-help mt-1">
+                    Set a default backend for this agent. Can be overridden during queries.
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="modal-section">
@@ -188,7 +275,14 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
           </select>
           <div className="flex gap-3">
             <button 
-              className="btn btn-primary"
+              className="btn btn-accent"
+              onClick={() => onQueryAgent(agent)}
+              disabled={agent.status !== 'active'}
+            >
+              Query Agent
+            </button>
+            <button 
+              className="btn btn-danger"
               onClick={() => onDelete(agent.id)}
             >
               Delete Agent

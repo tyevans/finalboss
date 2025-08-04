@@ -1,5 +1,5 @@
 # Import all routers
-from . import organizations, users, agents, inference_backends, projects, project_templates, project_agents, project_resources
+from . import organizations, users, agents, inference_backends, projects, project_agents, project_resources, agent_queries
 
 __all__ = [
     "organizations",
@@ -7,7 +7,7 @@ __all__ = [
     "agents",
     "inference_backends",
     "projects",
-    "project_templates",
     "project_agents",
-    "project_resources"
+    "project_resources",
+    "agent_queries"
 ]

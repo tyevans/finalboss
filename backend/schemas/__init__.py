@@ -6,6 +6,5 @@ from .agent import *
 from .inference_backend import *
 from .backend_configs import *
 from .project import *
-from .project_template import *
 from .project_agent import *
 from .project_resource import *

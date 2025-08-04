@@ -18,9 +18,22 @@ class ProjectStatus(str, enum.Enum):
     ARCHIVED = "archived"              # Project has been archived
 
 
+class ProjectType(str, enum.Enum):
+    """Types of projects supported by the platform"""
+    WORLD_2D = "2d_world"                    # 2D world with canvas rendering
+    CHAT_BOT = "chat_bot"                    # Conversational bot interface
+    EVENT_PROCESSOR = "event_processor"      # Async event processing system
+    WEB_APP = "web_app"                      # Web application project
+    API_SERVICE = "api_service"              # REST/GraphQL API service
+    DATA_PIPELINE = "data_pipeline"          # Data processing pipeline
+    GAME = "game"                            # Game development project
+    WORKFLOW = "workflow"                    # Workflow automation
+    CUSTOM = "custom"                        # Custom project type
+
+
 class Project(Base):
     """
-    Project model representing a configured instance of a project template.
+    Project model representing a configured project instance.
     Projects belong to organizations and contain agents and resources.
     """
     __tablename__ = "projects"
@@ -31,8 +44,8 @@ class Project(Base):
     # Organization relationship
     organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
     
-    # Template relationship
-    template_id = Column(UUID(as_uuid=True), ForeignKey("project_templates.id"), nullable=False, index=True)
+    # Project type
+    project_type = Column(Enum(ProjectType), nullable=False, default=ProjectType.CUSTOM)
     
     # Project identification
     name = Column(String(255), nullable=False, index=True)
@@ -76,7 +89,6 @@ class Project(Base):
     
     # Relationships
     organization = relationship("Organization", back_populates="projects")
-    template = relationship("ProjectTemplate", back_populates="projects")
     agents = relationship("ProjectAgent", back_populates="project")
     resources = relationship("ProjectResource", back_populates="project")
     
@@ -88,7 +100,7 @@ class Project(Base):
         return {
             "id": str(self.id),
             "organization_id": str(self.organization_id),
-            "template_id": str(self.template_id),
+            "project_type": self.project_type.value,
             "name": self.name,
             "slug": self.slug,
             "description": self.description,

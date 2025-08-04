@@ -5,12 +5,25 @@ from uuid import UUID
 
 from database import get_db
 from services.auth import get_current_user, CurrentUser, require_organization_access, require_organization_admin
-from models.project import Project, ProjectStatus
-from models.project_template import ProjectTemplate
+from models.project import Project, ProjectStatus, ProjectType
 from models.organization import Organization
 from schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, ProjectWithDetails
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
+
+
+@router.get("/types")
+async def get_project_types():
+    """Get available project types"""
+    return {
+        "types": [
+            {
+                "value": project_type.value,
+                "name": project_type.value.replace("_", " ").title()
+            }
+            for project_type in ProjectType
+        ]
+    }
 
 
 @router.post("/", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
@@ -35,17 +48,6 @@ async def create_project(
             detail="Organization not found"
         )
     
-    # Verify template exists and is active
-    template = db.query(ProjectTemplate).filter(
-        ProjectTemplate.id == project_data.template_id,
-        ProjectTemplate.is_active == True
-    ).first()
-    if not template:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Project template not found"
-        )
-    
     # Check if slug is unique within organization
     existing_project = db.query(Project).filter(
         Project.organization_id == organization_id,
@@ -66,10 +68,6 @@ async def create_project(
     db.add(project)
     db.commit()
     db.refresh(project)
-    
-    # Increment template usage
-    template.increment_usage()
-    db.commit()
     
     return project
 

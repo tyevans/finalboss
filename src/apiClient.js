@@ -563,19 +563,161 @@ class ApiClient {
     return response.json();
   }
 
-  // Inference Backend Dummy Config API
-  async createDummyConfig(backendId, configData) {
-    const response = await this.post(`/inference-backends/${backendId}/config/dummy`, configData);
+  // Inference Backend Configuration API (Unified endpoints)
+  async getBackendConfig(backendId) {
+    const response = await this.get(`/inference-backends/${backendId}/config`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Configuration not found' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
     return response.json();
+  }
+
+  async createBackendConfig(backendId, configData) {
+    const response = await this.post(`/inference-backends/${backendId}/config`, configData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to create configuration' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateBackendConfig(backendId, configData) {
+    const response = await this.put(`/inference-backends/${backendId}/config`, configData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update configuration' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async deleteBackendConfig(backendId) {
+    const response = await this.delete(`/inference-backends/${backendId}/config`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to delete configuration' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204;
+  }
+
+  // Legacy/specific backend config methods (all use unified endpoint)
+  async createDummyConfig(backendId, configData) {
+    return this.createBackendConfig(backendId, configData);
   }
 
   async getDummyConfig(backendId) {
-    const response = await this.get(`/inference-backends/${backendId}/config/dummy`);
-    return response.json();
+    return this.getBackendConfig(backendId);
   }
 
   async updateDummyConfig(backendId, configData) {
-    const response = await this.put(`/inference-backends/${backendId}/config/dummy`, configData);
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  // Specific backend config methods
+  async getOllamaConfig(backendId) {
+    return this.getBackendConfig(backendId);
+  }
+
+  async updateOllamaConfig(backendId, configData) {
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  async getOpenAIConfig(backendId) {
+    return this.getBackendConfig(backendId);
+  }
+
+  async updateOpenAIConfig(backendId, configData) {
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  async getDeepSeekConfig(backendId) {
+    return this.getBackendConfig(backendId);
+  }
+
+  async updateDeepSeekConfig(backendId, configData) {
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  async getGeminiConfig(backendId) {
+    return this.getBackendConfig(backendId);
+  }
+
+  async updateGeminiConfig(backendId, configData) {
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  async getGrokConfig(backendId) {
+    return this.getBackendConfig(backendId);
+  }
+
+  async updateGrokConfig(backendId, configData) {
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  async getAnthropicConfig(backendId) {
+    return this.getBackendConfig(backendId);
+  }
+
+  async updateAnthropicConfig(backendId, configData) {
+    return this.updateBackendConfig(backendId, configData);
+  }
+
+  // Agent Query API
+  async queryAgent(agentId, queryData) {
+    const response = await this.post(`/agents/${agentId}/query`, queryData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to query agent' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async queryAgentStream(agentId, queryData) {
+    const response = await this.post(`/agents/${agentId}/query-stream`, queryData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to query agent' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getAgentQueryHistory(agentId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.limit) params.append('limit', filters.limit);
+    if (filters.offset) params.append('offset', filters.offset);
+
+    const endpoint = `/agents/${agentId}/query-history${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get query history' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getAgentQueryStats(agentId) {
+    const response = await this.get(`/agents/${agentId}/query-stats`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get query stats' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
     return response.json();
   }
 }

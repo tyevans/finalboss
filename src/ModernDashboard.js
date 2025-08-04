@@ -7,7 +7,6 @@ import { InferenceBackendManagement } from './components/infrastructure';
 import { UserManagement } from './components/user';
 import { OrganizationInfo } from './components/organization';
 import { ProjectManagement, ProjectDashboardCard } from './components/project';
-import { TemplateManagement, TemplateDashboardCard } from './components/template';
 import { 
   WelcomeSection, 
   StatsOverview, 
@@ -30,11 +29,6 @@ const ModernDashboard = () => {
 
   const handleNavigateToProjects = () => {
     setActiveTab('projects');
-    setNavigationPath([]);
-  };
-
-  const handleNavigateToTemplates = () => {
-    setActiveTab('templates');
     setNavigationPath([]);
   };
 
@@ -94,7 +88,6 @@ const ModernDashboard = () => {
                 user={user} 
                 currentOrganization={currentOrganization}
                 onNavigateToProjects={handleNavigateToProjects}
-                onNavigateToTemplates={handleNavigateToTemplates}
               />
               
               {currentOrganization && (
@@ -104,7 +97,6 @@ const ModernDashboard = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                     <ProjectDashboardCard currentOrganization={currentOrganization} />
                     <AgentFleetCard currentOrganization={currentOrganization} />
-                    <TemplateDashboardCard currentUser={user} />
                   </div>
                   
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -115,7 +107,6 @@ const ModernDashboard = () => {
                   <QuickActionsCard 
                     currentOrganization={currentOrganization}
                     onNavigateToProjects={handleNavigateToProjects}
-                    onNavigateToTemplates={handleNavigateToTemplates}
                   />
                 </>
               )}
@@ -146,9 +137,6 @@ const ModernDashboard = () => {
 
       case 'projects':
         return <ProjectManagement currentOrganization={currentOrganization} />;
-
-      case 'templates':
-        return <TemplateManagement currentUser={user} />;
 
       case 'backends':
         return <InferenceBackendManagement currentOrganization={currentOrganization} />;

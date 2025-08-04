@@ -4,7 +4,7 @@ from datetime import datetime
 from uuid import UUID
 from enum import Enum
 
-from models.project import ProjectStatus
+from models.project import ProjectStatus, ProjectType
 
 
 class ProjectBase(BaseModel):
@@ -24,7 +24,7 @@ class ProjectBase(BaseModel):
 
 
 class ProjectCreate(ProjectBase):
-    template_id: UUID
+    project_type: ProjectType
 
 
 class ProjectUpdate(BaseModel):
@@ -50,7 +50,7 @@ class ProjectResponse(ProjectBase):
     
     id: UUID
     organization_id: UUID
-    template_id: UUID
+    project_type: ProjectType
     status: ProjectStatus
     deployment_url: Optional[str] = None
     agent_count: int
@@ -65,6 +65,5 @@ class ProjectResponse(ProjectBase):
 
 
 class ProjectWithDetails(ProjectResponse):
-    template: Optional[Dict[str, Any]] = None
     agents: Optional[List[Dict[str, Any]]] = None
     resources: Optional[List[Dict[str, Any]]] = None

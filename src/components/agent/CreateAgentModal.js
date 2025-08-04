@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { apiClient } from '../../apiClient';
 
 const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }) => {
   const [formData, setFormData] = useState({
@@ -11,12 +12,41 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
     max_cpu_cores: 1,
     max_concurrent_tasks: 10,
     deployment_environment: 'development',
-    auto_restart: true
+    auto_restart: true,
+    inference_backend_id: ''
   });
+  const [inferenceBackends, setInferenceBackends] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (currentOrganization) {
+      loadInferenceBackends();
+    }
+  }, [currentOrganization]);
+
+  const loadInferenceBackends = async () => {
+    try {
+      const backends = await apiClient.getInferenceBackends({
+        organization_id: currentOrganization.id,
+        status: 'active'
+      });
+      setInferenceBackends(backends);
+    } catch (err) {
+      console.error('Failed to load inference backends:', err);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onCreate(formData);
+    setLoading(true);
+    
+    // Clean up form data before submission
+    const cleanFormData = { ...formData };
+    if (!cleanFormData.inference_backend_id) {
+      delete cleanFormData.inference_backend_id;
+    }
+    
+    onCreate(cleanFormData).finally(() => setLoading(false));
   };
 
   const generateSlug = (name) => {
@@ -111,6 +141,24 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
             </div>
 
             <div className="modal-form-group">
+              <label htmlFor="inference_backend_id" className="form-label">Inference Backend</label>
+              <select
+                id="inference_backend_id"
+                className="form-select"
+                value={formData.inference_backend_id}
+                onChange={(e) => setFormData(prev => ({ ...prev, inference_backend_id: e.target.value }))}
+              >
+                <option value="">No Default Backend (Choose at query time)</option>
+                {inferenceBackends.map(backend => (
+                  <option key={backend.id} value={backend.id}>
+                    {backend.name} ({backend.backend_type})
+                  </option>
+                ))}
+              </select>
+              <div className="form-help">Optional: Set a default backend for this agent</div>
+            </div>
+
+            <div className="modal-form-group">
               <label htmlFor="max_memory_mb" className="form-label">Max Memory (MB)</label>
               <input
                 type="number"
@@ -184,8 +232,12 @@ const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
-              Create Agent
+            <button 
+              type="submit" 
+              className="btn btn-primary"
+              disabled={loading}
+            >
+              {loading ? 'Creating...' : 'Create Agent'}
             </button>
           </div>
         </form>

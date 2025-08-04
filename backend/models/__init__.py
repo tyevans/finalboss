@@ -3,6 +3,8 @@ from .user import User
 from .organization import Organization
 from .user_organization import UserOrganization
 from .agent import Agent
+from .agent_query import AgentQuery
+
 from .inference_backend import (
     InferenceBackend, 
     DummyBackendConfig, 
@@ -15,7 +17,6 @@ from .backend_configs import (
     GrokBackendConfig,
     AnthropicBackendConfig
 )
-from .project_template import ProjectTemplate
 from .project import Project
 from .project_resource import ProjectResource
 from .project_agent import ProjectAgent
@@ -25,6 +26,7 @@ __all__ = [
     "Organization", 
     "UserOrganization", 
     "Agent",
+    "AgentQuery",
     "InferenceBackend",
     "DummyBackendConfig",
     "OllamaBackendConfig", 
@@ -33,7 +35,6 @@ __all__ = [
     "GeminiBackendConfig",
     "GrokBackendConfig",
     "AnthropicBackendConfig",
-    "ProjectTemplate",
     "Project",
     "ProjectResource",
     "ProjectAgent"

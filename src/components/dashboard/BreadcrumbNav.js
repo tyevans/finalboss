@@ -21,7 +21,6 @@ const BreadcrumbNav = ({ activeTab, currentOrganization, navigationPath = [], on
       overview: 'Dashboard',
       projects: 'Projects',
       agents: 'Agents',
-      templates: 'Templates',
       backends: 'Inference Backends',
       users: 'Team Members',
       organizations: 'Organizations',

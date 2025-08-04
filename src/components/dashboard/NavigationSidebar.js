@@ -41,15 +41,6 @@ const NavigationSidebar = ({
       description: 'AI agents and automation'
     },
     {
-      id: 'templates',
-      label: 'Templates',
-      icon: FileText,
-      shortcut: '⌘4',
-      primary: true,
-      badge: 'count',
-      description: 'Project templates and blueprints'
-    },
-    {
       id: 'backends',
       label: 'Inference Backends',
       icon: Cpu,

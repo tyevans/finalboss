@@ -72,6 +72,7 @@ class InferenceBackend(Base):
     # Relationships
     organization = relationship("Organization", back_populates="inference_backends")
     agents = relationship("Agent", back_populates="inference_backend")
+    queries = relationship("AgentQuery", back_populates="inference_backend")
     
     def __repr__(self):
         return f"<InferenceBackend(id={self.id}, name='{self.name}', type='{self.backend_type}', status='{self.status}')>"

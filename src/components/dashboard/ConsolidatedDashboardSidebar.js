@@ -32,7 +32,6 @@ const ConsolidatedDashboardSidebar = ({
     { id: 'overview', label: 'Dashboard', icon: Home, primary: true },
     { id: 'projects', label: 'Projects', icon: Package, primary: true },
     { id: 'agents', label: 'Agents', icon: Bot, primary: true },
-    { id: 'templates', label: 'Templates', icon: FileText, primary: true },
     { id: 'backends', label: 'Inference Backends', icon: Cpu, primary: true },
     { id: 'users', label: 'Team', icon: Users, primary: false },
     { id: 'organizations', label: 'Organizations', icon: Building2, primary: false },
