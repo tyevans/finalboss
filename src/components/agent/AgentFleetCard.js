@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../apiClient';
 
-const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
+const AgentFleetCard = ({ currentOrganization }) => {
+  const navigate = useNavigate();
   const [agents, setAgents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [agentHealth, setAgentHealth] = useState({});
@@ -65,7 +67,7 @@ const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
         <h3 className="card-title">Agent Fleet</h3>
         <button 
           className="btn btn-primary btn-sm"
-          onClick={() => onNavigateToAgents && onNavigateToAgents()}
+          onClick={() => navigate('/agents')}
         >
           + Deploy Agent
         </button>
@@ -87,7 +89,7 @@ const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
             <p className="empty-state-description">Deploy your first agent to get started</p>
             <button 
               className="btn btn-primary"
-              onClick={() => onNavigateToAgents && onNavigateToAgents()}
+              onClick={() => navigate('/agents')}
             >
               Create First Agent
             </button>
@@ -119,7 +121,7 @@ const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
                   <div className="agent-fleet-actions">
                     <button 
                       className="btn btn-sm"
-                      onClick={() => onNavigateToAgents && onNavigateToAgents()}
+                      onClick={() => navigate('/agents')}
                       title="Configure agent"
                     >
                       Configure
@@ -132,7 +134,7 @@ const AgentFleetCard = ({ currentOrganization, onNavigateToAgents }) => {
               <div className="text-center mt-4">
                 <button 
                   className="btn btn-secondary"
-                  onClick={() => onNavigateToAgents && onNavigateToAgents()}
+                  onClick={() => navigate('/agents')}
                 >
                   View All Agents ({agents.length}+)
                 </button>

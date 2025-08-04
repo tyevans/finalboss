@@ -720,6 +720,174 @@ class ApiClient {
     }
     return response.json();
   }
+
+  // Tools API
+  async getTools(filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.organization_id) params.append('organization_id', filters.organization_id);
+    if (filters.tool_type) params.append('tool_type', filters.tool_type);
+    if (filters.category) params.append('category', filters.category);
+    if (filters.status) params.append('status', filters.status);
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+    if (filters.is_public !== undefined) params.append('is_public', filters.is_public);
+    if (filters.search) params.append('search', filters.search);
+    if (filters.skip) params.append('skip', filters.skip);
+    if (filters.limit) params.append('limit', filters.limit);
+
+    const endpoint = `/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tools' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getTool(toolId) {
+    const response = await this.get(`/tools/${toolId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Tool not found' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async createTool(toolData) {
+    const response = await this.post('/tools', toolData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to create tool' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateTool(toolId, toolData) {
+    const response = await this.put(`/tools/${toolId}`, toolData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update tool' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async deleteTool(toolId) {
+    const response = await this.delete(`/tools/${toolId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to delete tool' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204;
+  }
+
+  // Agent Tools API
+  async getAgentToolAssignments(filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.agent_id) params.append('agent_id', filters.agent_id);
+    if (filters.tool_id) params.append('tool_id', filters.tool_id);
+    if (filters.organization_id) params.append('organization_id', filters.organization_id);
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+    if (filters.skip) params.append('skip', filters.skip);
+    if (filters.limit) params.append('limit', filters.limit);
+
+    const endpoint = `/agent-tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get agent tool assignments' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getAgentToolAssignment(assignmentId) {
+    const response = await this.get(`/agent-tools/${assignmentId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Assignment not found' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async assignToolToAgent(assignmentData) {
+    const response = await this.post('/agent-tools', assignmentData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to assign tool to agent' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateAgentToolAssignment(assignmentId, assignmentData) {
+    const response = await this.put(`/agent-tools/${assignmentId}`, assignmentData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update agent tool assignment' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async removeToolFromAgent(assignmentId) {
+    const response = await this.delete(`/agent-tools/${assignmentId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to remove tool from agent' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204;
+  }
+
+  async getAgentTools(agentId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+
+    const endpoint = `/agent-tools/agents/${agentId}/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get agent tools' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getToolAgents(toolId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.organization_id) params.append('organization_id', filters.organization_id);
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+
+    const endpoint = `/agent-tools/tools/${toolId}/agents${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool agents' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
 }
 
 // Export a singleton instance

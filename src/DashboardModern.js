@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { apiClient } from './apiClient';
 import { OrganizationManagement } from './components/organization';
@@ -6,12 +7,14 @@ import { AgentManagement, AgentFleetCard } from './components/agent';
 import { InferenceBackendManagement } from './components/infrastructure';
 import { UserManagement } from './components/user';
 import { ProjectManagement, ProjectDashboardCard } from './components/project';
+import { ToolsManagement } from './components/tools';
 import { 
   WelcomeSection, 
   StatsOverview, 
   RecentActivityCard, 
   PerformanceMetricsCard, 
-  QuickActionsCard 
+  QuickActionsCard,
+  ToolsCard
 } from './components/dashboard';
 import ModernDashboardLayout from './components/dashboard/ModernDashboardLayout';
 
@@ -38,27 +41,62 @@ import ModernDashboardLayout from './components/dashboard/ModernDashboardLayout'
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('overview');
+  const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Extract tab from URL path
+  const getActiveTabFromPath = () => {
+    const path = location.pathname;
+    if (path === '/organizations') return 'organizations';
+    if (path === '/projects') return 'projects';
+    if (path === '/agents') return 'agents';
+    if (path === '/tools') return 'tools';
+    if (path === '/backends') return 'backends';
+    if (path === '/users') return 'users';
+    return 'overview'; // Default to overview for /dashboard and any other paths
+  };
+
+  const [activeTab, setActiveTab] = useState(getActiveTabFromPath());
   const [currentOrganization, setCurrentOrganization] = useState(null);
   const [navigationPath, setNavigationPath] = useState([]);
 
+  // Update active tab when URL changes
+  useEffect(() => {
+    setActiveTab(getActiveTabFromPath());
+  }, [location.pathname]);
+
   const handleNavigateToOrganizations = () => {
-    setActiveTab('organizations');
+    navigate('/organizations');
     setNavigationPath([]);
   };
 
   const handleNavigateToProjects = () => {
-    setActiveTab('projects');
+    navigate('/projects');
     setNavigationPath([]);
   };
 
   const handleNavigateToTemplates = () => {
-    setActiveTab('templates');
+    navigate('/projects');
+    setNavigationPath([]);
+  };
+
+  const handleNavigateToTools = () => {
+    navigate('/tools');
     setNavigationPath([]);
   };
 
   const handleNavigate = (targetId) => {
-    setActiveTab(targetId);
+    const routeMap = {
+      'overview': '/dashboard',
+      'organizations': '/organizations',
+      'projects': '/projects',
+      'agents': '/agents',
+      'tools': '/tools',
+      'backends': '/backends',
+      'users': '/users'
+    };
+    
+    navigate(routeMap[targetId] || '/dashboard');
     setNavigationPath([]);
   };
 
@@ -113,8 +151,6 @@ const Dashboard = () => {
           <WelcomeSection 
             user={user} 
             currentOrganization={currentOrganization}
-            onNavigateToProjects={handleNavigateToProjects}
-            onNavigateToTemplates={handleNavigateToTemplates}
           />
           
           {currentOrganization && (
@@ -127,7 +163,12 @@ const Dashboard = () => {
               {/* Following Tufte's principle: High information density with clear visual hierarchy */}
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 <ProjectDashboardCard currentOrganization={currentOrganization} />
-                <AgentFleetCard currentOrganization={currentOrganization} />
+                <AgentFleetCard 
+                  currentOrganization={currentOrganization} 
+                />
+                <ToolsCard 
+                  currentOrganization={currentOrganization}
+                />
               </div>
               
               {/* Bostock's principle: Functional visual design with purposeful grouping */}
@@ -138,8 +179,6 @@ const Dashboard = () => {
               
               <QuickActionsCard 
                 currentOrganization={currentOrganization}
-                onNavigateToProjects={handleNavigateToProjects}
-                onNavigateToTemplates={handleNavigateToTemplates}
               />
             </>
           )}
@@ -200,6 +239,15 @@ const Dashboard = () => {
           </div>
         );
 
+      case 'tools':
+        return (
+          <div className="dashboard-content">
+            <div className="container">
+              <ToolsManagement currentOrganization={currentOrganization} />
+            </div>
+          </div>
+        );
+
       case 'organizations':
         return (
           <div className="dashboard-content">
@@ -222,7 +270,7 @@ const Dashboard = () => {
                 </p>
                 <button 
                   className="btn btn-primary"
-                  onClick={() => setActiveTab('overview')}
+                  onClick={() => navigate('/dashboard')}
                 >
                   Return to Dashboard
                 </button>
@@ -238,13 +286,11 @@ const Dashboard = () => {
       user={user}
       logout={logout}
       activeTab={activeTab}
-      setActiveTab={setActiveTab}
       currentOrganization={currentOrganization}
       userOrganizations={userOrganizations}
       setCurrentOrganization={setCurrentOrganization}
       onNavigateToOrganizations={handleNavigateToOrganizations}
       navigationPath={navigationPath}
-      onNavigate={handleNavigate}
     >
       {renderTabContent()}
     </ModernDashboardLayout>

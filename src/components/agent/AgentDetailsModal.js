@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { apiClient } from '../../apiClient';
+import AgentToolsModal from './AgentToolsModal';
+import AgentToolsCard from './AgentToolsCard';
 
 const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, onDelete, onQueryAgent, currentOrganization }) => {
   const [inferenceBackends, setInferenceBackends] = useState([]);
   const [assignedBackend, setAssignedBackend] = useState(null);
   const [updating, setUpdating] = useState(false);
+  const [showToolsModal, setShowToolsModal] = useState(false);
+  const [toolsUpdated, setToolsUpdated] = useState(0);
 
   useEffect(() => {
     if (currentOrganization) {
@@ -51,6 +55,10 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
       setUpdating(false);
     }
   };
+  const handleToolsUpdate = () => {
+    setToolsUpdated(prev => prev + 1);
+  };
+
   const formatDate = (dateString) => {
     if (!dateString) return 'Never';
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -114,6 +122,24 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
                   </div>
                 </div>
               )}
+            </div>
+
+            <div className="modal-section">
+              <h3 className="modal-section-title">
+                Assigned Tools
+                <button 
+                  className="btn btn-secondary btn-sm ml-auto"
+                  onClick={() => setShowToolsModal(true)}
+                  style={{ marginLeft: 'auto' }}
+                >
+                  Manage Tools
+                </button>
+              </h3>
+              <AgentToolsCard 
+                agent={agent} 
+                currentOrganization={currentOrganization}
+                key={toolsUpdated} // Force re-render when tools are updated
+              />
             </div>
 
             <div className="modal-section">
@@ -292,6 +318,15 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
             </button>
           </div>
         </div>
+        
+        {showToolsModal && (
+          <AgentToolsModal
+            agent={agent}
+            currentOrganization={currentOrganization}
+            onClose={() => setShowToolsModal(false)}
+            onUpdate={handleToolsUpdate}
+          />
+        )}
       </div>
     </div>
   );

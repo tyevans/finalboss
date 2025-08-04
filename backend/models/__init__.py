@@ -21,6 +21,12 @@ from .project import Project
 from .project_resource import ProjectResource
 from .project_agent import ProjectAgent
 
+# Tool-related models
+from .tool import Tool, BuiltInTool
+from .mcp_server import MCPServerConfig, MCPTool
+from .agent_tool import AgentTool
+from .project_tool import ProjectTool, ProjectAgentTool
+
 __all__ = [
     "User", 
     "Organization", 
@@ -37,5 +43,13 @@ __all__ = [
     "AnthropicBackendConfig",
     "Project",
     "ProjectResource",
-    "ProjectAgent"
+    "ProjectAgent",
+    # Tool models
+    "Tool",
+    "BuiltInTool",
+    "MCPServerConfig",
+    "MCPTool",
+    "AgentTool",
+    "ProjectTool",
+    "ProjectAgentTool"
 ]

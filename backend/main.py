@@ -7,7 +7,7 @@ from typing import Optional
 import logging
 
 # Import routers
-from routers import organizations, users, agents, inference_backends, backend_configs, projects, project_agents, project_resources, agent_queries
+from routers import organizations, users, agents, inference_backends, backend_configs, projects, project_agents, project_resources, agent_queries, tools, agent_tools, project_tools, mcp_servers, tool_execution
 
 # Resolve forward references in schemas
 from schemas.resolve import resolve_forward_references
@@ -34,6 +34,11 @@ app.include_router(projects.router)
 app.include_router(project_agents.router)
 app.include_router(project_resources.router)
 app.include_router(agent_queries.router)
+app.include_router(tools.router)
+app.include_router(agent_tools.router)
+app.include_router(project_tools.router)
+app.include_router(mcp_servers.router)
+app.include_router(tool_execution.router)
 
 # CORS middleware for React app
 app.add_middleware(

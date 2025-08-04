@@ -8,7 +8,8 @@ const AgentGrid = ({
   onStatusChange, 
   onDelete, 
   onAgentClick,
-  onCreateFirst 
+  onCreateFirst,
+  onManageTools 
 }) => {
   // Ensure agents is always an array
   const agentsArray = Array.isArray(agents) ? agents : [];
@@ -40,6 +41,7 @@ const AgentGrid = ({
           onStatusChange={onStatusChange}
           onDelete={onDelete}
           onClick={() => onAgentClick(agent)}
+          onManageTools={onManageTools}
         />
       ))}
     </div>

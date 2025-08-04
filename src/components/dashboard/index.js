@@ -5,6 +5,7 @@ export { default as QuickActionsCard } from './QuickActionsCard';
 export { default as RecentActivityCard } from './RecentActivityCard';
 export { default as StatsOverview } from './StatsOverview';
 export { default as WelcomeSection } from './WelcomeSection';
+export { default as ToolsCard } from './ToolsCard';
 
 // Modern Navigation Components
 export { default as ModernDashboardLayout } from './ModernDashboardLayout';

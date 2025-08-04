@@ -8,11 +8,18 @@ def resolve_forward_references():
     from .user import UserResponse, UserWithOrganizations
     from .organization import OrganizationResponse, OrganizationWithMembers
     from .user_organization import UserOrganizationResponse, UserOrganizationWithDetails
+    from .tool import ToolResponse, AgentToolAssignmentResponse, ProjectToolAssignmentResponse
+    from .mcp_server import MCPServerResponse, MCPToolResponse
     
     # Resolve forward references
     try:
         UserOrganizationWithDetails.model_rebuild()
         UserWithOrganizations.model_rebuild()
         OrganizationWithMembers.model_rebuild()
+        ToolResponse.model_rebuild()
+        AgentToolAssignmentResponse.model_rebuild()
+        ProjectToolAssignmentResponse.model_rebuild()
+        MCPServerResponse.model_rebuild()
+        MCPToolResponse.model_rebuild()
     except Exception as e:
         print(f"Warning: Could not resolve forward references: {e}")

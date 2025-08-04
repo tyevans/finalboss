@@ -1,32 +1,35 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
-const QuickActionsCard = ({ onNavigateToOrganizations, onNavigateToAgents, onNavigateToProjects, onNavigateToTemplates }) => {
+const QuickActionsCard = ({ currentOrganization }) => {
+  const navigate = useNavigate();
+  
   // Following Bostock's principle: functional visual design with clear purpose hierarchy
   const actions = [
     {
       icon: '🚀',
       text: 'Deploy New Agent',
       description: 'Create and deploy a new AI agent',
-      action: () => onNavigateToAgents && onNavigateToAgents(),
+      action: () => navigate('/agents'),
       primary: true
     },
     {
       icon: '📦',
       text: 'Create Project',
       description: 'Start a new project with agents and resources',
-      action: () => onNavigateToProjects && onNavigateToProjects()
+      action: () => navigate('/projects')
     },
     {
-      icon: '📋',
-      text: 'Create Template',
-      description: 'Design a reusable project template',
-      action: () => onNavigateToTemplates && onNavigateToTemplates()
+      icon: '�',
+      text: 'Manage Tools',
+      description: 'Configure and manage agent tools',
+      action: () => navigate('/tools')
     },
     {
       icon: '🏢',
       text: 'Manage Organizations',
       description: 'View and manage organization settings',
-      action: () => onNavigateToOrganizations && onNavigateToOrganizations()
+      action: () => navigate('/organizations')
     }
   ];
 

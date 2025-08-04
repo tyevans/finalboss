@@ -6,6 +6,7 @@ import AgentGrid from './AgentGrid';
 import CreateAgentModal from './CreateAgentModal';
 import AgentDetailsModal from './AgentDetailsModal';
 import AgentQueryInterface from './AgentQueryInterface';
+import AgentToolsModal from './AgentToolsModal';
 import './AgentManagement.css';
 
 const AgentManagement = ({ currentOrganization }) => {
@@ -20,6 +21,8 @@ const AgentManagement = ({ currentOrganization }) => {
   const [agentHealth, setAgentHealth] = useState({});
   const [showQueryInterface, setShowQueryInterface] = useState(false);
   const [queryAgent, setQueryAgent] = useState(null);
+  const [showToolsModal, setShowToolsModal] = useState(false);
+  const [toolsAgent, setToolsAgent] = useState(null);
 
   // Agent Types from the API schema
   const agentTypes = [
@@ -128,6 +131,16 @@ const AgentManagement = ({ currentOrganization }) => {
     setSelectedAgent(null); // Close the details modal
   };
 
+  const handleManageTools = (agent) => {
+    setToolsAgent(agent);
+    setShowToolsModal(true);
+  };
+
+  const handleToolsUpdate = () => {
+    // Optionally reload agent data or metrics if needed
+    loadAgents();
+  };
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -201,6 +214,7 @@ const AgentManagement = ({ currentOrganization }) => {
             onDelete={handleDeleteAgent}
             onAgentClick={setSelectedAgent}
             onCreateFirst={() => setShowCreateForm(true)}
+            onManageTools={handleManageTools}
           />
         )}
 
@@ -245,6 +259,19 @@ const AgentManagement = ({ currentOrganization }) => {
               />
             </div>
           </div>
+        )}
+
+        {/* Agent Tools Modal */}
+        {showToolsModal && toolsAgent && (
+          <AgentToolsModal
+            agent={toolsAgent}
+            currentOrganization={currentOrganization}
+            onClose={() => {
+              setShowToolsModal(false);
+              setToolsAgent(null);
+            }}
+            onUpdate={handleToolsUpdate}
+          />
         )}
       </div>
     </div>

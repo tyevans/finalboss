@@ -1,0 +1,349 @@
+/* ==============================================
+   AGENT TOOLS MODAL STYLES
+   Following Tufte's data-ink ratio and Rams' minimalism
+   ============================================== */
+
+.agent-tools-modal {
+  max-width: 900px;
+  width: 90vw;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.agent-tools-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Tools sections */
+.tools-section {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  backdrop-filter: var(--glass-blur);
+}
+
+.tools-section h4 {
+  margin: 0 0 var(--space-4) 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--space-2);
+}
+
+/* Search and filters */
+.tools-filters {
+  margin-bottom: var(--space-4);
+}
+
+.filter-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.tools-filters .form-select {
+  min-width: 150px;
+}
+
+/* Tool assignment controls */
+.tool-assignment {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tool-assignment .form-select {
+  flex: 1;
+  min-width: 250px;
+}
+
+/* Assigned tools list */
+.assigned-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.assigned-tool-item {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-normal);
+}
+
+.assigned-tool-item:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Tool information */
+.tool-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tool-main-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tool-name {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.tool-meta {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.tool-category,
+.tool-type,
+.tool-status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  text-transform: capitalize;
+}
+
+/* Tool category styling */
+.tool-category {
+  background: rgba(74, 144, 226, 0.15);
+  color: rgba(74, 144, 226, 0.9);
+  border: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.tool-category.communication { background: rgba(168, 85, 247, 0.15); color: rgba(168, 85, 247, 0.9); border-color: rgba(168, 85, 247, 0.3); }
+.tool-category.data { background: rgba(34, 197, 94, 0.15); color: rgba(34, 197, 94, 0.9); border-color: rgba(34, 197, 94, 0.3); }
+.tool-category.integration { background: rgba(59, 130, 246, 0.15); color: rgba(59, 130, 246, 0.9); border-color: rgba(59, 130, 246, 0.3); }
+.tool-category.automation { background: rgba(245, 158, 11, 0.15); color: rgba(245, 158, 11, 0.9); border-color: rgba(245, 158, 11, 0.3); }
+.tool-category.analysis { background: rgba(236, 72, 153, 0.15); color: rgba(236, 72, 153, 0.9); border-color: rgba(236, 72, 153, 0.3); }
+.tool-category.media { background: rgba(14, 165, 233, 0.15); color: rgba(14, 165, 233, 0.9); border-color: rgba(14, 165, 233, 0.3); }
+.tool-category.system { background: rgba(239, 68, 68, 0.15); color: rgba(239, 68, 68, 0.9); border-color: rgba(239, 68, 68, 0.3); }
+.tool-category.development { background: rgba(16, 185, 129, 0.15); color: rgba(16, 185, 129, 0.9); border-color: rgba(16, 185, 129, 0.3); }
+.tool-category.business { background: rgba(139, 92, 246, 0.15); color: rgba(139, 92, 246, 0.9); border-color: rgba(139, 92, 246, 0.3); }
+.tool-category.utility { background: rgba(156, 163, 175, 0.15); color: rgba(156, 163, 175, 0.9); border-color: rgba(156, 163, 175, 0.3); }
+
+/* Tool type styling */
+.tool-type {
+  background: rgba(156, 163, 175, 0.15);
+  color: rgba(156, 163, 175, 0.9);
+  border: 1px solid rgba(156, 163, 175, 0.3);
+}
+
+.tool-type.built_in { background: rgba(34, 197, 94, 0.15); color: rgba(34, 197, 94, 0.9); border-color: rgba(34, 197, 94, 0.3); }
+.tool-type.mcp { background: rgba(59, 130, 246, 0.15); color: rgba(59, 130, 246, 0.9); border-color: rgba(59, 130, 246, 0.3); }
+.tool-type.openapi { background: rgba(245, 158, 11, 0.15); color: rgba(245, 158, 11, 0.9); border-color: rgba(245, 158, 11, 0.3); }
+.tool-type.custom { background: rgba(168, 85, 247, 0.15); color: rgba(168, 85, 247, 0.9); border-color: rgba(168, 85, 247, 0.3); }
+
+/* Tool status styling */
+.tool-status.enabled {
+  background: rgba(34, 197, 94, 0.15);
+  color: rgba(34, 197, 94, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.tool-status.disabled {
+  background: rgba(239, 68, 68, 0.15);
+  color: rgba(239, 68, 68, 0.9);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.tool-description {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+/* Tool statistics */
+.tool-stats {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
+
+.tool-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 80px;
+}
+
+.stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Tool actions */
+.tool-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-end;
+  min-width: 150px;
+}
+
+.tool-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: flex-end;
+}
+
+.tool-controls .form-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.priority-select {
+  width: 80px;
+}
+
+.tool-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tool-buttons .btn {
+  padding: var(--space-1) var(--space-2);
+  min-width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: var(--space-6);
+  color: var(--text-secondary);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* Loading state */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.loading-state p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .agent-tools-modal {
+    width: 95vw;
+    max-height: 90vh;
+  }
+
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-row > * {
+    min-width: auto;
+  }
+
+  .tool-assignment {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .assigned-tool-item {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .tool-actions {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    min-width: auto;
+  }
+
+  .tool-controls {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tool-stats {
+    gap: var(--space-2);
+  }
+
+  .tool-stat {
+    min-width: 60px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .assigned-tool-item {
+    border-color: var(--text-primary);
+  }
+
+  .tool-category,
+  .tool-type,
+  .tool-status {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .assigned-tool-item {
+    transition: none;
+  }
+
+  .assigned-tool-item:hover {
+    transform: none;
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './ConsolidatedDashboardSidebar.css';
 import { 
   ChevronLeft, 
@@ -12,12 +13,12 @@ import {
   Bot, 
   Package,
   ChevronDown,
-  Check
+  Check,
+  Wrench
 } from 'lucide-react';
 
 const ConsolidatedDashboardSidebar = ({ 
   activeTab, 
-  setActiveTab, 
   currentOrganization,
   userOrganizations = [],
   setCurrentOrganization,
@@ -25,17 +26,19 @@ const ConsolidatedDashboardSidebar = ({
   isCollapsed,
   setIsCollapsed
 }) => {
+  const navigate = useNavigate();
   const [orgDropdownOpen, setOrgDropdownOpen] = useState(false);
 
   // Simplified navigation structure following Tufte's principle of high data-ink ratio
   const navigationItems = [
-    { id: 'overview', label: 'Dashboard', icon: Home, primary: true },
-    { id: 'projects', label: 'Projects', icon: Package, primary: true },
-    { id: 'agents', label: 'Agents', icon: Bot, primary: true },
-    { id: 'backends', label: 'Inference Backends', icon: Cpu, primary: true },
-    { id: 'users', label: 'Team', icon: Users, primary: false },
-    { id: 'organizations', label: 'Organizations', icon: Building2, primary: false },
-    { id: 'settings', label: 'Settings', icon: Settings, primary: false }
+    { id: 'overview', label: 'Dashboard', icon: Home, primary: true, route: '/dashboard' },
+    { id: 'projects', label: 'Projects', icon: Package, primary: true, route: '/projects' },
+    { id: 'agents', label: 'Agents', icon: Bot, primary: true, route: '/agents' },
+    { id: 'tools', label: 'Tools', icon: Wrench, primary: true, route: '/tools' },
+    { id: 'backends', label: 'Inference Backends', icon: Cpu, primary: true, route: '/backends' },
+    { id: 'users', label: 'Team', icon: Users, primary: false, route: '/users' },
+    { id: 'organizations', label: 'Organizations', icon: Building2, primary: false, route: '/organizations' },
+    { id: 'settings', label: 'Settings', icon: Settings, primary: false, route: '/dashboard' }
   ];
 
   const handleOrganizationSelect = (org) => {
@@ -52,7 +55,7 @@ const ConsolidatedDashboardSidebar = ({
       <button
         key={item.id}
         className={`nav-item ${isActive ? 'active' : ''} ${item.primary ? 'primary' : 'secondary'}`}
-        onClick={() => setActiveTab(item.id)}
+        onClick={() => navigate(item.route)}
         title={isCollapsed ? item.label : undefined}
       >
         <Icon size={18} className="nav-icon" />

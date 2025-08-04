@@ -8,3 +8,5 @@ export { default as AgentGrid } from './AgentGrid';
 export { default as AgentManagementHeader } from './AgentManagementHeader';
 export { default as CreateAgentModal } from './CreateAgentModal';
 export { default as AgentQueryInterface } from './AgentQueryInterface';
+export { default as AgentToolsModal } from './AgentToolsModal';
+export { default as AgentToolsCard } from './AgentToolsCard';

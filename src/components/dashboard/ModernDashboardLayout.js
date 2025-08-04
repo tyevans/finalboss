@@ -8,13 +8,11 @@ const ModernDashboardLayout = ({
   user,
   logout,
   activeTab,
-  setActiveTab,
   currentOrganization,
   userOrganizations,
   setCurrentOrganization,
   onNavigateToOrganizations,
-  navigationPath = [],
-  onNavigate = () => {}
+  navigationPath = []
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -23,7 +21,6 @@ const ModernDashboardLayout = ({
       {/* Consolidated Navigation Sidebar */}
       <ConsolidatedDashboardSidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
         currentOrganization={currentOrganization}
         userOrganizations={userOrganizations}
         setCurrentOrganization={setCurrentOrganization}
@@ -46,7 +43,6 @@ const ModernDashboardLayout = ({
           activeTab={activeTab}
           currentOrganization={currentOrganization}
           navigationPath={navigationPath}
-          onNavigate={onNavigate}
         />
 
         {/* Main Content */}

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const AgentCard = ({ agent, health, metrics, onStatusChange, onDelete, onClick }) => {
+const AgentCard = ({ agent, health, metrics, onStatusChange, onDelete, onClick, onManageTools }) => {
   const formatUptime = (percentage) => {
     if (percentage === null || percentage === undefined) return 'N/A';
     return `${percentage.toFixed(1)}%`;
@@ -128,13 +128,24 @@ const AgentCard = ({ agent, health, metrics, onStatusChange, onDelete, onClick }
           <option value="stopping">Stopping</option>
           <option value="stopped">Stopped</option>
         </select>
-        <button
-          className="btn btn-danger btn-sm"
-          onClick={() => onDelete(agent.id)}
-          title="Delete Agent"
-        >
-          🗑️
-        </button>
+        <div className="agent-card-buttons">
+          {onManageTools && (
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={() => onManageTools(agent)}
+              title="Manage Tools"
+            >
+              🔧
+            </button>
+          )}
+          <button
+            className="btn btn-danger btn-sm"
+            onClick={() => onDelete(agent.id)}
+            title="Delete Agent"
+          >
+            🗑️
+          </button>
+        </div>
       </div>
     </div>
   );

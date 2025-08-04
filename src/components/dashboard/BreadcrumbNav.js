@@ -1,7 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 
-const BreadcrumbNav = ({ activeTab, currentOrganization, navigationPath = [], onNavigate }) => {
+const BreadcrumbNav = ({ activeTab, currentOrganization, navigationPath = [] }) => {
+  const navigate = useNavigate();
   // Generate breadcrumb based on current context
   const generateBreadcrumb = () => {
     const breadcrumbs = [];
@@ -63,7 +65,18 @@ const BreadcrumbNav = ({ activeTab, currentOrganization, navigationPath = [], on
             {crumb.clickable ? (
               <button
                 className="breadcrumb-link"
-                onClick={() => onNavigate(crumb.id)}
+                onClick={() => {
+                  const routeMap = {
+                    'overview': '/dashboard',
+                    'organizations': '/organizations',
+                    'projects': '/projects',
+                    'agents': '/agents',
+                    'tools': '/tools',
+                    'backends': '/backends',
+                    'users': '/users'
+                  };
+                  navigate(routeMap[crumb.id] || '/dashboard');
+                }}
                 type="button"
               >
                 {index === 0 && <Home size={14} className="breadcrumb-icon" />}

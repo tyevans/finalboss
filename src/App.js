@@ -1,26 +1,20 @@
 import React from 'react';
-import { useAuth } from './AuthContext';
-import MarketingPage from './MarketingPage';
-import DashboardModern from './DashboardModern';
+import AppRoutes from './Routes';
 import './App.css';
 
+/**
+ * Main Application Component
+ * 
+ * Simplified to focus solely on rendering routes while maintaining
+ * our design system principles:
+ * 
+ * Dieter Rams - "Less But Better":
+ * - Reduced to essential routing functionality
+ * - Authentication logic moved to route guards
+ * - Clear separation of concerns
+ */
 function App() {
-  const { isAuthenticated, isLoading, user } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="loading-container">
-        <div className="loading-spinner"></div>
-        <p>Initializing authentication...</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <MarketingPage />;
-  }
-
-  return <DashboardModern />;
+  return <AppRoutes />;
 }
 
 export default App;

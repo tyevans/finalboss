@@ -94,6 +94,7 @@ class Agent(Base):
     inference_backend = relationship("InferenceBackend", back_populates="agents")
     project_assignments = relationship("ProjectAgent", back_populates="agent")
     queries = relationship("AgentQuery", back_populates="agent")
+    tool_assignments = relationship("AgentTool", back_populates="agent")
     
     def __repr__(self):
         return f"<Agent(id={self.id}, name='{self.name}', type='{self.agent_type}', status='{self.status}')>"
