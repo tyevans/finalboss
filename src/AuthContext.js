@@ -122,8 +122,13 @@ export const AuthProvider = ({ children }) => {
     };
   }, [keycloakInitialized]);
 
-  const login = () => {
-    keycloak.login();
+  const login = (redirectPath) => {
+    // If a redirectPath is provided, use it for post-login redirect
+    if (redirectPath) {
+      keycloak.login({ redirectUri: window.location.origin + redirectPath });
+    } else {
+      keycloak.login();
+    }
   };
 
   const logout = () => {

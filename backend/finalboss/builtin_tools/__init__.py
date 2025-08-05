@@ -1,5 +1,6 @@
 """Built-in tools package for the Final Boss platform."""
 
 from .web_fetch import WebFetchTool
+from .web_search import WebSearchTool
 
-__all__ = ["WebFetchTool"]
+__all__ = ["WebFetchTool", "WebSearchTool"]

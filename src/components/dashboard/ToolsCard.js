@@ -26,7 +26,6 @@ const ToolsCard = ({ currentOrganization }) => {
 
     try {
       const filters = {
-        organization_id: currentOrganization.id,
         limit: 20
       };
 

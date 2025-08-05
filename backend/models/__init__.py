@@ -4,6 +4,7 @@ from .organization import Organization
 from .user_organization import UserOrganization
 from .agent import Agent
 from .agent_query import AgentQuery
+from .agent_chat_session import AgentChatSession, AgentChatMessage
 
 from .inference_backend import (
     InferenceBackend, 
@@ -33,6 +34,8 @@ __all__ = [
     "UserOrganization", 
     "Agent",
     "AgentQuery",
+    "AgentChatSession",
+    "AgentChatMessage",
     "InferenceBackend",
     "DummyBackendConfig",
     "OllamaBackendConfig", 

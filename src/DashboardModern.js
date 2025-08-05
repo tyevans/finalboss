@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { apiClient } from './apiClient';
 import { OrganizationManagement } from './components/organization';
-import { AgentManagement, AgentFleetCard } from './components/agent';
+import { AgentManagement, AgentFleetCard, AgentChatPage } from './components/agent';
 import { InferenceBackendManagement } from './components/infrastructure';
 import { UserManagement } from './components/user';
 import { ProjectManagement, ProjectDashboardCard } from './components/project';
@@ -50,6 +50,7 @@ const Dashboard = () => {
     if (path === '/organizations') return 'organizations';
     if (path === '/projects') return 'projects';
     if (path === '/agents') return 'agents';
+    if (path === '/chat') return 'chat';
     if (path === '/tools') return 'tools';
     if (path === '/backends') return 'backends';
     if (path === '/users') return 'users';
@@ -91,6 +92,7 @@ const Dashboard = () => {
       'organizations': '/organizations',
       'projects': '/projects',
       'agents': '/agents',
+      'chat': '/chat',
       'tools': '/tools',
       'backends': '/backends',
       'users': '/users'
@@ -210,6 +212,11 @@ const Dashboard = () => {
               <AgentManagement currentOrganization={currentOrganization} />
             </div>
           </div>
+        );
+
+      case 'chat':
+        return (
+          <AgentChatPage currentOrganization={currentOrganization} />
         );
 
       case 'projects':

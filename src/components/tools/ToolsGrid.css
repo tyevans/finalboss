@@ -1,0 +1,23 @@
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .tools-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 400px) {
+  .tools-grid {
+    margin: 0 calc(-1 * var(--space-4)) var(--space-8) calc(-1 * var(--space-4));
+  }
+  
+  .tools-grid > * {
+    margin: 0 var(--space-4);
+  }
+}

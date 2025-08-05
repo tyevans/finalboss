@@ -22,13 +22,50 @@ p {
 }
 
 a {
-  color: var(--color-primary-400);
+  color: var(--color-accent-blue);
   text-decoration: none;
   transition: color var(--duration-300) ease;
 }
 
 a:hover {
-  color: var(--color-primary-300);
+  color: var(--color-accent-blue-light);
+}
+
+/* Enhanced link variants for better accessibility and visual hierarchy */
+a:focus-visible {
+  color: var(--color-accent-blue-light);
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* High contrast link variant for critical actions */
+a.link-primary {
+  color: var(--color-accent-blue);
+  font-weight: var(--font-weight-medium);
+}
+
+a.link-primary:hover {
+  color: var(--color-accent-blue-light);
+  text-decoration: underline;
+}
+
+/* Secondary link variant for less prominent actions */
+a.link-secondary {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+a.link-secondary:hover {
+  color: white;
+}
+
+/* Warning/destructive link variant */
+a.link-danger {
+  color: var(--color-accent-red);
+}
+
+a.link-danger:hover {
+  color: var(--color-accent-red-light);
 }
 
 code {

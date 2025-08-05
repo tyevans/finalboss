@@ -3,6 +3,7 @@ from .user import *
 from .organization import *
 from .user_organization import *
 from .agent import *
+from .agent_chat_session import *
 from .inference_backend import *
 from .backend_configs import *
 from .project import *

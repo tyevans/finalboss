@@ -6,33 +6,26 @@ const CreateProjectModal = ({ onClose, onCreate, currentOrganization }) => {
     name: '',
     slug: '',
     description: '',
-    template_id: '',
+    project_type: 'custom',
     version: '1.0.0',
     deployment_environment: 'development',
     auto_start: false
   });
 
-  const [projectTemplates, setProjectTemplates] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const deploymentEnvironments = ['development', 'staging', 'production'];
 
-  useEffect(() => {
-    loadProjectTemplates();
-  }, []);
-
-  const loadProjectTemplates = async () => {
-    try {
-      setLoading(true);
-      const templates = await apiClient.getProjectTemplates({ is_public: true, limit: 100 });
-      setProjectTemplates(Array.isArray(templates) ? templates.filter(t => t.is_active) : []);
-    } catch (err) {
-      console.error('Failed to load project templates:', err);
-      setProjectTemplates([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Project types available for creation
+  const projectTypes = [
+    { value: '2d_world', label: '2D World', description: '2D world with canvas rendering' },
+    { value: 'chat_bot', label: 'Chat Bot', description: 'Conversational bot interface' },
+    { value: 'event_processor', label: 'Event Processor', description: 'Async event processing system' },
+    { value: 'web_app', label: 'Web App', description: 'Web application project' },
+    { value: 'api_service', label: 'API Service', description: 'REST/GraphQL API service' },
+    { value: 'data_pipeline', label: 'Data Pipeline', description: 'Data processing pipeline' },
+    { value: 'game', label: 'Game', description: 'Game development project' },
+    { value: 'workflow', label: 'Workflow', description: 'Workflow automation' },
+    { value: 'custom', label: 'Custom', description: 'Custom project type' }
+  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -83,19 +76,17 @@ const CreateProjectModal = ({ onClose, onCreate, currentOrganization }) => {
               </div>
 
               <div className="modal-form-group">
-                <label htmlFor="template_id" className="form-label">Template *</label>
+                <label htmlFor="project_type" className="form-label">Project Type *</label>
                 <select
-                  id="template_id"
+                  id="project_type"
                   className="form-select"
-                  value={formData.template_id}
-                  onChange={(e) => setFormData(prev => ({ ...prev, template_id: e.target.value }))}
+                  value={formData.project_type}
+                  onChange={(e) => setFormData(prev => ({ ...prev, project_type: e.target.value }))}
                   required
-                  disabled={loading}
                 >
-                  <option value="">{loading ? 'Loading templates...' : 'Select a template'}</option>
-                  {projectTemplates.map(template => (
-                    <option key={template.id} value={template.id}>
-                      {template.name} ({template.template_type ? template.template_type.replace('_', ' ') : 'Template'})
+                  {projectTypes.map(type => (
+                    <option key={type.value} value={type.value}>
+                      {type.label} - {type.description}
                     </option>
                   ))}
                 </select>

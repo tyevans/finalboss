@@ -14,8 +14,10 @@ const ProjectCard = ({ project, health, metrics, onStatusChange, onDelete, onCli
         return 'card-danger';
       case 'draft':
       case 'paused':
+      case 'initializing':
         return 'card-warning';
-      case 'completed':
+      case 'stopped':
+      case 'archived':
         return 'card-info';
       default:
         return 'card';
@@ -30,8 +32,10 @@ const ProjectCard = ({ project, health, metrics, onStatusChange, onDelete, onCli
         return 'error';
       case 'draft':
       case 'paused':
+      case 'initializing':
         return 'warning';
-      case 'completed':
+      case 'stopped':
+      case 'archived':
         return 'success';
       default:
         return 'offline';
@@ -54,7 +58,7 @@ const ProjectCard = ({ project, health, metrics, onStatusChange, onDelete, onCli
       <div className="card-body">
         <div className="card-meta">
           <div className="card-meta-item">
-            <span>{project.type?.replace('_', ' ') || 'Custom'}</span>
+            <span>{project.project_type?.replace('_', ' ') || 'Custom'}</span>
           </div>
           <div className="card-meta-item">
             <span>v{project.version || '1.0.0'}</span>
@@ -69,11 +73,11 @@ const ProjectCard = ({ project, health, metrics, onStatusChange, onDelete, onCli
 
         <div className="project-metrics">
           <div className="project-metric">
-            <div className="project-metric-value">{project.total_agents || 0}</div>
+            <div className="project-metric-value">{project.agent_count || 0}</div>
             <div className="project-metric-label">Agents</div>
           </div>
           <div className="project-metric">
-            <div className="project-metric-value">{project.total_resources || 0}</div>
+            <div className="project-metric-value">{project.resource_count || 0}</div>
             <div className="project-metric-label">Resources</div>
           </div>
           <div className="project-metric">
@@ -105,9 +109,10 @@ const ProjectCard = ({ project, health, metrics, onStatusChange, onDelete, onCli
           className="form-select project-status-selector"
         >
           <option value="draft">Draft</option>
+          <option value="initializing">Initializing</option>
           <option value="active">Active</option>
           <option value="paused">Paused</option>
-          <option value="completed">Completed</option>
+          <option value="stopped">Stopped</option>
           <option value="archived">Archived</option>
           <option value="error">Error</option>
         </select>

@@ -18,7 +18,7 @@ class ProjectAgent(Base):
     
     # Project and Agent relationships
     project_id = Column(UUID(as_uuid=True), ForeignKey("projects.id"), nullable=False, index=True)
-    agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id"), nullable=False, index=True)
+    agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id", ondelete="CASCADE"), nullable=False, index=True)
     
     # Agent role within the project
     role = Column(String(100), nullable=True)  # e.g., "coordinator", "worker", "monitor"

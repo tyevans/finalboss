@@ -391,76 +391,9 @@ class ApiClient {
     return response.json();
   }
 
-  // Project Templates API
-  async getProjectTemplates(filters = {}) {
-    const params = new URLSearchParams();
-    
-    if (filters.template_type) params.append('template_type', filters.template_type);
-    if (filters.category) params.append('category', filters.category);
-    if (filters.is_public !== undefined) params.append('is_public', filters.is_public);
-    if (filters.skip) params.append('skip', filters.skip);
-    if (filters.limit) params.append('limit', filters.limit);
-
-    const endpoint = `/project-templates${params.toString() ? `?${params.toString()}` : ''}`;
-    const response = await this.get(endpoint);
-    return response.json();
-  }
-
-  async getProjectTemplate(templateId) {
-    const response = await this.get(`/project-templates/${templateId}`);
-    return response.json();
-  }
-
-  async createProjectTemplate(templateData) {
-    console.log('API: Creating template with data:', templateData);
-    
-    try {
-      const response = await this.post('/project-templates', templateData);
-      console.log('API: Response status:', response.status);
-      
-      if (!response.ok) {
-        let errorMessage = `HTTP error! status: ${response.status}`;
-        try {
-          const errorData = await response.json();
-          console.log('API: Error response data:', errorData);
-          errorMessage = errorData.detail || errorMessage;
-        } catch (parseError) {
-          console.log('API: Could not parse error response');
-        }
-        throw new Error(errorMessage);
-      }
-      
-      const result = await response.json();
-      console.log('API: Success response data:', result);
-      return result;
-    } catch (error) {
-      console.error('API: createProjectTemplate failed:', error);
-      throw error;
-    }
-  }
-
-  async updateProjectTemplate(templateId, templateData) {
-    const response = await this.put(`/project-templates/${templateId}`, templateData);
-    return response.json();
-  }
-
-  async deleteProjectTemplate(templateId) {
-    const response = await this.delete(`/project-templates/${templateId}`);
-    return response.status === 204;
-  }
-
-  async getProjectTemplateBySlug(slug) {
-    const response = await this.get(`/project-templates/slug/${slug}`);
-    return response.json();
-  }
-
-  async getTemplateUsage(templateId) {
-    const response = await this.get(`/project-templates/${templateId}/usage`);
-    return response.json();
-  }
-
-  async getTemplateTypes() {
-    const response = await this.get('/project-templates/types');
+  // Project Types API 
+  async getProjectTypes() {
+    const response = await this.get('/projects/types');
     return response.json();
   }
 
@@ -790,6 +723,40 @@ class ApiClient {
     return response.status === 204;
   }
 
+  // Tool Helper Endpoints
+  async getToolCategories() {
+    const response = await this.get('/tools/categories/');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool categories' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getToolTypes() {
+    const response = await this.get('/tools/types/');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool types' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getToolStatuses() {
+    const response = await this.get('/tools/statuses/');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool statuses' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
   // Agent Tools API
   async getAgentToolAssignments(filters = {}) {
     const params = new URLSearchParams();
@@ -882,6 +849,394 @@ class ApiClient {
     const response = await this.get(endpoint);
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool agents' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  // Project Tools API
+  async getProjectToolAssignments(filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.project_id) params.append('project_id', filters.project_id);
+    if (filters.tool_id) params.append('tool_id', filters.tool_id);
+    if (filters.organization_id) params.append('organization_id', filters.organization_id);
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+    if (filters.skip) params.append('skip', filters.skip);
+    if (filters.limit) params.append('limit', filters.limit);
+
+    const endpoint = `/project-tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get project tool assignments' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getProjectToolAssignment(assignmentId) {
+    const response = await this.get(`/project-tools/${assignmentId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Project tool assignment not found' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async assignToolToProject(assignmentData) {
+    const response = await this.post('/project-tools', assignmentData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to assign tool to project' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateProjectToolAssignment(assignmentId, assignmentData) {
+    const response = await this.put(`/project-tools/${assignmentId}`, assignmentData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update project tool assignment' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async removeToolFromProject(assignmentId) {
+    const response = await this.delete(`/project-tools/${assignmentId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to remove tool from project' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204;
+  }
+
+  async getProjectTools(projectId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+
+    const endpoint = `/project-tools/projects/${projectId}/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get project tools' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getToolProjects(toolId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.organization_id) params.append('organization_id', filters.organization_id);
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+
+    const endpoint = `/project-tools/tools/${toolId}/projects${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool projects' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  // MCP Servers API
+  async getMCPServers(filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.organization_id) params.append('organization_id', filters.organization_id);
+    if (filters.status) params.append('status', filters.status);
+    if (filters.is_enabled !== undefined) params.append('is_enabled', filters.is_enabled);
+    if (filters.skip) params.append('skip', filters.skip);
+    if (filters.limit) params.append('limit', filters.limit);
+
+    const endpoint = `/mcp-servers${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get MCP servers' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getMCPServer(serverId) {
+    const response = await this.get(`/mcp-servers/${serverId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'MCP server not found' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async createMCPServer(serverData) {
+    const response = await this.post('/mcp-servers', serverData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to create MCP server' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateMCPServer(serverId, serverData) {
+    const response = await this.put(`/mcp-servers/${serverId}`, serverData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update MCP server' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async deleteMCPServer(serverId) {
+    const response = await this.delete(`/mcp-servers/${serverId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to delete MCP server' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204;
+  }
+
+  async testMCPServerConnection(serverId) {
+    const response = await this.post(`/mcp-servers/${serverId}/test`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to test MCP server connection' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async discoverMCPTools(serverId) {
+    const response = await this.post(`/mcp-servers/${serverId}/discover-tools`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to discover MCP tools' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getMCPServerTools(serverId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.is_available !== undefined) params.append('is_available', filters.is_available);
+
+    const endpoint = `/mcp-servers/${serverId}/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get MCP server tools' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateMCPServerStatus(serverId, statusData) {
+    const response = await this.request(`/mcp-servers/${serverId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(statusData),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update MCP server status' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  // Tool Execution API
+  async executeTool(executionRequest) {
+    const response = await this.post('/tool-execution/execute', executionRequest);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to execute tool' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getToolExecutionSchema(toolId) {
+    const response = await this.get(`/tool-execution/tools/${toolId}/schema`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get tool execution schema' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  // Agent Chat Sessions API
+  async createChatSession(sessionData) {
+    const response = await this.post('/chat/sessions', sessionData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to create chat session' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getChatSessions(filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.agent_id) params.append('agent_id', filters.agent_id);
+    if (filters.status) params.append('status', filters.status);
+    if (filters.search) params.append('search', filters.search);
+    if (filters.page) params.append('page', filters.page);
+    if (filters.per_page) params.append('per_page', filters.per_page);
+
+    const endpoint = `/chat/sessions${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get chat sessions' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getChatSession(sessionId) {
+    const response = await this.get(`/chat/sessions/${sessionId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get chat session' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async updateChatSession(sessionId, updateData) {
+    const response = await this.put(`/chat/sessions/${sessionId}`, updateData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to update chat session' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async archiveChatSession(sessionId) {
+    const response = await this.post(`/chat/sessions/${sessionId}/archive`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to archive chat session' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async deleteChatSession(sessionId) {
+    const response = await this.delete(`/chat/sessions/${sessionId}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to delete chat session' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async sendChatMessage(messageData) {
+    const response = await this.post('/chat/sessions/message', messageData);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to send message' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getChatSessionMessages(sessionId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.page) params.append('page', filters.page);
+    if (filters.per_page) params.append('per_page', filters.per_page);
+
+    const endpoint = `/chat/sessions/${sessionId}/messages${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get messages' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  // WebSocket connection for streaming chat
+  createChatWebSocket(sessionId) {
+    const wsUrl = this.baseURL.replace('http:', 'ws:').replace('https:', 'wss:');
+    const token = keycloak.token;
+    
+    // Include token in query params for WebSocket authentication
+    const url = `${wsUrl}/chat/sessions/${sessionId}/ws?token=${encodeURIComponent(token)}`;
+    
+    return new WebSocket(url);
+  }
+
+  // Send streaming message via WebSocket
+  sendStreamingMessage(websocket, messageData) {
+    if (websocket.readyState === WebSocket.OPEN) {
+      websocket.send(JSON.stringify({
+        type: 'chat_message',
+        data: messageData
+      }));
+    } else {
+      throw new Error('WebSocket connection is not open');
+    }
+  }
+
+  async getChatSessionStats(sessionId) {
+    const response = await this.get(`/chat/sessions/${sessionId}/stats`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get session stats' }));
+      const error = new Error(errorData.detail || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  async getUserChatStats() {
+    const response = await this.get('/chat/stats');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Failed to get user chat stats' }));
       const error = new Error(errorData.detail || `HTTP ${response.status}`);
       error.status = response.status;
       throw error;

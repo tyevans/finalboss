@@ -5,7 +5,7 @@ Service for handling inference requests with different backend types.
 import asyncio
 import logging
 import ollama
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional, Tuple, List
 from sqlalchemy.orm import Session
 from uuid import UUID
 
@@ -14,8 +14,12 @@ from models.backend_configs import (
     DeepSeekBackendConfig, GeminiBackendConfig, GrokBackendConfig, AnthropicBackendConfig
 )
 from models.agent import Agent
+from models.tool import Tool, ToolType
+from models.agent_tool import AgentTool
 from schemas.agent_query import AgentQueryRequest
 from finalboss.utils.llm_client import OllamaClient
+from finalboss.utils.openai_client import OpenAIClient
+from services.tool_service import ToolService
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +30,8 @@ class InferenceService:
     def __init__(self, db: Session):
         self.db = db
         self._ollama_clients: Dict[str, OllamaClient] = {}
+        self._openai_clients: Dict[str, OpenAIClient] = {}
+        self.tool_service = ToolService(db)
     
     async def process_query(
         self, 
@@ -41,10 +47,12 @@ class InferenceService:
         """
         if backend.backend_type == BackendType.OLLAMA:
             return await self._process_ollama_query(agent, backend, request)
+        elif backend.backend_type == BackendType.OPENAI:
+            return await self._process_openai_query(agent, backend, request)
         elif backend.backend_type == BackendType.DUMMY:
             return await self._process_dummy_query(agent, backend, request)
         else:
-            # For other backends (OpenAI, DeepSeek, etc.), return a placeholder
+            # For other backends (DeepSeek, etc.), return a placeholder
             # These would need their own implementations
             return await self._process_placeholder_query(agent, backend, request)
     
@@ -76,10 +84,14 @@ class InferenceService:
             
             client = self._ollama_clients[client_key]
             
-            # Build messages
-            messages = self._build_messages(agent, request)
-            logger.debug(f"Built messages for agent {agent.name}: {len(messages)} messages")
+            # Get available tools for the agent
+            available_tools = self.tool_service.get_available_tools_for_agent(agent.id)
+            formatted_tools = self._format_tools_for_ollama(available_tools)
             
+            # Build messages with tool context
+            messages = self._build_messages(agent, request, formatted_tools)
+            logger.info(f"Built messages for agent {agent.name}: {len(messages)} messages")
+            logger.info(f"Messages: {messages}")
             # Extract temperature from config or request
             temperature = float(request.temperature) if request.temperature else float(config.temperature or "0.7")
             
@@ -102,12 +114,82 @@ class InferenceService:
             cost = total_tokens * 0.0001  # Example cost per token
             
             logger.info(f"Successfully processed query for agent {agent.name}. Tokens: {total_tokens}, Cost: {cost}")
+            logger.info(f"Response text: {response_text}...")  # Log first 100 chars
             return response_text, total_tokens, cost
             
         except Exception as e:
             logger.error(f"Ollama inference failed for agent {agent.name}: {str(e)}")
             raise RuntimeError(f"Ollama inference failed: {str(e)}")
     
+    async def _process_openai_query(
+        self, 
+        agent: Agent, 
+        backend: InferenceBackend, 
+        request: AgentQueryRequest
+    ) -> Tuple[str, Optional[int], Optional[float]]:
+        """Process query using OpenAI backend."""
+        
+        try:
+            # Get OpenAI configuration
+            from models.inference_backend import OpenAIBackendConfig
+            config = self.db.query(OpenAIBackendConfig).filter(
+                OpenAIBackendConfig.inference_backend_id == backend.id
+            ).first()
+            
+            if not config:
+                raise ValueError(f"No configuration found for OpenAI backend {backend.name}")
+            
+            # Get or create OpenAI client for this backend
+            client_key = f"{config.api_key[:10]}_{config.model_name}"  # Use partial key for identification
+            if client_key not in self._openai_clients:
+                logger.info(f"Creating new OpenAI client with model {config.model_name}")
+                self._openai_clients[client_key] = OpenAIClient(
+                    api_key=config.api_key,
+                    model=config.model_name
+                )
+            
+            client = self._openai_clients[client_key]
+            
+            # Get available tools for the agent
+            available_tools = self.tool_service.get_available_tools_for_agent(agent.id)
+            formatted_tools = self._format_tools_for_openai(available_tools)
+            
+            # Build messages with tool context
+            messages = self._build_messages(agent, request, formatted_tools)
+            logger.info(f"Built messages for agent {agent.name}: {len(messages)} messages")
+            
+            # Extract temperature from config or request
+            temperature = float(request.temperature) if request.temperature else float(config.temperature or "0.7")
+            
+            # Make the inference call
+            if request.stream:
+                # For streaming, we would need to implement streaming response
+                # For now, just use regular chat
+                logger.info(f"Processing query for agent {agent.name} with streaming (using regular chat)")
+                response_text = await client.chat(messages, temperature)
+            else:
+                logger.info(f"Processing query for agent {agent.name}")
+                response_text = await client.chat(messages, temperature)
+            
+            # Calculate tokens used (rough estimation)
+            input_tokens = sum(len(msg["content"].split()) for msg in messages)
+            output_tokens = len(response_text.split())
+            total_tokens = input_tokens + output_tokens
+            
+            # Calculate cost based on OpenAI pricing (approximate)
+            # These are rough estimates and should be updated with actual pricing
+            if "gpt-4" in config.model_name:
+                cost = (input_tokens * 0.00003) + (output_tokens * 0.00006)  # GPT-4 pricing
+            else:
+                cost = (input_tokens * 0.0000015) + (output_tokens * 0.000002)  # GPT-3.5 pricing
+            
+            logger.info(f"Successfully processed query for agent {agent.name}. Tokens: {total_tokens}, Cost: {cost}")
+            return response_text, total_tokens, cost
+            
+        except Exception as e:
+            logger.error(f"OpenAI inference failed for agent {agent.name}: {str(e)}")
+            raise RuntimeError(f"OpenAI inference failed: {str(e)}")
+
     async def _process_dummy_query(
         self, 
         agent: Agent, 
@@ -151,7 +233,7 @@ class InferenceService:
         
         return response_text, tokens_used, cost
     
-    def _build_messages(self, agent: Agent, request: AgentQueryRequest) -> list[dict[str, str]]:
+    def _build_messages(self, agent: Agent, request: AgentQueryRequest, available_tools: Optional[Dict[str, Any]] = None) -> list[dict[str, str]]:
         """Build message array for the inference request."""
         
         messages = []
@@ -167,6 +249,44 @@ class InferenceService:
             if system_prompt:
                 system_content += f"\n\n{system_prompt}"
         
+        # Add available tools to system prompt with detailed instructions
+        if available_tools and available_tools.get('tools'):
+            tools_list = available_tools['tools']
+            if tools_list:
+                system_content += "\n\n=== AVAILABLE TOOLS ==="
+                system_content += "\nYou have access to the following tools. Use them when needed to help answer questions or complete tasks."
+                
+                for tool in tools_list:
+                    system_content += f"\n\n[TOOL] {tool['name']}"
+                    system_content += f"\nDescription: {tool['description']}"
+                    if tool.get('input_schema'):
+                        system_content += f"\nRequired Parameters: {tool['input_schema']}"
+                    system_content += f"\nUsage: {tool['name']}: {{parameters}}"
+                
+                system_content += "\n\n=== TOOL CALLING INSTRUCTIONS ==="
+                system_content += "\nWhen you need to use a tool, follow this EXACT format:"
+                system_content += "\n1. Think about what tool you need"
+                system_content += "\n2. Format your tool call on a new line like this:"
+                system_content += "\n   TOOL_NAME: {'parameter_name': 'parameter_value'}"
+                system_content += "\n3. Wait for the tool result"
+                system_content += "\n4. Then provide your response based on the results"
+                
+                system_content += "\n\nIMPORTANT RULES:"
+                system_content += "\n- Tool names must be EXACT (case-sensitive)"
+                system_content += "\n- Use Python dictionary format for parameters: {'key': 'value'}"
+                system_content += "\n- Put the tool call on its own line"
+                system_content += "\n- Only call one tool at a time"
+                system_content += "\n- Wait for results before making another tool call"
+                
+                system_content += "\n\nEXAMPLES:"
+                system_content += "\nTo fetch a webpage:"
+                system_content += "\nweb-fetch: {'url': 'https://example.com', 'timeout': 30}"
+                system_content += "\n\nTo search the web:"
+                system_content += "\nweb-search: {'query': 'Python programming tutorial', 'max_results': 5}"
+                
+                system_content += "\n\nIf you're unsure about parameters, check the tool description above."
+                system_content += "\nDO NOT make up parameter names - only use the ones specified in the tool schema."
+        
         messages.append({
             "role": "system",
             "content": system_content
@@ -174,27 +294,214 @@ class InferenceService:
         
         # Add any context from the request
         if request.context:
+            # Handle conversation history if present
+            if isinstance(request.context, dict) and "conversation_history" in request.context:
+                conversation_history = request.context["conversation_history"]
+                if isinstance(conversation_history, list):
+                    for msg in conversation_history:
+                        if isinstance(msg, dict) and "role" in msg and "content" in msg:
+                            messages.append({
+                                "role": msg["role"],
+                                "content": msg["content"]
+                            })
+            
+            # Handle other context
             context_content = "Context: "
             if isinstance(request.context, dict):
                 context_parts = []
                 for key, value in request.context.items():
-                    context_parts.append(f"{key}: {value}")
-                context_content += "; ".join(context_parts)
+                    if key != "conversation_history":  # Skip conversation history as it's already added
+                        context_parts.append(f"{key}: {value}")
+                if context_parts:
+                    context_content += "; ".join(context_parts)
+                    messages.append({
+                        "role": "system", 
+                        "content": context_content
+                    })
             else:
                 context_content += str(request.context)
-            
-            messages.append({
-                "role": "system", 
-                "content": context_content
-            })
+                messages.append({
+                    "role": "system", 
+                    "content": context_content
+                })
         
-        # Add the user message
+        # Always add the user message - this ensures the LLM knows what's being asked
+        # Even if there's conversation history, we need the current request to be clear
         messages.append({
             "role": "user",
             "content": request.message
         })
         
         return messages
+    
+    def _format_tools_for_ollama(self, tools: List[Tool]) -> Dict[str, Any]:
+        """Format tools for use by Ollama backend with proper invokable structure."""
+        if not tools:
+            return {"tools": []}
+        
+        formatted_tools = []
+        tool_definitions = {}
+        
+        for tool in tools:
+            # Create simplified tool definition for clearer communication
+            tool_def = {
+                "name": tool.slug,  # Use slug as tool identifier
+                "display_name": tool.name,
+                "description": self._create_clear_tool_description(tool),
+                "type": tool.tool_type.value,
+                "category": tool.category.value,
+                "input_schema": self._simplify_input_schema(tool.input_schema),
+                "output_schema": tool.output_schema,
+                "requires_auth": tool.requires_auth,
+                "timeout_seconds": tool.timeout_seconds,
+                "supports_streaming": tool.supports_streaming,
+                "is_async": tool.is_async,
+                "estimated_cost_per_use": tool.estimated_cost_per_use
+            }
+            
+            # Add execution information for different tool types
+            if tool.tool_type == ToolType.BUILT_IN:
+                tool_def["execution_type"] = "builtin"
+                # Get built-in tool details
+                from models.tool import BuiltInTool
+                builtin_config = self.db.query(BuiltInTool).filter(
+                    BuiltInTool.tool_id == tool.id
+                ).first()
+                if builtin_config:
+                    tool_def["implementation_class"] = builtin_config.implementation_class
+                    tool_def["module_path"] = builtin_config.module_path
+                    
+            elif tool.tool_type == ToolType.MCP:
+                tool_def["execution_type"] = "mcp"
+                # Get MCP tool details
+                from models.mcp_server import MCPTool
+                mcp_tool = self.db.query(MCPTool).filter(MCPTool.tool_id == tool.id).first()
+                if mcp_tool:
+                    tool_def["mcp_server_id"] = str(mcp_tool.mcp_server_id)
+                    tool_def["mcp_tool_name"] = mcp_tool.tool_name
+                    
+            else:
+                tool_def["execution_type"] = "external"
+            
+            formatted_tools.append(tool_def)
+            tool_definitions[tool.slug] = tool_def
+        
+        return {
+            "tools": formatted_tools,
+            "tool_definitions": tool_definitions,
+            "available_tool_names": [tool.slug for tool in tools]
+        }
+    
+    def _create_clear_tool_description(self, tool: Tool) -> str:
+        """Create a clear, concise tool description for better LLM understanding."""
+        base_description = tool.description or f"Tool: {tool.name}"
+        
+        # Add usage hints based on tool category/type
+        if "web" in tool.slug.lower():
+            if "fetch" in tool.slug.lower():
+                base_description += " (Use to get content from web pages)"
+            elif "search" in tool.slug.lower():
+                base_description += " (Use to search the internet)"
+        elif "file" in tool.slug.lower():
+            base_description += " (Use to work with files)"
+        elif "code" in tool.slug.lower():
+            base_description += " (Use to execute or analyze code)"
+        
+        return base_description
+    
+    def _simplify_input_schema(self, input_schema: Any) -> Any:
+        """Simplify input schema for clearer parameter communication."""
+        if not input_schema:
+            return input_schema
+        
+        # If it's a complex JSON schema, try to extract just the required fields
+        if isinstance(input_schema, dict):
+            if "properties" in input_schema:
+                simplified = {}
+                properties = input_schema["properties"]
+                required = input_schema.get("required", [])
+                
+                for prop_name, prop_def in properties.items():
+                    is_required = prop_name in required
+                    prop_type = prop_def.get("type", "string")
+                    prop_desc = prop_def.get("description", "")
+                    
+                    simplified[prop_name] = {
+                        "type": prop_type,
+                        "required": is_required,
+                        "description": prop_desc
+                    }
+                
+                return simplified
+        
+        return input_schema
+    
+    def _format_tools_for_openai(self, tools: List[Tool]) -> Dict[str, Any]:
+        """Format tools for use by OpenAI backend in function calling format."""
+        if not tools:
+            return {"tools": []}
+        
+        formatted_tools = []
+        tool_definitions = {}
+        
+        for tool in tools:
+            # Create OpenAI function definition
+            function_def = {
+                "name": tool.slug,
+                "description": self._create_clear_tool_description(tool),
+                "parameters": self._convert_schema_to_openai_format(tool.input_schema)
+            }
+            
+            tool_def = {
+                "type": "function",
+                "function": function_def,
+                # Additional metadata for internal use
+                "tool_id": str(tool.id),
+                "tool_type": tool.tool_type.value,
+                "category": tool.category.value,
+                "requires_auth": tool.requires_auth,
+                "timeout_seconds": tool.timeout_seconds,
+                "supports_streaming": tool.supports_streaming,
+                "is_async": tool.is_async,
+                "estimated_cost_per_use": tool.estimated_cost_per_use
+            }
+            
+            formatted_tools.append(tool_def)
+            tool_definitions[tool.slug] = tool_def
+        
+        return {
+            "tools": formatted_tools,
+            "tool_definitions": tool_definitions,
+            "available_tool_names": [tool.slug for tool in tools]
+        }
+    
+    def _convert_schema_to_openai_format(self, input_schema: Any) -> Dict[str, Any]:
+        """Convert input schema to OpenAI function parameters format."""
+        if not input_schema:
+            return {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        
+        if isinstance(input_schema, dict) and "properties" in input_schema:
+            return {
+                "type": "object",
+                "properties": input_schema["properties"],
+                "required": input_schema.get("required", [])
+            }
+        
+        # Default fallback
+        return {
+            "type": "object",
+            "properties": {
+                "params": {
+                    "type": "string",
+                    "description": "Parameters for the tool"
+                }
+            },
+            "required": ["params"]
+        }
     
     async def health_check(self, backend: InferenceBackend) -> bool:
         """
@@ -239,3 +546,122 @@ class InferenceService:
         for client in self._ollama_clients.values():
             await client.close()
         self._ollama_clients.clear()
+        
+        for client in self._openai_clients.values():
+            await client.close()
+        self._openai_clients.clear()
+    
+    async def stream_query(
+        self, 
+        agent: Agent, 
+        backend: InferenceBackend, 
+        request: AgentQueryRequest
+    ):
+        """Stream query response from an inference backend."""
+        if backend.backend_type == BackendType.OLLAMA:
+            async for chunk in self._stream_ollama_query(agent, backend, request):
+                yield chunk
+        elif backend.backend_type == BackendType.OPENAI:
+            async for chunk in self._stream_openai_query(agent, backend, request):
+                yield chunk
+        else:
+            # For non-streaming backends, yield the full response as one chunk
+            response_text, _, _ = await self.process_query(agent, backend, request)
+            yield response_text
+    
+    async def _stream_ollama_query(
+        self, 
+        agent: Agent, 
+        backend: InferenceBackend, 
+        request: AgentQueryRequest
+    ):
+        """Stream query using Ollama backend."""
+        try:
+            # Get Ollama configuration
+            config = self.db.query(OllamaBackendConfig).filter(
+                OllamaBackendConfig.inference_backend_id == backend.id
+            ).first()
+            
+            if not config:
+                raise ValueError(f"No configuration found for Ollama backend {backend.name}")
+            
+            # Get or create Ollama client for this backend
+            client_key = f"{config.base_url}_{config.model_name}"
+            if client_key not in self._ollama_clients:
+                logger.info(f"Creating new Ollama client for streaming: {config.base_url} with model {config.model_name}")
+                self._ollama_clients[client_key] = OllamaClient(
+                    host=config.base_url,
+                    model=config.model_name
+                )
+            
+            client = self._ollama_clients[client_key]
+            
+            # Get available tools for the agent
+            tools = self.tool_service.get_available_tools_for_agent(agent.id)
+            available_tools = {"tools": [tool.to_dict() for tool in tools]} if tools else None
+            
+            # Build messages for the conversation
+            messages = self._build_messages(agent, request, available_tools)
+            logger.info(f"Streaming messages: {messages}")
+            
+            # Extract temperature from config or request
+            temperature = float(request.temperature) if request.temperature else float(config.temperature or "0.7")
+            
+            # Stream the response
+            logger.info(f"Starting streaming query for agent {agent.name}")
+            async for chunk in client.stream_chat(messages, temperature):
+                if chunk:  # Only yield non-empty chunks
+                    yield chunk
+                    
+        except Exception as e:
+            logger.error(f"Ollama streaming inference failed for agent {agent.name}: {str(e)}")
+            raise RuntimeError(f"Ollama streaming inference failed: {str(e)}")
+
+    async def _stream_openai_query(
+        self, 
+        agent: Agent, 
+        backend: InferenceBackend, 
+        request: AgentQueryRequest
+    ):
+        """Stream query using OpenAI backend."""
+        try:
+            # Get OpenAI configuration
+            from models.inference_backend import OpenAIBackendConfig
+            config = self.db.query(OpenAIBackendConfig).filter(
+                OpenAIBackendConfig.inference_backend_id == backend.id
+            ).first()
+            
+            if not config:
+                raise ValueError(f"No configuration found for OpenAI backend {backend.name}")
+            
+            # Get or create OpenAI client for this backend
+            client_key = f"{config.api_key[:10]}_{config.model_name}"  # Use partial key for identification
+            if client_key not in self._openai_clients:
+                logger.info(f"Creating new OpenAI client for streaming with model {config.model_name}")
+                self._openai_clients[client_key] = OpenAIClient(
+                    api_key=config.api_key,
+                    model=config.model_name
+                )
+            
+            client = self._openai_clients[client_key]
+            
+            # Get available tools for the agent
+            tools = self.tool_service.get_available_tools_for_agent(agent.id)
+            available_tools = {"tools": [tool.to_dict() for tool in tools]} if tools else None
+            
+            # Build messages for the conversation
+            messages = self._build_messages(agent, request, available_tools)
+            logger.info(f"Streaming OpenAI messages: {messages}")
+            
+            # Extract temperature from config or request
+            temperature = float(request.temperature) if request.temperature else float(config.temperature or "0.7")
+            
+            # Stream the response
+            logger.info(f"Starting OpenAI streaming query for agent {agent.name}")
+            async for chunk in client.stream_chat(messages, temperature):
+                if chunk:  # Only yield non-empty chunks
+                    yield chunk
+                    
+        except Exception as e:
+            logger.error(f"OpenAI streaming inference failed for agent {agent.name}: {str(e)}")
+            raise RuntimeError(f"OpenAI streaming inference failed: {str(e)}")

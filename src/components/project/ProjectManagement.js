@@ -20,22 +20,25 @@ const ProjectManagement = ({ currentOrganization }) => {
 
   // Project Types and Statuses
   const projectTypes = [
-    'ai_assistant',
-    'data_analysis',
-    'automation',
-    'chatbot',
+    '2d_world',
+    'chat_bot', 
+    'event_processor',
+    'web_app',
+    'api_service',
+    'data_pipeline',
+    'game',
     'workflow',
-    'integration',
     'custom'
   ];
 
   const projectStatuses = [
     'draft',
+    'initializing',
     'active',
     'paused',
-    'completed',
-    'archived',
-    'error'
+    'stopped',
+    'error',
+    'archived'
   ];
 
   useEffect(() => {
@@ -68,23 +71,29 @@ const ProjectManagement = ({ currentOrganization }) => {
       }
       
       if (filterType) {
-        filteredProjects = filteredProjects.filter(project => project.type === filterType);
+        filteredProjects = filteredProjects.filter(project => project.project_type === filterType);
       }
       
       setProjects(filteredProjects);
 
-      // Load health and metrics for each project
+      // Load health for each project
       for (const project of filteredProjects) {
         try {
-          const [health, metrics] = await Promise.all([
-            apiClient.getProjectHealth(project.id),
-            apiClient.getProjectMetrics(project.id)
-          ]);
-          
+          const health = await apiClient.getProjectHealth(project.id);
           setProjectHealth(prev => ({ ...prev, [project.id]: health }));
-          setProjectMetrics(prev => ({ ...prev, [project.id]: metrics }));
+          
+          // For now, set dummy metrics since the endpoint doesn't exist yet
+          setProjectMetrics(prev => ({ 
+            ...prev, 
+            [project.id]: { 
+              totalAgents: 0, 
+              activeAgents: 0, 
+              totalResources: 0, 
+              totalQueries: 0 
+            } 
+          }));
         } catch (err) {
-          console.warn(`Failed to load health/metrics for project ${project.id}:`, err);
+          console.warn(`Failed to load health for project ${project.id}:`, err);
         }
       }
     } catch (err) {

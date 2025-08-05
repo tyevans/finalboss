@@ -153,7 +153,7 @@ class ProjectAgentTool(Base):
     
     # Project, Agent, and Tool relationships
     project_id = Column(UUID(as_uuid=True), ForeignKey("projects.id"), nullable=False, index=True)
-    agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id"), nullable=False, index=True)
+    agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id", ondelete="CASCADE"), nullable=False, index=True)
     tool_id = Column(UUID(as_uuid=True), ForeignKey("tools.id"), nullable=False, index=True)
     
     # Optional relationships to existing assignments

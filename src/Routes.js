@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import MarketingPage from './MarketingPage';
 import DashboardModern from './DashboardModern';
@@ -27,7 +27,8 @@ import DashboardModern from './DashboardModern';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
-  
+  const location = useLocation();
+
   if (isLoading) {
     return (
       <div className="loading-container">
@@ -36,13 +37,16 @@ const ProtectedRoute = ({ children }) => {
       </div>
     );
   }
-  
-  return isAuthenticated ? children : <Navigate to="/" replace />;
+
+  return isAuthenticated 
+    ? children 
+    : <Navigate to="/" replace state={{ from: location }} />;
 };
 
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
-  
+  const location = useLocation();
+
   if (isLoading) {
     return (
       <div className="loading-container">
@@ -51,13 +55,16 @@ const PublicRoute = ({ children }) => {
       </div>
     );
   }
-  
-  return !isAuthenticated ? children : <Navigate to="/dashboard" replace />;
+
+  return !isAuthenticated 
+    ? children 
+    : <Navigate to={location.state?.from?.pathname || "/dashboard"} replace />;
 };
 
 const AuthenticatedRedirect = () => {
   const { isAuthenticated, isLoading } = useAuth();
-  
+  const location = useLocation();
+
   if (isLoading) {
     return (
       <div className="loading-container">
@@ -66,8 +73,8 @@ const AuthenticatedRedirect = () => {
       </div>
     );
   }
-  
-  return <Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />;
+
+  return <Navigate to={isAuthenticated ? (location.state?.from?.pathname || "/dashboard") : "/"} replace />;
 };
 
 const AppRoutes = () => {
@@ -113,6 +120,15 @@ const AppRoutes = () => {
       
       <Route 
         path="/agents" 
+        element={
+          <ProtectedRoute>
+            <DashboardModern />
+          </ProtectedRoute>
+        } 
+      />
+      
+      <Route 
+        path="/chat" 
         element={
           <ProtectedRoute>
             <DashboardModern />

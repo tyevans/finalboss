@@ -110,7 +110,7 @@ async def execute_tool(
     try:
         # Simulate tool execution
         if tool.tool_type.value == "built_in":
-            result = await execute_builtin_tool(tool, execution_request.parameters)
+            result = await execute_builtin_tool(tool, execution_request.parameters, db)
         elif tool.tool_type.value == "mcp":
             result = await execute_mcp_tool(tool, execution_request.parameters)
         else:
@@ -152,7 +152,13 @@ async def execute_tool(
     
     # Update agent tool stats if applicable
     if agent and execution_request.agent_id:
-        agent_tool.update_usage_stats(execution_time_ms, success, cost_cents)
+        agent_tool = db.query(AgentTool).filter(
+            AgentTool.agent_id == execution_request.agent_id,
+            AgentTool.tool_id == execution_request.tool_id,
+            AgentTool.is_enabled == True
+        ).first()
+        if agent_tool:
+            agent_tool.update_usage_stats(execution_time_ms, success, cost_cents)
     
     # Update project tool stats if applicable
     if project and execution_request.project_id:
@@ -173,21 +179,20 @@ async def execute_tool(
     )
 
 
-async def execute_builtin_tool(tool: Tool, parameters: Dict[str, Any]) -> Dict[str, Any]:
+async def execute_builtin_tool(tool: Tool, parameters: Dict[str, Any], db: Session = None) -> Dict[str, Any]:
     """Execute a built-in tool"""
     try:
         # Get the built-in tool details
         from models.tool import BuiltInTool
-        from database import get_db
         
         # In a real implementation, we would get this from the database session
         # For now, we'll import the tool class directly
         if tool.slug == "web-fetch":
             from finalboss.builtin_tools.web_fetch import WebFetchTool
             
-            # Create tool instance with configuration
+            # Create tool instance with configuration and database session
             tool_config = tool.default_config or {}
-            web_fetch_tool = WebFetchTool(config=tool_config)
+            web_fetch_tool = WebFetchTool(config=tool_config, db_session=db)
             
             # Execute the tool
             result = await web_fetch_tool.execute(parameters)

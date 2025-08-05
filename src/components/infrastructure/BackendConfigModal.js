@@ -48,14 +48,15 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
       openai: {
         api_key: '',
         base_url: 'https://api.openai.com/v1',
-        model_name: 'gpt-3.5-turbo',
+        model_name: 'gpt-4o-mini',
         temperature: '0.7',
         max_tokens: 4096,
         top_p: '1.0',
         frequency_penalty: '0.0',
         presence_penalty: '0.0',
-        stream: false,
-        stop_sequences: [],
+        use_functions: false,
+        use_tools: false,
+        response_format: 'text',
         organization_id: ''
       },
       deepseek: {
@@ -162,6 +163,7 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
       min,
       max,
       step,
+      help,
       isPassword = key.includes('key') || key.includes('password'),
       isTextarea = key.includes('prompt') || key.includes('system'),
       selectOptions = null
@@ -182,6 +184,7 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
               </option>
             ))}
           </select>
+          {help && <div className="form-field-help">{help}</div>}
         </div>
       );
     }
@@ -198,6 +201,7 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
             />
             {label}
           </label>
+          {help && <div className="form-field-help">{help}</div>}
         </div>
       );
     }
@@ -207,12 +211,13 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
         <div key={key} className="modal-form-group">
           <label className="form-label">{label}</label>
           <textarea
-            className="form-input"
+            className={`form-input ${help ? 'has-help' : ''}`}
             value={value || ''}
             onChange={(e) => updateConfig(key, e.target.value)}
             placeholder={placeholder}
             rows="3"
           />
+          {help && <div className="form-field-help">{help}</div>}
         </div>
       );
     }
@@ -222,7 +227,7 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
         <label className="form-label">{label}</label>
         <input
           type={isPassword ? 'password' : type}
-          className="form-input"
+          className={`form-input ${help ? 'has-help' : ''}`}
           value={value || ''}
           onChange={(e) => {
             const val = type === 'number' ? (e.target.value === '' ? null : parseFloat(e.target.value)) : e.target.value;
@@ -234,6 +239,7 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
           max={max}
           step={step}
         />
+        {help && <div className="form-field-help">{help}</div>}
       </div>
     );
   };
@@ -305,51 +311,118 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
       case 'openai':
         return (
           <div className="modal-grid modal-grid-cols-2">
+            {/* API Configuration */}
+            <div className="modal-form-section" style={{ gridColumn: '1 / -1' }}>
+              <h4>API Configuration</h4>
+            </div>
             {renderFormField('api_key', config.api_key, 'password', {
               label: 'API Key',
               required: true,
-              placeholder: 'sk-...'
+              placeholder: 'sk-...',
+              help: 'Your OpenAI API key from platform.openai.com'
+            })}
+            {renderFormField('organization_id', config.organization_id, 'text', {
+              label: 'Organization ID (Optional)',
+              placeholder: 'org-...',
+              help: 'Optional organization ID for team accounts'
             })}
             {renderFormField('base_url', config.base_url, 'url', {
               label: 'Base URL',
-              placeholder: 'https://api.openai.com/v1'
+              placeholder: 'https://api.openai.com/v1',
+              help: 'Custom base URL for OpenAI-compatible APIs'
             })}
+            
+            {/* Model Configuration */}
+            <div className="modal-form-section" style={{ gridColumn: '1 / -1', marginTop: '1.5rem' }}>
+              <h4>Model Configuration</h4>
+            </div>
             {renderFormField('model_name', config.model_name, 'text', {
               label: 'Model Name',
               required: true,
               selectOptions: [
+                // GPT-4o models (current flagship)
+                { value: 'gpt-4o', label: 'GPT-4o (Latest)' },
+                { value: 'gpt-4o-mini', label: 'GPT-4o Mini (Fast & Cost-effective)' },
+                
+                // GPT-4 models  
+                { value: 'gpt-4-turbo', label: 'GPT-4 Turbo' },
                 { value: 'gpt-4', label: 'GPT-4' },
-                { value: 'gpt-4-turbo-preview', label: 'GPT-4 Turbo' },
-                { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
-                { value: 'gpt-3.5-turbo-16k', label: 'GPT-3.5 Turbo 16K' }
+                
+                // GPT-3.5 models (legacy but still available)
+                { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo (Legacy)' },
+                
+                // Reasoning models
+                { value: 'o1-preview', label: 'o1 Preview (Reasoning)' },
+                { value: 'o1-mini', label: 'o1 Mini (Reasoning)' },
+                
+                // Custom/other models
+                { value: 'custom', label: 'Custom Model' }
               ]
             })}
-            {renderFormField('organization_id', config.organization_id, 'text', {
-              label: 'Organization ID (Optional)',
-              placeholder: 'org-...'
-            })}
-            {renderFormField('temperature', config.temperature, 'text', {
+            
+            {/* Generation Parameters */}
+            <div className="modal-form-section" style={{ gridColumn: '1 / -1', marginTop: '1.5rem' }}>
+              <h4>Generation Parameters</h4>
+            </div>
+            {renderFormField('temperature', config.temperature, 'number', {
               label: 'Temperature',
-              placeholder: '0.7'
+              placeholder: '0.7',
+              min: 0,
+              max: 2,
+              step: 0.1,
+              help: 'Controls randomness (0 = deterministic, 2 = very random)'
             })}
             {renderFormField('max_tokens', config.max_tokens, 'number', {
               label: 'Max Tokens',
               min: 1,
-              max: 128000
+              max: 128000,
+              help: 'Maximum tokens in the response'
             })}
-            {renderFormField('top_p', config.top_p, 'text', {
+            {renderFormField('top_p', config.top_p, 'number', {
               label: 'Top P',
-              placeholder: '1.0'
+              placeholder: '1.0',
+              min: 0,
+              max: 1,
+              step: 0.01,
+              help: 'Nucleus sampling threshold'
             })}
-            {renderFormField('frequency_penalty', config.frequency_penalty, 'text', {
+            {renderFormField('frequency_penalty', config.frequency_penalty, 'number', {
               label: 'Frequency Penalty',
-              placeholder: '0.0'
+              placeholder: '0.0',
+              min: -2,
+              max: 2,
+              step: 0.1,
+              help: 'Reduces repetition of tokens based on frequency'
             })}
-            {renderFormField('presence_penalty', config.presence_penalty, 'text', {
+            {renderFormField('presence_penalty', config.presence_penalty, 'number', {
               label: 'Presence Penalty',
-              placeholder: '0.0'
+              placeholder: '0.0',
+              min: -2,
+              max: 2,
+              step: 0.1,
+              help: 'Reduces repetition of tokens based on presence'
             })}
-            {renderFormField('stream', config.stream, 'boolean')}
+            
+            {/* Advanced Features */}
+            <div className="modal-form-section" style={{ gridColumn: '1 / -1', marginTop: '1.5rem' }}>
+              <h4>Advanced Features</h4>
+            </div>
+            {renderFormField('use_functions', config.use_functions, 'boolean', {
+              label: 'Enable Function Calling',
+              help: 'Allow the model to call predefined functions'
+            })}
+            {renderFormField('use_tools', config.use_tools, 'boolean', {
+              label: 'Enable Tool Usage',
+              help: 'Allow the model to use available tools'
+            })}
+            {renderFormField('response_format', config.response_format, 'text', {
+              label: 'Response Format',
+              selectOptions: [
+                { value: 'text', label: 'Text (Default)' },
+                { value: 'json_object', label: 'JSON Object' }
+              ],
+              help: 'Expected format of the model response'
+            })}
           </div>
         );
 

@@ -7,7 +7,7 @@ from typing import Optional
 import logging
 
 # Import routers
-from routers import organizations, users, agents, inference_backends, backend_configs, projects, project_agents, project_resources, agent_queries, tools, agent_tools, project_tools, mcp_servers, tool_execution
+from routers import organizations, users, agents, inference_backends, backend_configs, projects, project_agents, project_resources, agent_queries, agent_chat_sessions, tools, agent_tools, project_tools, mcp_servers, tool_execution
 
 # Resolve forward references in schemas
 from schemas.resolve import resolve_forward_references
@@ -34,6 +34,7 @@ app.include_router(projects.router)
 app.include_router(project_agents.router)
 app.include_router(project_resources.router)
 app.include_router(agent_queries.router)
+app.include_router(agent_chat_sessions.router, prefix="/api/chat", tags=["Chat Sessions"])
 app.include_router(tools.router)
 app.include_router(agent_tools.router)
 app.include_router(project_tools.router)

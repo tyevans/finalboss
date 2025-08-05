@@ -91,6 +91,26 @@ class OllamaClient:
             logger.warning(f"LLM inference failed: {str(e)}")
             return f"[AI thinking...] Simple logic fallback"
 
+    async def stream_chat(self, messages: List[Dict[str, str]], temperature: float = 0.7):
+        """Send a streaming chat request to Ollama and yield parts of the response as they arrive."""
+        try:
+            # request streaming chat
+            stream = await self.client.chat(
+                model=self.model,
+                messages=messages,
+                options={"temperature": temperature},
+                stream=True
+            )
+            # yield each chunk of message content
+            async for part in stream:
+                # extract content safely
+                content = part.get('message', {}).get('content', '')
+                yield content
+        except Exception as e:
+            logger.warning(f"LLM streaming failed: {str(e)}")
+            # fallback yields a simple message
+            yield "[AI thinking...] Simple logic fallback"
+
     async def generate_thought(self, context: Dict[str, Any], agent_name: str) -> str:
         """Generate an AI thought based on context."""
         messages = [

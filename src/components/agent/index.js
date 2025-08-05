@@ -10,3 +10,5 @@ export { default as CreateAgentModal } from './CreateAgentModal';
 export { default as AgentQueryInterface } from './AgentQueryInterface';
 export { default as AgentToolsModal } from './AgentToolsModal';
 export { default as AgentToolsCard } from './AgentToolsCard';
+export { default as AgentChatInterface } from './AgentChatInterface';
+export { default as AgentChatPage } from './AgentChatPage';

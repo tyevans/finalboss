@@ -1,362 +1,49 @@
 /* ==============================================
-   TOOLS MANAGEMENT STYLES
+   TOOLS MANAGEMENT MAIN CONTAINER STYLES
    Following design system principles
    ============================================== */
 
-.tools-filters {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  backdrop-filter: var(--glass-blur);
-  margin-bottom: var(--space-6);
-}
-
-.filter-row {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.search-input {
+.main-content {
   flex: 1;
-  min-width: 200px;
+  padding: var(--space-6);
+  overflow-y: auto;
 }
 
-.tools-filters .form-select {
-  min-width: 150px;
-}
-
-/* Tools grid */
-.tools-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: var(--space-4);
-}
-
-.tool-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  backdrop-filter: var(--glass-blur);
-  transition: all var(--transition-normal);
-  overflow: hidden;
-}
-
-.tool-card:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-/* Tool card header */
-.tool-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.tool-header-info {
-  flex: 1;
-}
-
-.tool-name {
-  margin: 0 0 var(--space-1) 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  line-height: 1.2;
-}
-
-.tool-slug {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  font-family: var(--font-family-mono);
-  background: rgba(255, 255, 255, 0.05);
-  padding: 2px var(--space-1);
-  border-radius: var(--radius-sm);
-  display: inline-block;
-}
-
-.tool-header-status {
-  margin-left: var(--space-3);
-}
-
-.tool-status {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-full);
-  text-transform: capitalize;
-}
-
-.tool-status-active {
-  background: rgba(34, 197, 94, 0.15);
-  color: rgba(34, 197, 94, 0.9);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-}
-
-.tool-status-deprecated {
-  background: rgba(245, 158, 11, 0.15);
-  color: rgba(245, 158, 11, 0.9);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-}
-
-.tool-status-disabled {
-  background: rgba(239, 68, 68, 0.15);
-  color: rgba(239, 68, 68, 0.9);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.tool-status-archived {
-  background: rgba(156, 163, 175, 0.15);
-  color: rgba(156, 163, 175, 0.9);
-  border: 1px solid rgba(156, 163, 175, 0.3);
-}
-
-/* Tool card body */
-.tool-body {
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.tool-meta {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.tool-category,
-.tool-type,
-.tool-version {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--space-1);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-sm);
-  border: 1px solid;
-  text-transform: capitalize;
-}
-
-.tool-category {
-  /* Color will be set dynamically via inline styles */
-  border: 1px solid;
-}
-
-.tool-type {
-  background: rgba(156, 163, 175, 0.15);
-  color: rgba(156, 163, 175, 0.9);
-  border-color: rgba(156, 163, 175, 0.3);
-}
-
-.tool-version {
-  background: rgba(74, 144, 226, 0.15);
-  color: rgba(74, 144, 226, 0.9);
-  border-color: rgba(74, 144, 226, 0.3);
-}
-
-.tool-description {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  line-height: var(--line-height-relaxed);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Tool statistics */
-.tool-stats {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-md);
-}
-
-.tool-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  flex: 1;
-}
-
-.tool-stat .stat-value {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  line-height: 1;
-}
-
-.tool-stat .stat-label {
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
-}
-
-/* Tool dates */
-.tool-dates {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.tool-date {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: var(--font-size-xs);
-}
-
-.date-label {
-  color: var(--text-secondary);
-  font-weight: var(--font-weight-medium);
-}
-
-.date-value {
-  color: var(--text-primary);
-  font-family: var(--font-family-mono);
-}
-
-/* Tool card footer */
-.tool-footer {
-  padding: var(--space-3);
-  border-top: 1px solid var(--border-color);
-  background: rgba(0, 0, 0, 0.1);
-}
-
-.tool-actions {
-  display: flex;
-  gap: var(--space-2);
-  justify-content: flex-end;
-}
-
-.tool-actions .btn {
-  padding: var(--space-1) var(--space-2);
-  min-width: 36px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Loading and empty states */
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-8);
-}
-
-.loading-text {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.empty-state {
-  text-align: center;
-  padding: var(--space-8);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  backdrop-filter: var(--glass-blur);
-}
-
-.empty-state-icon {
-  font-size: 4rem;
-  margin-bottom: var(--space-4);
-}
-
-.empty-state-title {
-  margin: 0 0 var(--space-2) 0;
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-.empty-state-description {
-  margin: 0 0 var(--space-4) 0;
-  color: var(--text-secondary);
-  line-height: var(--line-height-relaxed);
+.container {
+  max-width: var(--container-2xl, 1200px);
+  margin: 0 auto;
+  width: 100%;
 }
 
 /* Responsive design */
 @media (max-width: 768px) {
-  .tools-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .filter-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .filter-row > * {
-    min-width: auto;
-  }
-
-  .tool-header {
-    flex-direction: column;
-    gap: var(--space-2);
-    align-items: stretch;
-  }
-
-  .tool-header-status {
-    margin-left: 0;
-    align-self: flex-start;
-  }
-
-  .tool-stats {
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .tool-stat {
-    flex-direction: row;
-    justify-content: space-between;
+  .main-content {
+    padding: var(--space-4);
   }
 }
 
-/* High contrast mode */
-@media (prefers-contrast: high) {
-  .tool-card {
-    border-color: var(--text-primary);
-  }
-
-  .tool-category,
-  .tool-type,
-  .tool-version,
-  .tool-status {
-    border-width: 2px;
-  }
+/* Button styles for consistency - Remove these since they should come from forms.css */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-base);
+  border: 1px solid;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--duration-300) ease;
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .tool-card {
-    transition: none;
-  }
+.btn-primary {
+  background-color: var(--color-primary-500);
+  border-color: var(--color-primary-500);
+  color: white;
+}
 
-  .tool-card:hover {
-    transform: none;
-  }
+.btn-primary:hover {
+  background-color: var(--color-primary-600);
+  border-color: var(--color-primary-600);
 }

@@ -133,7 +133,7 @@ async def delete_agent(
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Delete agent"""
+    """Delete agent and all associated records"""
     agent = db.query(Agent).filter(Agent.id == agent_id).first()
     if not agent:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
@@ -141,8 +141,19 @@ async def delete_agent(
     # Check if user has access to the organization
     await require_organization_access(str(agent.organization_id), current_user, db)
     
-    db.delete(agent)
-    db.commit()
+    try:
+        # Delete the agent - cascade deletes will handle related records
+        db.delete(agent)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        # Log the error for debugging
+        import logging
+        logging.error(f"Error deleting agent {agent_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to delete agent: {str(e)}"
+        )
 
 
 @router.get("/{agent_id}/health", response_model=AgentHealthStatus)

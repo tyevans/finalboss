@@ -14,7 +14,8 @@ import {
   Package,
   ChevronDown,
   Check,
-  Wrench
+  Wrench,
+  MessageSquare
 } from 'lucide-react';
 
 const ConsolidatedDashboardSidebar = ({ 
@@ -32,6 +33,7 @@ const ConsolidatedDashboardSidebar = ({
   // Simplified navigation structure following Tufte's principle of high data-ink ratio
   const navigationItems = [
     { id: 'overview', label: 'Dashboard', icon: Home, primary: true, route: '/dashboard' },
+    { id: 'chat', label: 'Chat', icon: MessageSquare, primary: true, route: '/chat' },
     { id: 'projects', label: 'Projects', icon: Package, primary: true, route: '/projects' },
     { id: 'agents', label: 'Agents', icon: Bot, primary: true, route: '/agents' },
     { id: 'tools', label: 'Tools', icon: Wrench, primary: true, route: '/tools' },

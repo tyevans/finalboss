@@ -92,9 +92,11 @@ class Agent(Base):
     # Relationships
     organization = relationship("Organization", back_populates="agents")
     inference_backend = relationship("InferenceBackend", back_populates="agents")
-    project_assignments = relationship("ProjectAgent", back_populates="agent")
-    queries = relationship("AgentQuery", back_populates="agent")
-    tool_assignments = relationship("AgentTool", back_populates="agent")
+    project_assignments = relationship("ProjectAgent", back_populates="agent", cascade="all, delete-orphan")
+    queries = relationship("AgentQuery", back_populates="agent", cascade="all, delete-orphan")
+    tool_assignments = relationship("AgentTool", back_populates="agent", cascade="all, delete-orphan")
+    project_tool_assignments = relationship("ProjectAgentTool", cascade="all, delete-orphan")
+    chat_sessions = relationship("AgentChatSession", back_populates="agent", cascade="all, delete-orphan")
     
     def __repr__(self):
         return f"<Agent(id={self.id}, name='{self.name}', type='{self.agent_type}', status='{self.status}')>"

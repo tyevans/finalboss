@@ -227,6 +227,7 @@ class AgentToolAssignmentResponse(AgentToolAssignmentBase):
     failure_rate: float
     average_execution_time_ms: int
     average_cost_per_use_cents: int
+    tool: Optional["ToolResponse"] = None  # Include the tool details
 
 
 class ProjectToolAssignmentBase(BaseModel):

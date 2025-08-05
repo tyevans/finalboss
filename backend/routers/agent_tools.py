@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 from uuid import UUID
 
@@ -61,6 +61,10 @@ async def assign_tool_to_agent(
     db.commit()
     db.refresh(assignment)
     
+    # Load the tool relationship for the response
+    db.refresh(assignment)
+    assignment = db.query(AgentTool).options(joinedload(AgentTool.tool)).filter(AgentTool.id == assignment.id).first()
+    
     return assignment
 
 
@@ -76,7 +80,7 @@ async def list_agent_tool_assignments(
     db: Session = Depends(get_db)
 ):
     """List agent tool assignments with optional filtering"""
-    query = db.query(AgentTool).join(Agent)
+    query = db.query(AgentTool).options(joinedload(AgentTool.tool)).join(Agent)
     
     # Apply organization filter
     if organization_id:
@@ -110,7 +114,7 @@ async def get_agent_tool_assignment(
     db: Session = Depends(get_db)
 ):
     """Get agent tool assignment by ID"""
-    assignment = db.query(AgentTool).join(Agent).filter(AgentTool.id == assignment_id).first()
+    assignment = db.query(AgentTool).options(joinedload(AgentTool.tool)).join(Agent).filter(AgentTool.id == assignment_id).first()
     if not assignment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
     
@@ -128,7 +132,7 @@ async def update_agent_tool_assignment(
     db: Session = Depends(get_db)
 ):
     """Update agent tool assignment"""
-    assignment = db.query(AgentTool).join(Agent).filter(AgentTool.id == assignment_id).first()
+    assignment = db.query(AgentTool).options(joinedload(AgentTool.tool)).join(Agent).filter(AgentTool.id == assignment_id).first()
     if not assignment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
     
@@ -178,7 +182,7 @@ async def list_agent_tools(
     
     await require_organization_access(str(agent.organization_id), current_user, db)
     
-    query = db.query(AgentTool).filter(AgentTool.agent_id == agent_id)
+    query = db.query(AgentTool).options(joinedload(AgentTool.tool)).filter(AgentTool.agent_id == agent_id)
     
     if is_enabled is not None:
         query = query.filter(AgentTool.is_enabled == is_enabled)
@@ -201,7 +205,7 @@ async def list_tool_agents(
     if not tool:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tool not found")
     
-    query = db.query(AgentTool).join(Agent).filter(AgentTool.tool_id == tool_id)
+    query = db.query(AgentTool).options(joinedload(AgentTool.tool)).join(Agent).filter(AgentTool.tool_id == tool_id)
     
     # Apply organization filter
     if organization_id:

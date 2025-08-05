@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Search, Home, Users, Settings, Layers, Cpu, Building2, FileText, Bot, Package } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Home, Users, Settings, Layers, Cpu, Building2, FileText, Bot, Package, MessageCircle } from 'lucide-react';
 
 const NavigationSidebar = ({ 
   activeTab, 
@@ -39,6 +39,14 @@ const NavigationSidebar = ({
       primary: true,
       badge: 'count',
       description: 'AI agents and automation'
+    },
+    {
+      id: 'chat',
+      label: 'Agent Chat',
+      icon: MessageCircle,
+      shortcut: '⌘4',
+      primary: true,
+      description: 'Chat with your AI agents'
     },
     {
       id: 'backends',

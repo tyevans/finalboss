@@ -3,18 +3,19 @@ Service for handling agent queries with specific inference backends.
 """
 
 import time
-import asyncio
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Tuple
 from datetime import datetime, timezone
 from uuid import UUID
-from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import desc
+from sqlalchemy.orm import Session
 
 from models.agent import Agent
-from models.inference_backend import InferenceBackend
+from models.inference_backend import InferenceBackend, BackendStatus
 from models.agent_query import AgentQuery, QueryStatus
 from schemas.agent_query import AgentQueryRequest, AgentQueryResponse, AgentQueryStats, AgentQueryHistory
 from services.inference_service import InferenceService
+from services.tool_execution_service import ToolExecutionService
+from services.query_stats_service import QueryStatsService
+from services.conversation_enhancement_service import ConversationEnhancementService
 
 
 class AgentQueryService:
@@ -23,6 +24,9 @@ class AgentQueryService:
     def __init__(self, db: Session):
         self.db = db
         self.inference_service = InferenceService(db)
+        self.tool_execution_service = ToolExecutionService(db)
+        self.query_stats_service = QueryStatsService(db)
+        self.conversation_service = ConversationEnhancementService(db)
     
     async def query_agent(
         self, 
@@ -57,7 +61,7 @@ class AgentQueryService:
         if not backend:
             raise ValueError("Inference backend not found")
         
-        if backend.status != "active":
+        if backend.status != BackendStatus.ACTIVE:
             raise ValueError(f"Inference backend is not active (status: {backend.status})")
         
         # Create query record
@@ -86,7 +90,7 @@ class AgentQueryService:
             
             # Process the query (this would integrate with the actual inference backend)
             start_time = time.time()
-            response_text, tokens_used, cost = await self.inference_service.process_query(
+            response_text, tokens_used, cost = await self._process_query_with_tools(
                 agent, backend, request
             )
             end_time = time.time()
@@ -113,6 +117,14 @@ class AgentQueryService:
                 backend.total_tokens_used += tokens_used
             
             self.db.commit()
+            
+            # Store conversation memory asynchronously (don't block response)
+            try:
+                if request.context:
+                    await self.conversation_service.store_conversation_memory(agent_id, request.context, query_record)
+            except Exception as e:
+                # Log but don't fail the query
+                print(f"Warning: Failed to store conversation memory: {e}")
             
             # Return response
             return AgentQueryResponse(
@@ -148,6 +160,90 @@ class AgentQueryService:
             self.db.commit()
             raise
     
+    async def _process_query_with_tools(
+        self, 
+        agent: Agent, 
+        backend: InferenceBackend, 
+        request: AgentQueryRequest,
+        max_iterations: int = 5
+    ) -> Tuple[str, Optional[int], Optional[float]]:
+        """
+        Process a query with tool execution support.
+        This method handles the conversation loop where the LLM can call tools and get results.
+        """
+        total_tokens = 0
+        total_cost = 0.0
+        conversation_messages = []
+        response_text = ""
+        
+        # Enhance request context with conversation memory
+        enhanced_context = await self.conversation_service.enhance_context_with_memory(agent.id, request)
+        
+        # Create enhanced request with memory context
+        enhanced_request = AgentQueryRequest(
+            message=request.message,
+            inference_backend_id=request.inference_backend_id,
+            max_tokens=request.max_tokens,
+            temperature=request.temperature,
+            stream=request.stream,
+            context=enhanced_context
+        )
+        
+        # Start with the enhanced request
+        current_request = enhanced_request
+        
+        for iteration in range(max_iterations):
+            # Get response from LLM
+            response_text, tokens_used, cost = await self.inference_service.process_query(
+                agent, backend, current_request
+            )
+            
+            # Accumulate tokens and cost
+            if tokens_used:
+                total_tokens += tokens_used
+            if cost:
+                total_cost += cost
+            
+            # Parse response for tool calls
+            tool_calls = self.tool_execution_service.parse_tool_calls(response_text)
+            
+            if not tool_calls:
+                # No tool calls found, this is the final response
+                return response_text, total_tokens, total_cost
+            
+            # Execute tools and prepare next iteration
+            tool_results = await self.tool_execution_service.execute_tool_calls(agent, tool_calls)
+            
+            # Add conversation context and prepare next request
+            conversation_messages.append({
+                "role": "assistant",
+                "content": response_text
+            })
+            
+            # Create tool results message as system message to avoid confusing the LLM
+            tool_results_text = self.tool_execution_service.format_tool_results(tool_results)
+            conversation_messages.append({
+                "role": "system",
+                "content": f"Tool execution results:\n{tool_results_text}\n\nNow provide your final response to the user's original request: \"{request.message}\""
+            })
+            
+            # Create new request with conversation context
+            # Keep the original user message as the request, not a new instruction
+            context = current_request.context or {}
+            context["conversation_history"] = conversation_messages
+            
+            current_request = AgentQueryRequest(
+                message=request.message,  # Keep original user request
+                context=context,
+                inference_backend_id=current_request.inference_backend_id,
+                max_tokens=current_request.max_tokens,
+                temperature=current_request.temperature,
+                stream=current_request.stream
+            )
+        
+        # If we've reached max iterations, return the last response
+        return response_text, total_tokens, total_cost
+    
     def get_agent_query_history(
         self, 
         agent_id: UUID, 
@@ -156,105 +252,171 @@ class AgentQueryService:
         offset: int = 0
     ) -> list[AgentQueryHistory]:
         """Get query history for an agent."""
-        queries = self.db.query(AgentQuery).options(
-            joinedload(AgentQuery.inference_backend)
-        ).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id
-        ).order_by(desc(AgentQuery.created_at)).offset(offset).limit(limit).all()
-        
-        return [
-            AgentQueryHistory(
-                query_id=query.id,
-                message=query.message,
-                response=query.response or "",
-                inference_backend_id=query.inference_backend_id,
-                inference_backend_name=query.inference_backend.name if query.inference_backend else "Unknown",
-                processing_time_ms=query.processing_time_ms or 0,
-                tokens_used=query.tokens_used,
-                cost=query.cost,
-                created_at=query.created_at,
-                status=query.status.value
-            )
-            for query in queries
-        ]
+        return self.query_stats_service.get_agent_query_history(agent_id, organization_id, limit, offset)
     
     def get_agent_query_stats(self, agent_id: UUID, organization_id: UUID) -> AgentQueryStats:
         """Get query statistics for an agent."""
-        total_queries = self.db.query(AgentQuery).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id
-        ).count()
-        
-        successful_queries = self.db.query(AgentQuery).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id,
-            AgentQuery.status == QueryStatus.SUCCESS
-        ).count()
-        
-        failed_queries = self.db.query(AgentQuery).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id,
-            AgentQuery.status == QueryStatus.ERROR
-        ).count()
-        
-        # Get average processing time
-        avg_time_result = self.db.query(AgentQuery.processing_time_ms).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id,
-            AgentQuery.status == QueryStatus.SUCCESS,
-            AgentQuery.processing_time_ms.isnot(None)
-        ).all()
-        
-        avg_processing_time = 0.0
-        if avg_time_result:
-            avg_processing_time = sum(row[0] for row in avg_time_result) / len(avg_time_result)
-        
-        # Get total tokens and cost
-        tokens_cost_result = self.db.query(
-            AgentQuery.tokens_used, 
-            AgentQuery.cost
-        ).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id,
-            AgentQuery.status == QueryStatus.SUCCESS
-        ).all()
-        
-        total_tokens = sum(row[0] for row in tokens_cost_result if row[0])
-        total_cost = sum(row[1] for row in tokens_cost_result if row[1])
-        
-        # Get queries by backend
-        backend_queries = self.db.query(
-            InferenceBackend.name,
-            AgentQuery.id
-        ).join(AgentQuery, InferenceBackend.id == AgentQuery.inference_backend_id).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id
-        ).all()
-        
-        queries_by_backend = {}
-        for backend_name, _ in backend_queries:
-            queries_by_backend[backend_name] = queries_by_backend.get(backend_name, 0) + 1
-        
-        # Get last query time
-        last_query = self.db.query(AgentQuery).filter(
-            AgentQuery.agent_id == agent_id,
-            AgentQuery.organization_id == organization_id
-        ).order_by(desc(AgentQuery.created_at)).first()
-        
-        return AgentQueryStats(
-            agent_id=agent_id,
-            total_queries=total_queries,
-            successful_queries=successful_queries,
-            failed_queries=failed_queries,
-            average_processing_time_ms=avg_processing_time,
-            total_tokens_used=total_tokens,
-            total_cost=total_cost,
-            queries_by_backend=queries_by_backend,
-            last_query_at=last_query.created_at if last_query else None
-        )
+        return self.query_stats_service.get_agent_query_stats(agent_id, organization_id)
     
     async def cleanup(self):
         """Clean up resources."""
         if hasattr(self, 'inference_service'):
             await self.inference_service.cleanup()
+    
+    async def stream_agent_query(
+        self, 
+        agent_id: UUID, 
+        request: AgentQueryRequest, 
+        organization_id: UUID
+    ):
+        """
+        Stream query response from an agent in real-time chunks with tool call support.
+        """
+        # Get the agent
+        agent = self.db.query(Agent).filter(
+            Agent.id == agent_id,
+            Agent.organization_id == organization_id,
+            Agent.is_active == True
+        ).first()
+        
+        if not agent:
+            raise ValueError("Agent not found or not active")
+        
+        # Determine which inference backend to use
+        backend_id = request.inference_backend_id or agent.inference_backend_id
+        
+        if not backend_id:
+            raise ValueError("No inference backend specified for agent")
+        
+        # Get the inference backend
+        backend = self.db.query(InferenceBackend).filter(
+            InferenceBackend.id == backend_id,
+            InferenceBackend.organization_id == organization_id,
+            InferenceBackend.status == BackendStatus.ACTIVE
+        ).first()
+        
+        if not backend:
+            raise ValueError("Inference backend not found or not active")
+        
+        # Create a query record for tracking
+        query = AgentQuery(
+            agent_id=agent_id,
+            organization_id=organization_id,
+            inference_backend_id=backend_id,
+            message=request.message,
+            status=QueryStatus.PROCESSING,
+            context=request.context or {},
+            max_tokens=request.max_tokens,
+            temperature=request.temperature,
+            stream=True
+        )
+        
+        self.db.add(query)
+        self.db.commit()
+        self.db.refresh(query)
+        
+        try:
+            # Use the streaming version of _process_query_with_tools
+            async for chunk in self._process_streaming_query_with_tools(agent, backend, request):
+                yield chunk
+                
+            # Update query status to completed
+            query.status = QueryStatus.SUCCESS
+            query.completed_at = datetime.now(timezone.utc)
+            
+        except Exception as e:
+            # Update query status to error
+            query.status = QueryStatus.ERROR
+            query.error_message = str(e)
+            query.error_type = type(e).__name__
+            query.completed_at = datetime.now(timezone.utc)
+            raise
+        finally:
+            self.db.commit()
+    
+    async def _process_streaming_query_with_tools(
+        self, 
+        agent: Agent, 
+        backend: InferenceBackend, 
+        request: AgentQueryRequest,
+        max_iterations: int = 5
+    ):
+        """
+        Process a streaming query with tool execution support.
+        This method handles the conversation loop where the LLM can call tools and get results,
+        but streams the final response to the client in real-time.
+        """
+        conversation_messages = []
+        
+        # Enhance request context with conversation memory
+        enhanced_context = await self.conversation_service.enhance_context_with_memory(agent.id, request)
+        
+        # Create enhanced request with memory context
+        enhanced_request = AgentQueryRequest(
+            message=request.message,
+            inference_backend_id=request.inference_backend_id,
+            max_tokens=request.max_tokens,
+            temperature=request.temperature,
+            stream=request.stream,
+            context=enhanced_context
+        )
+        
+        # Start with the enhanced request
+        current_request = enhanced_request
+        
+        for iteration in range(max_iterations):
+            # Collect response to check for tool calls
+            response_chunks = []
+            async for chunk in self.inference_service.stream_query(agent, backend, current_request):
+                response_chunks.append(chunk)
+            
+            response_text = "".join(response_chunks)
+            
+            # Parse response for tool calls
+            tool_calls = self.tool_execution_service.parse_tool_calls(response_text)
+            
+            if not tool_calls:
+                # No tool calls found, this is the final response - stream the collected chunks
+                for chunk in response_chunks:
+                    if chunk:  # Only yield non-empty chunks
+                        yield chunk
+                return
+            
+            # Execute tools and prepare next iteration
+            tool_results = await self.tool_execution_service.execute_tool_calls(agent, tool_calls)
+            
+            # Add conversation context and prepare next request
+            conversation_messages.append({
+                "role": "assistant",
+                "content": response_text
+            })
+            
+            # Create tool results message as system message to avoid confusing the LLM
+            tool_results_text = self.tool_execution_service.format_tool_results(tool_results)
+            conversation_messages.append({
+                "role": "system",
+                "content": f"Tool execution results:\n{tool_results_text}\n\nNow provide your final response to the user's original request: \"{request.message}\""
+            })
+            
+            # Create new request with conversation context
+            # Keep the original user message as the request, not a new instruction
+            context = current_request.context or {}
+            context["conversation_history"] = conversation_messages
+            
+            current_request = AgentQueryRequest(
+                message=request.message,  # Keep original user request
+                context=context,
+                inference_backend_id=current_request.inference_backend_id,
+                max_tokens=current_request.max_tokens,
+                temperature=current_request.temperature,
+                stream=current_request.stream
+            )
+        
+        # If we've reached max iterations, collect and stream the last response
+        response_chunks = []
+        async for chunk in self.inference_service.stream_query(agent, backend, current_request):
+            response_chunks.append(chunk)
+        
+        for chunk in response_chunks:
+            if chunk:  # Only yield non-empty chunks
+                yield chunk

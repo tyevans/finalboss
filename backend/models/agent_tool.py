@@ -17,7 +17,7 @@ class AgentTool(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     
     # Agent and Tool relationships
-    agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id"), nullable=False, index=True)
+    agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id", ondelete="CASCADE"), nullable=False, index=True)
     tool_id = Column(UUID(as_uuid=True), ForeignKey("tools.id"), nullable=False, index=True)
     
     # Assignment configuration

@@ -62,7 +62,6 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
   const loadAvailableTools = async () => {
     try {
       const filters = {
-        organization_id: currentOrganization.id,
         is_enabled: true,
         status: 'active',
         limit: 1000
@@ -173,6 +172,15 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
 
   const getToolById = (toolId) => {
     return availableTools.find(tool => tool.id === toolId);
+  };
+
+  const getToolInfo = (assignment) => {
+    // First try to get tool info from the assignment itself (if included by backend)
+    if (assignment.tool) {
+      return assignment.tool;
+    }
+    // Fallback to looking up in available tools
+    return getToolById(assignment.tool_id);
   };
 
   const isToolAssigned = (toolId) => {
@@ -321,7 +329,7 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
                 ) : (
                   <div className="assigned-tools-list">
                     {assignedTools.map(assignment => {
-                      const tool = getToolById(assignment.tool_id);
+                      const tool = getToolInfo(assignment);
                       
                       return (
                         <div key={assignment.id} className="assigned-tool-item">

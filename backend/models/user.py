@@ -45,6 +45,7 @@ class User(Base):
     
     # Relationships
     organizations = relationship("UserOrganization", foreign_keys="UserOrganization.user_id", back_populates="user")
+    chat_sessions = relationship("AgentChatSession", back_populates="user", cascade="all, delete-orphan")
     
     def __repr__(self):
         return f"<User(id={self.id}, username='{self.username}', email='{self.email}')>"
