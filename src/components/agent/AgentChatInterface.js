@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { apiClient } from '../../apiClient';
-import { Send, Bot, User, Settings, History, Brain, RotateCcw, Download, Trash2 } from 'lucide-react';
+import apiClient from '../../api';
+import { Send, Bot, User, Settings, History, Brain, RotateCcw, Download, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import './AgentChatInterface.css';
@@ -27,6 +27,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
   const [showSettings, setShowSettings] = useState(false);
   const [showMemory, setShowMemory] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [collapsedThinkingSections, setCollapsedThinkingSections] = useState(new Set());
   
   // WebSocket state
   const [websocket, setWebsocket] = useState(null);
@@ -38,6 +39,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
   const chatStartTime = useRef(Date.now());
   const reconnectAttempts = useRef(0);
   const maxReconnectAttempts = 3;
+  const currentStreamingMessageIdRef = useRef(null);
 
   useEffect(() => {
     if (currentOrganization && agent && session) {
@@ -48,6 +50,13 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
   useEffect(() => {
     scrollToBottom();
   }, [messages, isTyping, streamingMessage]);
+
+  // Force scroll to bottom when streaming message updates
+  useEffect(() => {
+    if (streamingMessage) {
+      scrollToBottom();
+    }
+  }, [streamingMessage]);
 
   // Initialize WebSocket connection when streaming is enabled
   useEffect(() => {
@@ -76,6 +85,18 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
     return () => clearInterval(interval);
   }, [messages]);
 
+  // Debug streaming message changes
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Streaming message updated:', { 
+        length: streamingMessage.length, 
+        content: streamingMessage.substring(0, 50) + '...',
+        isTyping,
+        currentStreamingMessageId 
+      });
+    }
+  }, [streamingMessage, isTyping, currentStreamingMessageId]);
+
   const initializeChat = async () => {
     try {
       // Load inference backends
@@ -102,7 +123,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
   const connectWebSocket = () => {
     try {
       setWsConnectionStatus('connecting');
-      const ws = apiClient.createChatWebSocket(session.id);
+      const ws = apiClient.chat.createWebSocket(session.id);
       
       ws.onopen = () => {
         console.log('WebSocket connected');
@@ -158,28 +179,58 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
   };
 
   const handleWebSocketMessage = (eventData) => {
+    console.log('WebSocket message received:', eventData); // Debug log
+    
     switch (eventData.event_type) {
       case 'message_start':
+        console.log('Starting new message:', eventData.message_id); // Debug log
         setIsTyping(true);
         setStreamingMessage('');
         setCurrentStreamingMessageId(eventData.message_id);
+        currentStreamingMessageIdRef.current = eventData.message_id;
         break;
         
       case 'message_chunk':
-        if (eventData.message_id === currentStreamingMessageId) {
-          setStreamingMessage(prev => prev + eventData.chunk);
+        console.log('Received chunk for message:', eventData.message_id, 'current:', currentStreamingMessageIdRef.current); // Debug log
+        console.log('Chunk content:', eventData.chunk || eventData.content); // Debug log
+        
+        // Check if this chunk belongs to the current streaming message
+        if (eventData.message_id === currentStreamingMessageIdRef.current || !currentStreamingMessageIdRef.current) {
+          // Set the current message ID if it wasn't set
+          if (!currentStreamingMessageIdRef.current) {
+            setCurrentStreamingMessageId(eventData.message_id);
+            currentStreamingMessageIdRef.current = eventData.message_id;
+          }
+          
+          // Update the streaming message with the new chunk
+          setStreamingMessage(prev => {
+            const chunk = eventData.chunk || eventData.content || '';
+            const newMessage = prev + chunk;
+            console.log('Updated streaming message:', { 
+              prevLength: prev.length, 
+              chunkLength: chunk.length, 
+              newLength: newMessage.length,
+              chunkText: chunk.substring(0, 50) + (chunk.length > 50 ? '...' : '')
+            }); // Debug log
+            return newMessage;
+          });
         }
         break;
         
       case 'message_complete':
+        console.log('Message complete:', eventData.message_id); // Debug log
         setIsTyping(false);
-        if (eventData.message_id === currentStreamingMessageId) {
+        if (eventData.message_id === currentStreamingMessageIdRef.current || !currentStreamingMessageIdRef.current) {
+          // Use the streaming message as fallback if full_content is not provided
+          const finalContent = eventData.full_content || streamingMessage;
+          console.log('Final message content length:', finalContent.length); // Debug log
+          
           // Add the completed message to the messages list
           const completedMessage = {
-            id: eventData.message_id,
+            id: eventData.message_id || `agent_${Date.now()}`,
             type: 'agent',
-            content: eventData.full_content,
-            timestamp: new Date(eventData.timestamp),
+            content: finalContent,
+            timestamp: new Date(eventData.timestamp || Date.now()),
             tokens: eventData.tokens_used,
             cost: eventData.cost,
             processingTime: eventData.processing_time_ms,
@@ -188,16 +239,23 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
           };
           
           setMessages(prev => [...prev, completedMessage]);
-          setStreamingMessage('');
-          setCurrentStreamingMessageId(null);
+          
+          // Clear streaming state after a small delay to ensure the final message is visible
+          setTimeout(() => {
+            setStreamingMessage('');
+            setCurrentStreamingMessageId(null);
+            currentStreamingMessageIdRef.current = null;
+          }, 100);
         }
         break;
         
       case 'message_error':
+        console.log('Message error:', eventData.error_message); // Debug log
         setIsTyping(false);
         setError(`Streaming error: ${eventData.error_message}`);
         setStreamingMessage('');
         setCurrentStreamingMessageId(null);
+        currentStreamingMessageIdRef.current = null;
         break;
         
       case 'typing_start':
@@ -219,7 +277,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
 
   const loadInferenceBackends = async () => {
     try {
-      const response = await apiClient.getInferenceBackends({
+      const response = await apiClient.inference.getInferenceBackends({
         organization_id: currentOrganization.id
       });
       const backends = Array.isArray(response) ? response : (response.data || []);
@@ -240,8 +298,8 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
 
   const loadSessionMessages = async () => {
     try {
-      const sessionMessages = await apiClient.getChatSessionMessages(session.id, {
-        per_page: 100
+      const sessionMessages = await apiClient.chat.getChatMessages(session.id, {
+        limit: 100
       });
       
       // Convert API messages to UI format
@@ -374,23 +432,24 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
       if (streamMode && websocket && wsConnectionStatus === 'connected') {
         // Use WebSocket for streaming
         setIsTyping(true);
-        apiClient.sendStreamingMessage(websocket, messageData);
+        apiClient.chat.sendStreamingMessage(websocket, messageData);
       } else {
         // Use HTTP for non-streaming or when WebSocket unavailable
         setIsTyping(true);
         
-        const response = await apiClient.sendChatMessage(messageData);
+        const response = await apiClient.chat.createChatMessage(session.id, messageData);
         
-        // Add agent message to the UI
+        // Add agent message to the UI - handle both new and legacy response formats
+        const agentMessageData = response.agent_message || response;
         const agentMessage = {
-          id: response.agent_message.id,
+          id: agentMessageData.id,
           type: 'agent',
-          content: response.agent_message.content,
-          timestamp: new Date(response.agent_message.created_at),
-          tokens: response.agent_message.tokens_used,
-          cost: response.agent_message.cost,
-          processingTime: response.agent_message.processing_time_ms,
-          status: response.agent_message.status,
+          content: agentMessageData.content,
+          timestamp: new Date(agentMessageData.created_at || agentMessageData.timestamp),
+          tokens: agentMessageData.tokens_used,
+          cost: agentMessageData.cost,
+          processingTime: agentMessageData.processing_time_ms,
+          status: agentMessageData.status,
           streamed: false
         };
         
@@ -474,7 +533,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
     if (window.confirm('Are you sure you want to clear this conversation? This will create a new session.')) {
       try {
         // Archive the current session
-        await apiClient.archiveChatSession(session.id);
+        await apiClient.chat.updateChatSession(session.id, { status: 'archived' });
         
         // Create a new session 
         const newSessionData = {
@@ -486,7 +545,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
           default_max_tokens: session.default_max_tokens
         };
         
-        const newSession = await apiClient.createChatSession(newSessionData);
+        const newSession = await apiClient.chat.createChatSession(newSessionData);
         
         // Update parent component with new session
         if (onSessionUpdate) {
@@ -563,11 +622,96 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
     return lastActivity.toLocaleDateString();
   };
 
+  // Parse message content for special sections
+  const parseMessageContent = (content, messageId = null, isStreaming = false) => {
+    if (!content || typeof content !== 'string') return { mainContent: content, thinkingSections: [], toolCalls: [] };
+    
+    const thinkingSections = [];
+    const toolCalls = [];
+    let mainContent = content;
+    
+    // Extract complete thinking sections first
+    const completeThinkingRegex = /<think>(.*?)<\/think>/gs;
+    let thinkingMatch;
+    while ((thinkingMatch = completeThinkingRegex.exec(content)) !== null) {
+      thinkingSections.push({
+        id: `${messageId || 'msg'}_thinking_${thinkingSections.length}`,
+        content: thinkingMatch[1].trim(),
+        isComplete: true
+      });
+    }
+    
+    // Remove complete thinking sections from main content
+    mainContent = mainContent.replace(completeThinkingRegex, '');
+    
+    // Check for incomplete thinking sections (streaming case)
+    if (isStreaming) {
+      const incompleteThinkingRegex = /<think>([\s\S]*?)(?!<\/think>)$/;
+      const incompleteMatch = incompleteThinkingRegex.exec(mainContent);
+      if (incompleteMatch) {
+        thinkingSections.push({
+          id: `${messageId || 'msg'}_thinking_${thinkingSections.length}`,
+          content: incompleteMatch[1].trim(),
+          isComplete: false,
+          isStreaming: true
+        });
+        // Remove the incomplete thinking section from main content
+        mainContent = mainContent.replace(/<think>[\s\S]*$/, '');
+      }
+    }
+    
+    // Extract tool calls (looking for patterns like function_name(arguments) or <tool_call>content</tool_call>)
+    const toolCallRegex = /<function_calls>([\s\S]*?)<\/antml:function_calls>/g;
+    let toolMatch;
+    while ((toolMatch = toolCallRegex.exec(content)) !== null) {
+      toolCalls.push({
+        id: `tool_${toolCalls.length}`,
+        content: toolMatch[1].trim(),
+        type: 'function_call'
+      });
+    }
+    
+    // Remove tool calls from main content
+    mainContent = mainContent.replace(toolCallRegex, '');
+    
+    // Also look for simpler tool call patterns
+    const simpleToolRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*\([^)]*\))\b/g;
+    let simpleMatch;
+    while ((simpleMatch = simpleToolRegex.exec(mainContent)) !== null) {
+      // Only treat as tool call if it looks like a function call with typical tool patterns
+      const funcName = simpleMatch[1].split('(')[0];
+      if (['search', 'read', 'write', 'execute', 'query', 'fetch', 'get', 'post', 'put', 'delete'].some(pattern => funcName.toLowerCase().includes(pattern))) {
+        toolCalls.push({
+          id: `simple_tool_${toolCalls.length}`,
+          content: simpleMatch[1],
+          type: 'simple_call'
+        });
+      }
+    }
+    
+    return { mainContent: mainContent.trim(), thinkingSections, toolCalls };
+  };
+  
+  // Toggle thinking section collapse state
+  const toggleThinkingSection = (sectionId) => {
+    setCollapsedThinkingSections(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(sectionId)) {
+        newSet.delete(sectionId);
+      } else {
+        newSet.add(sectionId);
+      }
+      return newSet;
+    });
+  };
+  
   const renderMessage = (message) => {
     const isUser = message.type === 'user';
     const isSystem = message.type === 'system';
     const isError = message.type === 'error';
     const isAgent = message.type === 'agent';
+    
+    const { mainContent, thinkingSections, toolCalls } = parseMessageContent(message.content, message.id, false);
     
     return (
       <div key={message.id} className={`chat-message ${message.type}`}>
@@ -589,6 +733,61 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
               {message.timestamp.toLocaleTimeString()}
             </span>
           </div>
+          
+          {/* Thinking sections */}
+          {thinkingSections.length > 0 && (
+            <div className="thinking-sections">
+              {thinkingSections.map((section) => {
+                const isCollapsed = collapsedThinkingSections.has(section.id);
+                return (
+                  <div key={section.id} className={`thinking-section ${isCollapsed ? 'collapsed' : ''}`}>
+                    <div 
+                      className="thinking-header clickable" 
+                      onClick={() => toggleThinkingSection(section.id)}
+                      title={isCollapsed ? 'Click to expand' : 'Click to collapse'}
+                    >
+                      <div className="thinking-info">
+                        <Brain className="thinking-icon" />
+                        <span>Thinking...</span>
+                        {section.isStreaming && (
+                          <span className="streaming-indicator-dot">●</span>
+                        )}
+                      </div>
+                      {isCollapsed ? (
+                        <ChevronDown className="collapse-icon" />
+                      ) : (
+                        <ChevronUp className="collapse-icon" />
+                      )}
+                    </div>
+                    {!isCollapsed && (
+                      <div className="thinking-content">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {section.content}
+                        </ReactMarkdown>
+                        {section.isStreaming && (
+                          <span className="streaming-cursor thinking-cursor">|</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          
+          {/* Tool calls */}
+          {toolCalls.length > 0 && (
+            <div className="tool-calls">
+              {toolCalls.map((toolCall) => (
+                <div key={toolCall.id} className={`tool-call ${toolCall.type}`}>
+                  <Settings className="tool-icon" />
+                  <span className="tool-content">{toolCall.content}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {/* Main message content */}
           <div className={`message-text ${isError ? 'error' : ''}`}>
             {isAgent && !isError ? (
               <ReactMarkdown 
@@ -630,10 +829,10 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
                   }
                 }}
               >
-                {message.content}
+                {mainContent}
               </ReactMarkdown>
             ) : (
-              message.content
+              mainContent
             )}
           </div>
           {message.metadata && (
@@ -821,7 +1020,7 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
         <div className="chat-messages">
           <div className="messages-container">
             {messages.map(renderMessage)}
-            {isTyping && (
+            {(isTyping || streamingMessage) && (
               <div className="chat-message agent typing">
                 <div className="message-avatar">
                   <Bot className="avatar-icon" />
@@ -832,31 +1031,105 @@ const AgentChatInterface = ({ agent, session, currentOrganization, onClose, onSe
                     <span className="message-time">Now</span>
                   </div>
                   {streamingMessage ? (
-                    <div className="message-text streaming">
-                      <ReactMarkdown 
-                        remarkPlugins={[remarkGfm]}
-                        components={{
-                          code({ node, inline, className, children, ...props }) {
-                            return (
-                              <code 
-                                className={`${className || ''} ${inline ? 'inline-code' : 'code-block'}`} 
-                                {...props}
+                    <div className="streaming-message-container">
+                      {(() => {
+                        const { mainContent, thinkingSections, toolCalls } = parseMessageContent(streamingMessage, currentStreamingMessageId, true);
+                        return (
+                          <>
+                            {/* Thinking sections while streaming */}
+                            {thinkingSections.length > 0 && (
+                              <div className="thinking-sections streaming">
+                                {thinkingSections.map((section) => {
+                                  const isCollapsed = collapsedThinkingSections.has(section.id);
+                                  return (
+                                    <div key={section.id} className={`thinking-section ${isCollapsed ? 'collapsed' : ''}`}>
+                                      <div 
+                                        className="thinking-header clickable" 
+                                        onClick={() => toggleThinkingSection(section.id)}
+                                        title={isCollapsed ? 'Click to expand' : 'Click to collapse'}
+                                      >
+                                        <div className="thinking-info">
+                                          <Brain className="thinking-icon" />
+                                          <span>Thinking...</span>
+                                          {section.isStreaming && (
+                                            <span className="streaming-indicator-dot">●</span>
+                                          )}
+                                        </div>
+                                        {isCollapsed ? (
+                                          <ChevronDown className="collapse-icon" />
+                                        ) : (
+                                          <ChevronUp className="collapse-icon" />
+                                        )}
+                                      </div>
+                                      {!isCollapsed && (
+                                        <div className="thinking-content">
+                                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                            {section.content}
+                                          </ReactMarkdown>
+                                          {section.isStreaming && (
+                                            <span className="streaming-cursor thinking-cursor">|</span>
+                                          )}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                            
+                            {/* Tool calls while streaming */}
+                            {toolCalls.length > 0 && (
+                              <div className="tool-calls streaming">
+                                {toolCalls.map((toolCall) => (
+                                  <div key={toolCall.id} className={`tool-call ${toolCall.type}`}>
+                                    <Settings className="tool-icon" />
+                                    <span className="tool-content">{toolCall.content}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            
+                            {/* Main streaming content */}
+                            <div className="message-text streaming">
+                              <ReactMarkdown 
+                                remarkPlugins={[remarkGfm]}
+                                components={{
+                                  code({ node, inline, className, children, ...props }) {
+                                    return (
+                                      <code 
+                                        className={`${className || ''} ${inline ? 'inline-code' : 'code-block'}`} 
+                                        {...props}
+                                      >
+                                        {children}
+                                      </code>
+                                    );
+                                  }
+                                }}
                               >
-                                {children}
-                              </code>
-                            );
-                          }
-                        }}
-                      >
-                        {streamingMessage}
-                      </ReactMarkdown>
-                      <span className="streaming-cursor">|</span>
+                                {mainContent}
+                              </ReactMarkdown>
+                              <span className="streaming-cursor">|</span>
+                            </div>
+                          </>
+                        );
+                      })()
+                      }
                     </div>
                   ) : (
-                    <div className="typing-indicator">
-                      <span></span>
-                      <span></span>
-                      <span></span>
+                    <div className="message-text streaming">
+                      <div className="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                      </div>
+                    </div>
+                  )}
+                  {/* Show streaming status instead of debug info */}
+                  {streamingMessage && (
+                    <div className="streaming-status">
+                      <span className="streaming-indicator">
+                        Streaming response... ({streamingMessage.length} characters)
+                      </span>
                     </div>
                   )}
                 </div>

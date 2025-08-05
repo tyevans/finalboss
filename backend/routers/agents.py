@@ -9,6 +9,7 @@ from schemas.agent import (
     AgentCreate, AgentUpdate, AgentResponse, AgentHealthStatus, 
     AgentMetrics, AgentDeployment, AgentStatusUpdate, AgentStatus
 )
+from schemas.tool import AgentToolAssignmentResponse
 from models.agent import Agent
 from models.organization import Organization
 
@@ -262,3 +263,39 @@ async def update_agent_status(
     db.commit()
     db.refresh(agent)
     return agent
+
+
+# Agent Tools Endpoint (delegation to agent_tools router functionality)
+@router.get("/{agent_id}/tools", response_model=List[AgentToolAssignmentResponse])
+async def list_agent_tools(
+    agent_id: UUID,
+    is_enabled: Optional[bool] = Query(None, description="Filter by enabled status"),
+    skip: int = Query(0, ge=0, description="Number of tool assignments to skip"),
+    limit: int = Query(100, ge=1, le=1000, description="Number of tool assignments to return"),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """List tools assigned to an agent
+    
+    This endpoint provides the same functionality as /api/agent-tools/agents/{agent_id}/tools
+    but follows the more intuitive REST pattern under the agents resource.
+    """
+    # Check if agent exists and user has access
+    agent = db.query(Agent).filter(Agent.id == agent_id).first()
+    if not agent:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
+    
+    await require_organization_access(str(agent.organization_id), current_user, db)
+    
+    # Import here to avoid circular imports
+    from models.agent_tool import AgentTool
+    from sqlalchemy.orm import joinedload
+    
+    query = db.query(AgentTool).options(joinedload(AgentTool.tool)).filter(AgentTool.agent_id == agent_id)
+    
+    if is_enabled is not None:
+        query = query.filter(AgentTool.is_enabled == is_enabled)
+    
+    # Apply pagination
+    assignments = query.offset(skip).limit(limit).all()
+    return assignments

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 
 const AgentFleetCard = ({ currentOrganization }) => {
   const navigate = useNavigate();

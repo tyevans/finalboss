@@ -124,7 +124,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = (redirectPath) => {
     // If a redirectPath is provided, use it for post-login redirect
-    if (redirectPath) {
+    if (redirectPath && typeof redirectPath === 'string') {
       keycloak.login({ redirectUri: window.location.origin + redirectPath });
     } else {
       keycloak.login();

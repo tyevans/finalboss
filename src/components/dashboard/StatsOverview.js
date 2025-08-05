@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 
 const StatsOverview = ({ organizationStats, currentOrganization }) => {
   const [resourceStats, setResourceStats] = useState({
@@ -20,19 +20,19 @@ const StatsOverview = ({ organizationStats, currentOrganization }) => {
       setResourceStats(prev => ({ ...prev, loading: true }));
 
       // Load agents
-      const agents = await apiClient.getAgents({
+      const agents = await apiClient.agents.getAgents({
         organization_id: currentOrganization.id,
         limit: 1000
       });
 
       // Load inference backends
-      const backends = await apiClient.getInferenceBackends({
+      const backends = await apiClient.inference.getInferenceBackends({
         organization_id: currentOrganization.id,
         limit: 1000
       });
 
       // Load organization members
-      const members = await apiClient.getOrganizationMembers(currentOrganization.id);
+      const members = await apiClient.organizations.getOrganizationMembers(currentOrganization.id);
 
       setResourceStats({
         agents: {

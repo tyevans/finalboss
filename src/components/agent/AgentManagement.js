@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import AgentManagementHeader from './AgentManagementHeader';
 import AgentFilters from './AgentFilters';
 import AgentGrid from './AgentGrid';
@@ -65,15 +65,15 @@ const AgentManagement = ({ currentOrganization }) => {
       if (filterStatus) filters.status = filterStatus;
       if (filterType) filters.agent_type = filterType;
 
-      const agentsData = await apiClient.getAgents(filters);
+      const agentsData = await apiClient.agents.getAgents(filters);
       setAgents(agentsData);
 
       // Load health and metrics for each agent
       for (const agent of agentsData) {
         try {
           const [health, metrics] = await Promise.all([
-            apiClient.getAgentHealth(agent.id),
-            apiClient.getAgentMetrics(agent.id)
+            apiClient.agents.getAgentHealth(agent.id),
+            apiClient.agents.getAgentMetrics(agent.id)
           ]);
           
           setAgentHealth(prev => ({ ...prev, [agent.id]: health }));
@@ -91,7 +91,7 @@ const AgentManagement = ({ currentOrganization }) => {
 
   const handleCreateAgent = async (agentData) => {
     try {
-      const newAgent = await apiClient.createAgent({
+      const newAgent = await apiClient.agents.createAgent({
         ...agentData,
         organization_id: currentOrganization.id
       });
@@ -104,7 +104,7 @@ const AgentManagement = ({ currentOrganization }) => {
 
   const handleUpdateAgentStatus = async (agentId, status) => {
     try {
-      const updatedAgent = await apiClient.updateAgentStatus(agentId, { status });
+      const updatedAgent = await apiClient.agents.updateAgentStatus(agentId, { status });
       setAgents(prev => prev.map(agent => 
         agent.id === agentId ? updatedAgent : agent
       ));
@@ -116,7 +116,7 @@ const AgentManagement = ({ currentOrganization }) => {
   const handleDeleteAgent = async (agentId) => {
     if (window.confirm('Are you sure you want to delete this agent?')) {
       try {
-        await apiClient.deleteAgent(agentId);
+        await apiClient.agents.deleteAgent(agentId);
         setAgents(prev => prev.filter(agent => agent.id !== agentId));
         setSelectedAgent(null);
       } catch (err) {

@@ -119,6 +119,15 @@ const AppRoutes = () => {
       />
       
       <Route 
+        path="/projects/:projectId" 
+        element={
+          <ProtectedRoute>
+            <DashboardModern />
+          </ProtectedRoute>
+        } 
+      />
+      
+      <Route 
         path="/agents" 
         element={
           <ProtectedRoute>

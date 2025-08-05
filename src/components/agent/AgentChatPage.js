@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import AgentChatInterface from '../agent/AgentChatInterface';
 import { 
   Bot, MessageCircle, Brain, Users, Plus, History, Search, 
   Star, ArrowRight, Clock, Filter, Zap, Heart, Target,
-  BookOpen, Coffee, Code, Lightbulb, Sparkles
+  BookOpen, Coffee, Code, Lightbulb, Sparkles, ChevronLeft,
+  ChevronRight, MoreHorizontal
 } from 'lucide-react';
 import './AgentChatPage.css';
 
@@ -21,6 +22,11 @@ const AgentChatPage = ({ currentOrganization }) => {
   const [activeTab, setActiveTab] = useState('recent');
   const [favoriteAgents, setFavoriteAgents] = useState([]);
   const [showNewSessionModal, setShowNewSessionModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalSessions, setTotalSessions] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasNextPage, setHasNextPage] = useState(false);
 
   // Enhanced filtering and search functionality
   const filteredSessions = useMemo(() => {
@@ -134,24 +140,51 @@ const AgentChatPage = ({ currentOrganization }) => {
     }
   };
 
-  const loadChatSessions = async () => {
+  const loadChatSessions = async (page = 1, append = false) => {
     try {
+      if (!append) setLoading(true);
+      setLoadingMore(append);
+      
       const sessionsResponse = await apiClient.getChatSessions({
         status: 'active',
-        per_page: 50,
-        page: 1
+        per_page: 6, // Small page size to showcase pagination
+        page: page
       });
       
-      // Filter to ensure we only show truly active sessions
-      const activeSessions = (sessionsResponse.sessions || []).filter(session => 
-        session.status === 'active'
-      );
+      console.log('Pagination response:', {
+        page: sessionsResponse.page,
+        per_page: sessionsResponse.per_page,
+        total: sessionsResponse.total,
+        total_pages: sessionsResponse.total_pages,
+        sessions_count: sessionsResponse.sessions?.length
+      });
       
-      setChatSessions(activeSessions);
+      // Use sessions directly from paginated response (server-side pagination)
+      const activeSessions = sessionsResponse.sessions || [];
+      
+      // For pagination, always replace the sessions (don't append)
+      // Only append when using "Load More" functionality
+      if (append && page > 1) {
+        setChatSessions(prev => [...prev, ...activeSessions]);
+      } else {
+        setChatSessions(activeSessions);
+      }
+      
+      // Update pagination state using the response from server
+      setTotalSessions(sessionsResponse.total || 0);
+      setTotalPages(sessionsResponse.total_pages || 1);
+      setCurrentPage(sessionsResponse.page || page);
+      setHasNextPage(sessionsResponse.page < sessionsResponse.total_pages);
+      
     } catch (err) {
       console.error('Failed to load chat sessions:', err);
-      setChatSessions([]);
+      if (!append) {
+        setChatSessions([]);
+      }
       // Don't show error to user for this, as it's not critical
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
     }
   };
 
@@ -219,6 +252,30 @@ const AgentChatPage = ({ currentOrganization }) => {
     setSelectedSession(null);
     setSelectedAgent(null);
     setSearchParams({});
+  };
+
+  const toggleFavoriteAgent = (agentId) => {
+    setFavoriteAgents(prev => {
+      if (prev.includes(agentId)) {
+        return prev.filter(id => id !== agentId);
+      } else {
+        return [...prev, agentId];
+      }
+    });
+  };
+
+  const loadMoreSessions = () => {
+    if (!loadingMore && hasNextPage) {
+      loadChatSessions(currentPage + 1, true);
+    }
+  };
+
+  const goToPage = (page) => {
+    if (page !== currentPage && page >= 1 && page <= totalPages) {
+      loadChatSessions(page, false); // Never append when changing pages
+      // Scroll to top of conversations
+      document.querySelector('.recent-conversations-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const handleSessionUpdate = (updatedSession) => {
@@ -296,6 +353,134 @@ const AgentChatPage = ({ currentOrganization }) => {
     return lastActivity.toLocaleDateString();
   };
 
+  const renderPagination = () => {
+    if (searchQuery || filteredSessions.length === 0 || totalPages <= 1) {
+      return null;
+    }
+
+    return (
+      <div className="pagination-section">
+        <div className="pagination-info">
+          <span className="showing-text">
+            Showing {((currentPage - 1) * 6) + 1} to {Math.min(currentPage * 6, totalSessions)} of {totalSessions} conversations
+          </span>
+        </div>
+        
+        <div className="pagination-controls">
+          <button
+            className="pagination-btn"
+            onClick={() => goToPage(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            <ChevronLeft className="pagination-icon" />
+            Previous
+          </button>
+          
+          <div className="page-numbers">
+            {(() => {
+              const pages = [];
+              const maxVisiblePages = 5;
+              let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+              let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+              
+              // Adjust start if we're near the end
+              if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+              }
+              
+              // First page
+              if (startPage > 1) {
+                pages.push(
+                  <button
+                    key={1}
+                    className={`page-btn ${currentPage === 1 ? 'active' : ''}`}
+                    onClick={() => goToPage(1)}
+                  >
+                    1
+                  </button>
+                );
+                if (startPage > 2) {
+                  pages.push(
+                    <span key="ellipsis-start" className="page-ellipsis">
+                      <MoreHorizontal className="ellipsis-icon" />
+                    </span>
+                  );
+                }
+              }
+              
+              // Visible pages
+              for (let i = startPage; i <= endPage; i++) {
+                pages.push(
+                  <button
+                    key={i}
+                    className={`page-btn ${currentPage === i ? 'active' : ''}`}
+                    onClick={() => goToPage(i)}
+                  >
+                    {i}
+                  </button>
+                );
+              }
+              
+              // Last page
+              if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                  pages.push(
+                    <span key="ellipsis-end" className="page-ellipsis">
+                      <MoreHorizontal className="ellipsis-icon" />
+                    </span>
+                  );
+                }
+                pages.push(
+                  <button
+                    key={totalPages}
+                    className={`page-btn ${currentPage === totalPages ? 'active' : ''}`}
+                    onClick={() => goToPage(totalPages)}
+                  >
+                    {totalPages}
+                  </button>
+                );
+              }
+              
+              return pages;
+            })()}
+          </div>
+          
+          <button
+            className="pagination-btn"
+            onClick={() => goToPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            Next
+            <ChevronRight className="pagination-icon" />
+          </button>
+        </div>
+        
+        {/* Load More Option */}
+        {hasNextPage && (
+          <div className="load-more-section">
+            <button
+              className="btn btn-secondary load-more-btn"
+              onClick={loadMoreSessions}
+              disabled={loadingMore}
+            >
+              {loadingMore ? (
+                <>
+                  <div className="loading-spinner-sm"></div>
+                  Loading more...
+                </>
+              ) : (
+                <>
+                  <Plus className="btn-icon" />
+                  Load More Conversations
+                </>
+              )}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   if (selectedSession && selectedAgent) {
     return (
       <AgentChatInterface
@@ -360,50 +545,46 @@ const AgentChatPage = ({ currentOrganization }) => {
           </div>
         ) : (
           <>
-            {/* Hero Section - Continue Last Conversation */}
+            {/* Quick Continue - Compact Hero */}
             {recentSession && (
-              <div className="hero-section">
-                <div className="hero-card card card-lg">
-                  <div className="hero-content">
-                    <div className="hero-info">
-                      <div className="hero-badge">
+              <div className="quick-continue-section">
+                <div className="quick-continue-card">
+                  <div className="quick-continue-content">
+                    <div className="continue-info">
+                      <div className="continue-badge">
                         <Clock className="badge-icon" />
-                        Recent Conversation
+                        Recent
                       </div>
-                      <h2 className="hero-title">
-                        {recentSession.title || 'Continue where you left off'}
-                      </h2>
-                      <p className="hero-subtitle">
-                        {getConversationPreview(recentSession)}
-                      </p>
-                      <div className="hero-meta">
-                        <div className="agent-info">
+                      <div className="continue-details">
+                        <h3 className="continue-title">
+                          {recentSession.title || 'Continue conversation'}
+                        </h3>
+                        <div className="continue-meta">
                           {(() => {
                             const agent = agents.find(a => a.id === recentSession.agent_id);
                             const IconComponent = getAgentTypeIcon(agent?.agent_type);
                             return agent ? (
                               <>
                                 <IconComponent className="agent-meta-icon" />
-                                <span>{agent.name}</span>
+                                <span className="agent-name">{agent.name}</span>
+                                <span className="separator">•</span>
+                                <span className="last-activity">
+                                  {formatLastActivity(recentSession.last_message_at)}
+                                </span>
                               </>
                             ) : null;
                           })()}
                         </div>
-                        <span className="last-activity">
-                          {formatLastActivity(recentSession.last_message_at)}
-                        </span>
                       </div>
                     </div>
-                    <div className="hero-action">
-                      <button
-                        onClick={() => handleSessionSelect(recentSession)}
-                        className="btn btn-primary btn-lg hero-continue-btn"
-                      >
-                        <MessageCircle className="btn-icon" />
-                        Continue Chat
-                        <ArrowRight className="btn-arrow" />
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => handleSessionSelect(recentSession)}
+                      className="btn btn-primary continue-btn"
+                    >
+                      <MessageCircle className="btn-icon" />
+                      Continue
+                      <ArrowRight className="btn-arrow" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -461,50 +642,54 @@ const AgentChatPage = ({ currentOrganization }) => {
                     )}
                   </div>
                 ) : (
-                  <div className="conversations-grid">
-                    {filteredSessions.map(session => {
-                      const agent = agents.find(a => a.id === session.agent_id);
-                      const IconComponent = getAgentTypeIcon(agent?.agent_type);
-                      
-                      return (
-                        <div
-                          key={session.id}
-                          className="conversation-card card card-interactive"
-                          onClick={() => handleSessionSelect(session)}
-                        >
-                          <div className="conversation-header">
-                            <div className="agent-avatar">
-                              <IconComponent className="avatar-icon" />
+                  <>
+                    <div className="conversations-grid">
+                      {filteredSessions.map(session => {
+                        const agent = agents.find(a => a.id === session.agent_id);
+                        const IconComponent = getAgentTypeIcon(agent?.agent_type);
+                        
+                        return (
+                          <div
+                            key={session.id}
+                            className="conversation-card card card-interactive"
+                            onClick={() => handleSessionSelect(session)}
+                          >
+                            <div className="conversation-header">
+                              <div className="agent-avatar">
+                                <IconComponent className="avatar-icon" />
+                              </div>
+                              <div className="conversation-meta">
+                                <h3 className="conversation-title">
+                                  {session.title || 'Untitled Conversation'}
+                                </h3>
+                                <p className="agent-name">{agent?.name || 'Unknown Agent'}</p>
+                              </div>
+                              <div className="conversation-stats">
+                                <span className="message-count">
+                                  {session.message_count} msgs
+                                </span>
+                              </div>
                             </div>
-                            <div className="conversation-meta">
-                              <h3 className="conversation-title">
-                                {session.title || 'Untitled Conversation'}
-                              </h3>
-                              <p className="agent-name">{agent?.name || 'Unknown Agent'}</p>
+                            
+                            <div className="conversation-preview">
+                              <p>{getConversationPreview(session)}</p>
                             </div>
-                            <div className="conversation-stats">
-                              <span className="message-count">
-                                {session.message_count} msgs
+                            
+                            <div className="conversation-footer">
+                              <span className="last-activity">
+                                {formatLastActivity(session.last_message_at)}
+                              </span>
+                              <span className="conversation-cost">
+                                ${session.total_cost.toFixed(4)}
                               </span>
                             </div>
                           </div>
-                          
-                          <div className="conversation-preview">
-                            <p>{getConversationPreview(session)}</p>
-                          </div>
-                          
-                          <div className="conversation-footer">
-                            <span className="last-activity">
-                              {formatLastActivity(session.last_message_at)}
-                            </span>
-                            <span className="conversation-cost">
-                              ${session.total_cost.toFixed(4)}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                    
+                    {renderPagination()}
+                  </>
                 )}
               </div>
             )}

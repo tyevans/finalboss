@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 
 const RecentActivityCard = ({ currentOrganization }) => {
   const [activities, setActivities] = useState([]);
@@ -20,11 +20,11 @@ const RecentActivityCard = ({ currentOrganization }) => {
       // Since we don't have a dedicated activity endpoint, we'll
       // aggregate recent changes from various resources
       const [agents, backends] = await Promise.all([
-        apiClient.getAgents({
+        apiClient.agents.getAgents({
           organization_id: currentOrganization.id,
           limit: 10
         }).catch(() => []),
-        apiClient.getInferenceBackends({
+        apiClient.inference.getInferenceBackends({
           organization_id: currentOrganization.id,
           limit: 10
         }).catch(() => [])

@@ -365,23 +365,58 @@ class AgentQueryService:
         current_request = enhanced_request
         
         for iteration in range(max_iterations):
-            # Collect response to check for tool calls
+            # Simple streaming approach:
+            # 1. Buffer first few chunks to check for tool patterns quickly
+            # 2. Once we're confident, either stream immediately or continue buffering
+            
             response_chunks = []
+            partial_response = ""
+            check_threshold = 50  # Check first 50 characters for tool patterns
+            streaming_mode = None  # None = checking, True = streaming, False = buffering
+            
             async for chunk in self.inference_service.stream_query(agent, backend, current_request):
                 response_chunks.append(chunk)
+                partial_response += chunk
+                
+                # Determine mode if not set yet
+                if streaming_mode is None:
+                    if len(partial_response) >= check_threshold:
+                        # Check for tool call patterns
+                        has_tool_patterns = any(pattern in partial_response.lower() for pattern in [
+                            '<function', '<tool', 'function_name', 'tool_call', 'execute', 'call_function'
+                        ])
+                        
+                        if has_tool_patterns:
+                            streaming_mode = False  # Buffer everything
+                        else:
+                            streaming_mode = True   # Stream everything
+                            # Stream all buffered chunks first
+                            for buffered_chunk in response_chunks:
+                                if buffered_chunk:
+                                    yield buffered_chunk
+                
+                # If in streaming mode, yield current chunk
+                elif streaming_mode is True:
+                    if chunk:
+                        yield chunk
+                
+                # If in buffering mode, just continue (chunk already added to response_chunks)
             
+            # If we never started streaming, we have everything buffered
             response_text = "".join(response_chunks)
             
-            # Parse response for tool calls
+            # Parse response for actual tool calls
             tool_calls = self.tool_execution_service.parse_tool_calls(response_text)
             
             if not tool_calls:
-                # No tool calls found, this is the final response - stream the collected chunks
-                for chunk in response_chunks:
-                    if chunk:  # Only yield non-empty chunks
-                        yield chunk
+                # No actual tool calls found
+                if streaming_mode != True:  # We weren't streaming, so stream buffered content
+                    for chunk in response_chunks:
+                        if chunk:
+                            yield chunk
                 return
             
+            # Tool calls found - we need to execute them and continue the conversation
             # Execute tools and prepare next iteration
             tool_results = await self.tool_execution_service.execute_tool_calls(agent, tool_calls)
             
@@ -412,11 +447,7 @@ class AgentQueryService:
                 stream=current_request.stream
             )
         
-        # If we've reached max iterations, collect and stream the last response
-        response_chunks = []
+        # If we've reached max iterations, stream the final response
         async for chunk in self.inference_service.stream_query(agent, backend, current_request):
-            response_chunks.append(chunk)
-        
-        for chunk in response_chunks:
-            if chunk:  # Only yield non-empty chunks
+            if chunk:
                 yield chunk

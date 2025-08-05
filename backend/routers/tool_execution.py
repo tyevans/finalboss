@@ -197,11 +197,21 @@ async def execute_builtin_tool(tool: Tool, parameters: Dict[str, Any], db: Sessi
             # Execute the tool
             result = await web_fetch_tool.execute(parameters)
             return result
+        elif tool.slug == "web-search":
+            from finalboss.builtin_tools.web_search import WebSearchTool
+            
+            # Create tool instance with configuration and database session
+            tool_config = tool.default_config or {}
+            web_search_tool = WebSearchTool(config=tool_config, db_session=db)
+            
+            # Execute the tool
+            result = await web_search_tool.execute(parameters)
+            return result
         else:
             # For other built-in tools, we would dynamically import based on the BuiltInTool configuration
             return {
                 "success": False,
-                "error": f"Built-in tool '{tool.name}' implementation not found",
+                "error": f"Built-in tool '{tool.slug}' implementation not found (slug: {tool.slug})",
                 "execution_time_ms": 0
             }
             

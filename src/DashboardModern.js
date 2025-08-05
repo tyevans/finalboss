@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { apiClient } from './apiClient';
+import apiClient from './api';
 import { OrganizationManagement } from './components/organization';
 import { AgentManagement, AgentFleetCard, AgentChatPage } from './components/agent';
 import { InferenceBackendManagement } from './components/infrastructure';
 import { UserManagement } from './components/user';
-import { ProjectManagement, ProjectDashboardCard } from './components/project';
+import { ProjectManagement, ProjectDashboardCard, ProjectView } from './components/project';
 import { ToolsManagement } from './components/tools';
 import { 
   WelcomeSection, 
@@ -49,6 +49,7 @@ const Dashboard = () => {
     const path = location.pathname;
     if (path === '/organizations') return 'organizations';
     if (path === '/projects') return 'projects';
+    if (path.startsWith('/projects/')) return 'project-detail';
     if (path === '/agents') return 'agents';
     if (path === '/chat') return 'chat';
     if (path === '/tools') return 'tools';
@@ -76,10 +77,6 @@ const Dashboard = () => {
     setNavigationPath([]);
   };
 
-  const handleNavigateToTemplates = () => {
-    navigate('/projects');
-    setNavigationPath([]);
-  };
 
   const handleNavigateToTools = () => {
     navigate('/tools');
@@ -224,6 +221,15 @@ const Dashboard = () => {
           <div className="dashboard-content">
             <div className="container">
               <ProjectManagement currentOrganization={currentOrganization} />
+            </div>
+          </div>
+        );
+
+      case 'project-detail':
+        return (
+          <div className="dashboard-content">
+            <div className="container">
+              <ProjectView currentOrganization={currentOrganization} />
             </div>
           </div>
         );

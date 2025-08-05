@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import { LoadingState, EmptyState, ErrorMessage } from '../common';
 import ToolsHeader from './ToolsHeader';
 import ToolsFilters from './ToolsFilters';
@@ -28,20 +28,17 @@ const ToolsManagement = ({ currentOrganization }) => {
 
     try {
       const filters = {
-        limit: 100
+        limit: 100,
+        organization_id: currentOrganization.id,
+        include_global: true // Include both organization tools and global tools
       };
-
-      // Don't pass organization_id - let backend handle implicit filtering
-      // Backend will automatically include:
-      // 1. Tools from user's organizations 
-      // 2. Global/public tools (is_public = true)
       
       if (searchTerm) filters.search = searchTerm;
       if (filterCategory) filters.category = filterCategory;
       if (filterType) filters.tool_type = filterType;
       if (filterStatus) filters.status = filterStatus;
 
-      const toolsData = await apiClient.getTools(filters);
+      const toolsData = await apiClient.tools.getTools(filters);
       setTools(toolsData);
     } catch (err) {
       console.error('Failed to load tools:', err);
@@ -57,7 +54,7 @@ const ToolsManagement = ({ currentOrganization }) => {
     }
 
     try {
-      await apiClient.deleteTool(toolId);
+      await apiClient.tools.deleteTool(toolId);
       setTools(prev => prev.filter(tool => tool.id !== toolId));
     } catch (err) {
       console.error('Failed to delete tool:', err);

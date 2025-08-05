@@ -13,6 +13,7 @@ from datetime import datetime
 from database import get_db
 from models.user import User
 from models.organization import Organization
+from models.user_organization import UserOrganization
 from services.agent_chat_session_service import AgentChatSessionService
 from schemas.agent_chat_session import (
     AgentChatSessionCreate,
@@ -289,23 +290,70 @@ async def get_user_chat_stats(
     return service.get_user_chat_stats(current_user.id, current_org.id)
 
 
+async def authenticate_websocket_user(token: str, db: Session):
+    """Authenticate user from WebSocket token parameter."""
+    from services.auth import keycloak_openid
+    
+    try:
+        # Verify token with Keycloak
+        userinfo = keycloak_openid.userinfo(token)
+        keycloak_id = userinfo.get("sub")
+        
+        if not keycloak_id:
+            return None, None
+            
+        # Get user from database
+        user = db.query(User).filter(User.keycloak_id == keycloak_id).first()
+        if not user:
+            return None, None
+            
+        # Get user's primary organization (first one for now)
+        user_org = db.query(UserOrganization).filter(
+            UserOrganization.user_id == user.id
+        ).first()
+        
+        if not user_org:
+            return user, None
+            
+        organization = db.query(Organization).filter(
+            Organization.id == user_org.organization_id
+        ).first()
+        
+        return user, organization
+        
+    except Exception as e:
+        logger.error(f"WebSocket authentication failed: {str(e)}")
+        return None, None
+
+
 @router.websocket("/sessions/{session_id}/ws")
 async def websocket_chat(
     websocket: WebSocket, 
     session_id: UUID,
+    token: str = Query(None, description="JWT authentication token"),
     db: Session = Depends(get_db)
 ):
     """WebSocket endpoint for real-time chat streaming with Ollama and other backends."""
-    # TODO: In production, implement proper authentication for WebSocket connections
-    # For now, we'll use the first user and organization as placeholders
-    current_user = db.query(User).first()
-    current_org = db.query(Organization).first()
+    
+    # Authenticate user from token
+    if not token:
+        await websocket.accept()
+        error_event = WebSocketError(
+            error_type="AuthenticationError",
+            error_message="Authentication token required",
+            session_id=session_id
+        )
+        await websocket.send_text(json.dumps(error_event.dict(), cls=WebSocketJSONEncoder))
+        await websocket.close(code=1008)
+        return
+    
+    current_user, current_org = await authenticate_websocket_user(token, db)
     
     if not current_user or not current_org:
         await websocket.accept()
         error_event = WebSocketError(
             error_type="AuthenticationError",
-            error_message="No user or organization found",
+            error_message="Invalid authentication token or user not found",
             session_id=session_id
         )
         await websocket.send_text(json.dumps(error_event.dict(), cls=WebSocketJSONEncoder))

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import './AgentToolsCard.css';
 
 const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => {
@@ -19,10 +19,12 @@ const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => 
 
     try {
       const assignments = await apiClient.getAgentTools(agent.id, { is_enabled: true });
-      setAssignedTools(assignments);
+      // Ensure we always have an array
+      setAssignedTools(Array.isArray(assignments) ? assignments : []);
     } catch (err) {
       console.error('Failed to load agent tools:', err);
       setError(err.message || 'Failed to load tools');
+      setAssignedTools([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
@@ -90,7 +92,7 @@ const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => 
     );
   }
 
-  if (assignedTools.length === 0) {
+  if (!Array.isArray(assignedTools) || assignedTools.length === 0) {
     return (
       <div className="agent-tools-card empty">
         <span className="empty-icon">🔧</span>
@@ -103,11 +105,11 @@ const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => 
     return (
       <div className="agent-tools-card compact">
         <div className="tools-count">
-          <span className="count-number">{assignedTools.length}</span>
+          <span className="count-number">{Array.isArray(assignedTools) ? assignedTools.length : 0}</span>
           <span className="count-label">Tools</span>
         </div>
         <div className="tools-preview">
-          {assignedTools.slice(0, 3).map((assignment, index) => {
+          {Array.isArray(assignedTools) && assignedTools.slice(0, 3).map((assignment, index) => {
             const tool = getToolInfo(assignment);
             return (
               <div
@@ -118,7 +120,7 @@ const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => 
               />
             );
           })}
-          {assignedTools.length > 3 && (
+          {Array.isArray(assignedTools) && assignedTools.length > 3 && (
             <span className="more-tools">+{assignedTools.length - 3}</span>
           )}
         </div>
@@ -129,11 +131,11 @@ const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => 
   return (
     <div className="agent-tools-card">
       <div className="tools-header">
-        <h4>Assigned Tools ({assignedTools.length})</h4>
+        <h4>Assigned Tools ({Array.isArray(assignedTools) ? assignedTools.length : 0})</h4>
       </div>
       
       <div className="tools-list">
-        {assignedTools.map(assignment => {
+        {Array.isArray(assignedTools) && assignedTools.map(assignment => {
           const tool = getToolInfo(assignment);
           
           return (

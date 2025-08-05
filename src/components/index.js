@@ -12,8 +12,6 @@ export * from './organization';
 // Project Management Components
 export * from './project';
 
-// Project Template Management Components
-export * from './template';
 
 // Dashboard Components
 export * from './dashboard';

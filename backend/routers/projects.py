@@ -106,8 +106,8 @@ async def get_project(
     db: Session = Depends(get_db)
 ):
     """Get project details"""
-    # Get project with template
-    query = db.query(Project).options(joinedload(Project.template))
+    # Get project
+    query = db.query(Project)
     
     if include_agents:
         query = query.options(joinedload(Project.agents))
@@ -131,7 +131,6 @@ async def get_project(
     
     # Convert to response format
     project_dict = project.to_dict()
-    project_dict["template"] = project.template.to_dict() if project.template else None
     
     if include_agents:
         project_dict["agents"] = [agent.to_dict() for agent in project.agents]

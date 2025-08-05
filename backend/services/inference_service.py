@@ -3,6 +3,7 @@ Service for handling inference requests with different backend types.
 """
 
 import asyncio
+import json
 import logging
 import ollama
 from typing import Dict, Any, Optional, Tuple, List
@@ -257,35 +258,49 @@ class InferenceService:
                 system_content += "\nYou have access to the following tools. Use them when needed to help answer questions or complete tasks."
                 
                 for tool in tools_list:
-                    system_content += f"\n\n[TOOL] {tool['name']}"
-                    system_content += f"\nDescription: {tool['description']}"
-                    if tool.get('input_schema'):
-                        system_content += f"\nRequired Parameters: {tool['input_schema']}"
-                    system_content += f"\nUsage: {tool['name']}: {{parameters}}"
+                    tool_name = tool['name']  # This should be the slug (e.g., "web-search")
+                    display_name = tool.get('display_name', tool_name)  # Human readable name
+                    system_content += f"\n\nTOOL: {tool_name}"
+                    system_content += f"\nDISPLAY NAME: {display_name}"
+                    system_content += f"\nPURPOSE: {tool.get('purpose', tool.get('description', 'Tool functionality'))}"
+                    
+                    # Display parameters in simple format
+                    params = tool.get('parameters', {})
+                    if params.get('required'):
+                        system_content += "\nREQUIRED:"
+                        for param in params['required']:
+                            param_desc = param.get('description', '')
+                            system_content += f"\n  - {param['name']} ({param['type']}): {param_desc}"
+                    
+                    if params.get('optional'):
+                        system_content += "\nOPTIONAL:"
+                        for param in params['optional']:
+                            param_desc = param.get('description', '')
+                            default = f", default: {param['default']}" if 'default' in param else ""
+                            system_content += f"\n  - {param['name']} ({param['type']}): {param_desc}{default}"
+                    
+                    default_example = f"USE_TOOL: {tool_name}\nPARAMETERS: {{}}"
+                    system_content += f"\nEXAMPLE:\n{tool.get('example', default_example)}"
                 
-                system_content += "\n\n=== TOOL CALLING INSTRUCTIONS ==="
-                system_content += "\nWhen you need to use a tool, follow this EXACT format:"
-                system_content += "\n1. Think about what tool you need"
-                system_content += "\n2. Format your tool call on a new line like this:"
-                system_content += "\n   TOOL_NAME: {'parameter_name': 'parameter_value'}"
-                system_content += "\n3. Wait for the tool result"
-                system_content += "\n4. Then provide your response based on the results"
+                system_content += "\n\n=== HOW TO USE TOOLS ==="
+                system_content += "\nWhen you need to use a tool, use this simple format:"
+                system_content += "\n\nUSE_TOOL: tool_slug"
+                system_content += "\nPARAMETERS: {\"param1\": \"value1\", \"param2\": \"value2\"}"
+                system_content += "\n\nThat's it! Just two lines:"
+                system_content += "\n1. USE_TOOL: followed by the EXACT tool slug shown after 'TOOL:' above"
+                system_content += "\n2. PARAMETERS: followed by JSON with your parameters"
                 
-                system_content += "\n\nIMPORTANT RULES:"
-                system_content += "\n- Tool names must be EXACT (case-sensitive)"
-                system_content += "\n- Use Python dictionary format for parameters: {'key': 'value'}"
-                system_content += "\n- Put the tool call on its own line"
-                system_content += "\n- Only call one tool at a time"
-                system_content += "\n- Wait for results before making another tool call"
-                
-                system_content += "\n\nEXAMPLES:"
-                system_content += "\nTo fetch a webpage:"
-                system_content += "\nweb-fetch: {'url': 'https://example.com', 'timeout': 30}"
-                system_content += "\n\nTo search the web:"
-                system_content += "\nweb-search: {'query': 'Python programming tutorial', 'max_results': 5}"
-                
-                system_content += "\n\nIf you're unsure about parameters, check the tool description above."
-                system_content += "\nDO NOT make up parameter names - only use the ones specified in the tool schema."
+                system_content += "\n\nCRITICAL - USE THE SLUG, NOT THE DISPLAY NAME:"
+                system_content += "\n- ✅ CORRECT: USE_TOOL: web-search (this is the slug)"
+                system_content += "\n- ❌ WRONG: USE_TOOL: Web Search (this is the display name)"
+                system_content += "\n- ✅ CORRECT: USE_TOOL: web-fetch (this is the slug)"
+                system_content += "\n- ❌ WRONG: USE_TOOL: Web Fetch (this is the display name)"
+                system_content += "\n\nREMEMBER:"
+                system_content += "\n- Tool slugs are lowercase with hyphens (web-search, web-fetch)"
+                system_content += "\n- Display names have spaces and capitals (Web Search, Web Fetch)"
+                system_content += "\n- ALWAYS use the slug in USE_TOOL commands"
+                system_content += "\n- Use valid JSON for parameters"
+                system_content += "\n- Only use parameters listed above for each tool"
         
         messages.append({
             "role": "system",
@@ -335,7 +350,7 @@ class InferenceService:
         return messages
     
     def _format_tools_for_ollama(self, tools: List[Tool]) -> Dict[str, Any]:
-        """Format tools for use by Ollama backend with proper invokable structure."""
+        """Format tools for use by Ollama backend with simple, clear structure."""
         if not tools:
             return {"tools": []}
         
@@ -343,20 +358,13 @@ class InferenceService:
         tool_definitions = {}
         
         for tool in tools:
-            # Create simplified tool definition for clearer communication
+            # Create simple tool definition optimized for LLM understanding
             tool_def = {
-                "name": tool.slug,  # Use slug as tool identifier
-                "display_name": tool.name,
-                "description": self._create_clear_tool_description(tool),
-                "type": tool.tool_type.value,
-                "category": tool.category.value,
-                "input_schema": self._simplify_input_schema(tool.input_schema),
-                "output_schema": tool.output_schema,
-                "requires_auth": tool.requires_auth,
-                "timeout_seconds": tool.timeout_seconds,
-                "supports_streaming": tool.supports_streaming,
-                "is_async": tool.is_async,
-                "estimated_cost_per_use": tool.estimated_cost_per_use
+                "name": tool.slug,  # Use slug as the tool identifier (e.g., "web-search")
+                "display_name": tool.name,  # Keep display name for reference (e.g., "Web Search") 
+                "purpose": self._create_simple_tool_purpose(tool),
+                "parameters": self._create_simple_parameter_list(tool.input_schema),
+                "example": self._create_tool_usage_example(tool)
             }
             
             # Add execution information for different tool types
@@ -392,49 +400,88 @@ class InferenceService:
             "available_tool_names": [tool.slug for tool in tools]
         }
     
-    def _create_clear_tool_description(self, tool: Tool) -> str:
-        """Create a clear, concise tool description for better LLM understanding."""
-        base_description = tool.description or f"Tool: {tool.name}"
-        
-        # Add usage hints based on tool category/type
+    def _create_simple_tool_purpose(self, tool: Tool) -> str:
+        """Create a simple, one-line purpose statement for the tool."""
+        # Extract core purpose from description or infer from name
         if "web" in tool.slug.lower():
             if "fetch" in tool.slug.lower():
-                base_description += " (Use to get content from web pages)"
+                return "Get content from web pages"
             elif "search" in tool.slug.lower():
-                base_description += " (Use to search the internet)"
+                return "Search the internet"
         elif "file" in tool.slug.lower():
-            base_description += " (Use to work with files)"
+            return "Work with files"
         elif "code" in tool.slug.lower():
-            base_description += " (Use to execute or analyze code)"
-        
-        return base_description
+            return "Execute or analyze code"
+        elif "database" in tool.slug.lower():
+            return "Query database"
+        elif "email" in tool.slug.lower():
+            return "Send emails"
+        else:
+            # Use first sentence of description or fallback
+            desc = tool.description or f"Use {tool.name}"
+            return desc.split('.')[0]
     
-    def _simplify_input_schema(self, input_schema: Any) -> Any:
-        """Simplify input schema for clearer parameter communication."""
-        if not input_schema:
-            return input_schema
+    def _create_simple_parameter_list(self, input_schema: Any) -> Dict[str, Any]:
+        """Create a simple parameter list that's easy for LLMs to understand."""
+        if not input_schema or not isinstance(input_schema, dict):
+            return {"required": [], "optional": []}
         
-        # If it's a complex JSON schema, try to extract just the required fields
-        if isinstance(input_schema, dict):
-            if "properties" in input_schema:
-                simplified = {}
-                properties = input_schema["properties"]
-                required = input_schema.get("required", [])
+        required_params = []
+        optional_params = []
+        
+        if "properties" in input_schema:
+            properties = input_schema["properties"]
+            required = input_schema.get("required", [])
+            
+            for prop_name, prop_def in properties.items():
+                param_info = {
+                    "name": prop_name,
+                    "type": prop_def.get("type", "string"),
+                    "description": prop_def.get("description", "")
+                }
                 
-                for prop_name, prop_def in properties.items():
-                    is_required = prop_name in required
+                # Add default value if present
+                if "default" in prop_def:
+                    param_info["default"] = prop_def["default"]
+                
+                if prop_name in required:
+                    required_params.append(param_info)
+                else:
+                    optional_params.append(param_info)
+        
+        return {
+            "required": required_params,
+            "optional": optional_params
+        }
+    
+    def _create_tool_usage_example(self, tool: Tool) -> str:
+        """Create a simple usage example for the tool."""
+        # Create example parameters based on schema
+        example_params = {}
+        
+        if tool.input_schema and isinstance(tool.input_schema, dict):
+            properties = tool.input_schema.get("properties", {})
+            required = tool.input_schema.get("required", [])
+            
+            for prop_name, prop_def in properties.items():
+                if prop_name in required:
                     prop_type = prop_def.get("type", "string")
-                    prop_desc = prop_def.get("description", "")
-                    
-                    simplified[prop_name] = {
-                        "type": prop_type,
-                        "required": is_required,
-                        "description": prop_desc
-                    }
-                
-                return simplified
+                    if prop_type == "string":
+                        if "url" in prop_name.lower():
+                            example_params[prop_name] = "https://example.com"
+                        elif "query" in prop_name.lower():
+                            example_params[prop_name] = "search query"
+                        elif "file" in prop_name.lower():
+                            example_params[prop_name] = "filename.txt"
+                        else:
+                            example_params[prop_name] = "value"
+                    elif prop_type == "integer":
+                        example_params[prop_name] = 10
+                    elif prop_type == "boolean":
+                        example_params[prop_name] = True
         
-        return input_schema
+        params_str = json.dumps(example_params) if example_params else "{}"
+        return f"USE_TOOL: {tool.slug}\nPARAMETERS: {params_str}"
     
     def _format_tools_for_openai(self, tools: List[Tool]) -> Dict[str, Any]:
         """Format tools for use by OpenAI backend in function calling format."""
@@ -448,13 +495,19 @@ class InferenceService:
             # Create OpenAI function definition
             function_def = {
                 "name": tool.slug,
-                "description": self._create_clear_tool_description(tool),
+                "description": self._create_simple_tool_purpose(tool),
                 "parameters": self._convert_schema_to_openai_format(tool.input_schema)
             }
             
             tool_def = {
                 "type": "function",
                 "function": function_def,
+                # Fields needed for system prompt construction
+                "name": tool.slug,  # Use slug as the tool identifier (e.g., "web-search")
+                "display_name": tool.name,  # Keep display name for reference (e.g., "Web Search")
+                "purpose": self._create_simple_tool_purpose(tool),
+                "parameters": self._create_simple_parameter_list(tool.input_schema),
+                "example": self._create_tool_usage_example(tool),
                 # Additional metadata for internal use
                 "tool_id": str(tool.id),
                 "tool_type": tool.tool_type.value,

@@ -31,10 +31,11 @@ const ConsolidatedDashboardSidebar = ({
   const [orgDropdownOpen, setOrgDropdownOpen] = useState(false);
 
   // Simplified navigation structure following Tufte's principle of high data-ink ratio
+  // Projects moved to top position as the most commonly viewed page
   const navigationItems = [
+    { id: 'projects', label: 'Projects', icon: Package, primary: true, route: '/projects' },
     { id: 'overview', label: 'Dashboard', icon: Home, primary: true, route: '/dashboard' },
     { id: 'chat', label: 'Chat', icon: MessageSquare, primary: true, route: '/chat' },
-    { id: 'projects', label: 'Projects', icon: Package, primary: true, route: '/projects' },
     { id: 'agents', label: 'Agents', icon: Bot, primary: true, route: '/agents' },
     { id: 'tools', label: 'Tools', icon: Wrench, primary: true, route: '/tools' },
     { id: 'backends', label: 'Inference Backends', icon: Cpu, primary: true, route: '/backends' },

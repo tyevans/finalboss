@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import BackendManagementHeader from './BackendManagementHeader';
 import BackendFilters from './BackendFilters';
 import BackendGrid from './BackendGrid';
@@ -59,16 +59,18 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
       if (filterStatus) filters.status = filterStatus;
       if (filterType) filters.backend_type = filterType;
 
-      const backendsData = await apiClient.getInferenceBackends(filters);
+      const backendsData = await apiClient.inference.getInferenceBackends(filters);
       setBackends(backendsData);
 
       // Load health and metrics for each backend
       for (const backend of backendsData) {
         try {
           const [health, metrics, config] = await Promise.all([
-            apiClient.getBackendHealth(backend.id),
-            apiClient.getBackendMetrics(backend.id),
-            apiClient.getBackendConfig(backend.id).catch(() => null)
+            // TODO: Implement getBackendHealth in inferenceApi
+            Promise.resolve({ status: 'unknown' }), // apiClient.getBackendHealth(backend.id),
+            // TODO: Implement getBackendMetrics in inferenceApi  
+            Promise.resolve({ requests: 0 }), // apiClient.getBackendMetrics(backend.id),
+            apiClient.inference.getBackendConfig(backend.id).catch(() => null)
           ]);
           
           setBackendHealth(prev => ({ ...prev, [backend.id]: health }));
@@ -89,7 +91,7 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
 
   const handleCreateBackend = async (backendData) => {
     try {
-      const newBackend = await apiClient.createInferenceBackend({
+      const newBackend = await apiClient.inference.createInferenceBackend({
         ...backendData,
         organization_id: currentOrganization.id
       });
@@ -102,7 +104,7 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
 
   const handleUpdateBackend = async (backendId, backendData) => {
     try {
-      const updatedBackend = await apiClient.updateInferenceBackend(backendId, backendData);
+      const updatedBackend = await apiClient.inference.updateInferenceBackend(backendId, backendData);
       setBackends(prev => prev.map(backend => 
         backend.id === backendId ? updatedBackend : backend
       ));
@@ -114,7 +116,7 @@ const InferenceBackendManagement = ({ currentOrganization }) => {
   const handleDeleteBackend = async (backendId) => {
     if (window.confirm('Are you sure you want to delete this inference backend?')) {
       try {
-        await apiClient.deleteInferenceBackend(backendId);
+        await apiClient.inference.deleteInferenceBackend(backendId);
         setBackends(prev => prev.filter(backend => backend.id !== backendId));
         setSelectedBackend(null);
       } catch (err) {

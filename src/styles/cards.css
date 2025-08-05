@@ -9,7 +9,10 @@
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   backdrop-filter: var(--glass-blur);
-  transition: all var(--duration-300) ease;
+  transition: transform var(--duration-300) ease, 
+             background-color var(--duration-300) ease, 
+             border-color var(--duration-300) ease, 
+             box-shadow var(--duration-300) ease;
   position: relative;
   overflow: hidden;
 }
@@ -369,10 +372,10 @@
     rgba(255, 255, 255, 0.1),
     transparent
   );
-  animation: shimmer 1.5s infinite;
+  animation: shimmer-card 1.5s infinite;
 }
 
-@keyframes shimmer {
+@keyframes shimmer-card {
   0% {
     left: -100%;
   }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 
 const ProjectCard = ({ currentOrganization, onNavigateToProjects }) => {
   const [projects, setProjects] = useState([]);
@@ -22,7 +22,7 @@ const ProjectCard = ({ currentOrganization, onNavigateToProjects }) => {
     
     try {
       setLoading(true);
-      const projectsData = await apiClient.getProjects(currentOrganization.id);
+      const projectsData = await apiClient.projects.getProjects(currentOrganization.id);
       const projectsArray = Array.isArray(projectsData) ? projectsData : [];
       setProjects(projectsArray);
       

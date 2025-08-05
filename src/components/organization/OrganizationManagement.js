@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import OrganizationManagementHeader from './OrganizationManagementHeader';
 import OrganizationFilters from './OrganizationFilters';
 import OrganizationGrid from './OrganizationGrid';
@@ -48,13 +48,13 @@ const OrganizationManagement = ({ currentUser }) => {
       if (filterStatus) filters.status = filterStatus;
       if (filterRole) filters.role = filterRole;
 
-      const organizationsData = await apiClient.getOrganizations(filters);
+      const organizationsData = await apiClient.organizations.getOrganizations(filters);
       setOrganizations(organizationsData);
 
       // Load members for each organization
       for (const org of organizationsData) {
         try {
-          const members = await apiClient.getOrganizationMembers(org.id);
+          const members = await apiClient.organizations.getOrganizationMembers(org.id);
           setOrganizationMembers(prev => ({ ...prev, [org.id]: members }));
           
           // Set basic metrics
@@ -79,7 +79,7 @@ const OrganizationManagement = ({ currentUser }) => {
 
   const handleCreateOrganization = async (organizationData) => {
     try {
-      const newOrganization = await apiClient.createOrganization(organizationData);
+      const newOrganization = await apiClient.organizations.createOrganization(organizationData);
       setOrganizations(prev => [newOrganization, ...prev]);
       setShowCreateForm(false);
     } catch (err) {
@@ -90,7 +90,7 @@ const OrganizationManagement = ({ currentUser }) => {
 
   const handleUpdateOrganization = async (orgId, organizationData) => {
     try {
-      const updatedOrganization = await apiClient.updateOrganization(orgId, organizationData);
+      const updatedOrganization = await apiClient.organizations.updateOrganization(orgId, organizationData);
       setOrganizations(prev => prev.map(org => 
         org.id === orgId ? updatedOrganization : org
       ));
@@ -102,7 +102,7 @@ const OrganizationManagement = ({ currentUser }) => {
   const handleDeleteOrganization = async (orgId) => {
     if (window.confirm('Are you sure you want to delete this organization? This action cannot be undone.')) {
       try {
-        await apiClient.deleteOrganization(orgId);
+        await apiClient.organizations.deleteOrganization(orgId);
         setOrganizations(prev => prev.filter(org => org.id !== orgId));
         setSelectedOrganization(null);
       } catch (err) {
@@ -113,9 +113,9 @@ const OrganizationManagement = ({ currentUser }) => {
 
   const handleInviteMember = async (orgId, email, role) => {
     try {
-      await apiClient.inviteToOrganization(orgId, email, role);
+      await apiClient.organizations.inviteToOrganization(orgId, email, role);
       // Reload organization members
-      const members = await apiClient.getOrganizationMembers(orgId);
+      const members = await apiClient.organizations.getOrganizationMembers(orgId);
       setOrganizationMembers(prev => ({ ...prev, [orgId]: members }));
     } catch (err) {
       setError(err.message);
@@ -125,9 +125,9 @@ const OrganizationManagement = ({ currentUser }) => {
 
   const handleRemoveMember = async (orgId, userId) => {
     try {
-      await apiClient.removeOrganizationMember(orgId, userId);
+      await apiClient.organizations.removeOrganizationMember(orgId, userId);
       // Reload organization members
-      const members = await apiClient.getOrganizationMembers(orgId);
+      const members = await apiClient.organizations.getOrganizationMembers(orgId);
       setOrganizationMembers(prev => ({ ...prev, [orgId]: members }));
     } catch (err) {
       setError(err.message);
@@ -136,9 +136,9 @@ const OrganizationManagement = ({ currentUser }) => {
 
   const handleUpdateMemberRole = async (orgId, userId, newRole) => {
     try {
-      await apiClient.updateOrganizationMemberRole(orgId, userId, newRole);
+      await apiClient.organizations.updateOrganizationMemberRole(orgId, userId, newRole);
       // Reload organization members
-      const members = await apiClient.getOrganizationMembers(orgId);
+      const members = await apiClient.organizations.getOrganizationMembers(orgId);
       setOrganizationMembers(prev => ({ ...prev, [orgId]: members }));
     } catch (err) {
       setError(err.message);

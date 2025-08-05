@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 
 const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
   const [config, setConfig] = useState(null);
@@ -16,7 +16,7 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
     try {
       setLoading(true);
       setError(null);
-      const configData = await apiClient.getBackendConfig(backend.id);
+      const configData = await apiClient.inference.getBackendConfig(backend.id);
       setConfig(configData || getDefaultConfig(backend.backend_type));
     } catch (err) {
       console.warn('No config found, using defaults:', err);
@@ -129,14 +129,14 @@ const BackendConfigModal = ({ backend, onClose, onConfigUpdated }) => {
       
       try {
         // Try to update existing configuration
-        await apiClient.updateBackendConfig(backend.id, config);
+        await apiClient.inference.updateBackendConfig(backend.id, config);
       } catch (updateError) {
         // If update fails with 404, create new configuration
         if (updateError.status === 404 || 
             updateError.message.includes('404') || 
             updateError.message.includes('not found') ||
             updateError.message.includes('Configuration not found')) {
-          await apiClient.createBackendConfig(backend.id, config);
+          await apiClient.inference.createBackendConfig(backend.id, config);
         } else {
           throw updateError;
         }

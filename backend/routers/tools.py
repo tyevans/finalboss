@@ -53,6 +53,7 @@ async def create_tool(
 @router.get("/", response_model=List[ToolResponse])
 async def list_tools(
     organization_id: Optional[UUID] = Query(None, description="Filter by organization ID"),
+    include_global: Optional[bool] = Query(True, description="Include global tools (without organization_id) when filtering by organization"),
     tool_type: Optional[ToolType] = Query(None, description="Filter by tool type"),
     category: Optional[ToolCategory] = Query(None, description="Filter by category"),
     status: Optional[ToolStatus] = Query(None, description="Filter by status"),
@@ -64,13 +65,29 @@ async def list_tools(
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """List tools with optional filtering"""
+    """List tools with optional filtering
+    
+    When organization_id is provided:
+    - If include_global is True (default): Returns tools from the organization AND global tools (organization_id = None)
+    - If include_global is False: Returns only tools from the specific organization
+    
+    When organization_id is not provided:
+    - Returns tools from all user's organizations plus public tools
+    """
     query = db.query(Tool)
     
     # Apply organization filter
     if organization_id:
         await require_organization_access(str(organization_id), current_user, db)
-        query = query.filter(Tool.organization_id == organization_id)
+        if include_global:
+            # Include both organization tools and global tools (organization_id is None)
+            query = query.filter(
+                (Tool.organization_id == organization_id) | 
+                (Tool.organization_id.is_(None))
+            )
+        else:
+            # Only tools from the specific organization
+            query = query.filter(Tool.organization_id == organization_id)
     else:
         # Include public tools and tools from user's organizations
         from models.user_organization import UserOrganization

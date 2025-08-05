@@ -444,7 +444,7 @@
   outline-offset: 1px;
 }
 
-/* Animation Enhancements */
+/* Animation Enhancements
 @keyframes cardSlideIn {
   from {
     opacity: 0;
@@ -454,7 +454,7 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
+} */
 
 .organization-card {
   animation: cardSlideIn var(--duration-300) ease-out;

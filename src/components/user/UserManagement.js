@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import UserManagementHeader from './UserManagementHeader';
 import UserTabs from './UserTabs';
 import UserSearch from './UserSearch';
@@ -41,7 +41,7 @@ const UserManagement = ({ currentOrganization }) => {
       setLoading(true);
       setError(null);
       
-      const members = await apiClient.getOrganizationMembers(currentOrganization.id);
+      const members = await organizationsApi.getOrganizationMembers(currentOrganization.id);
       setOrgMembers(members);
     } catch (err) {
       setError(err.message);
@@ -55,7 +55,8 @@ const UserManagement = ({ currentOrganization }) => {
       setLoading(true);
       setError(null);
       
-      const usersData = await apiClient.getUsers({ limit: 100 });
+      // TODO: Implement getUsers in usersApi - currently not available in domain API
+      const usersData = []; // await apiClient.users.getUsers({ limit: 100 });
       setUsers(usersData);
     } catch (err) {
       setError(err.message);
@@ -72,7 +73,8 @@ const UserManagement = ({ currentOrganization }) => {
 
     try {
       setLoading(true);
-      const searchResults = await apiClient.searchUsers(searchQuery, { limit: 50 });
+      // TODO: Implement searchUsers in usersApi - currently not available in domain API
+      const searchResults = []; // await apiClient.users.searchUsers(searchQuery, { limit: 50 });
       setUsers(searchResults);
     } catch (err) {
       setError(err.message);
@@ -83,7 +85,7 @@ const UserManagement = ({ currentOrganization }) => {
 
   const handleInviteUser = async (email, role) => {
     try {
-      await apiClient.inviteToOrganization(currentOrganization.id, email, role);
+      await organizationsApi.inviteToOrganization(currentOrganization.id, email, role);
       setShowInviteForm(false);
       loadOrganizationMembers();
     } catch (err) {
@@ -93,7 +95,7 @@ const UserManagement = ({ currentOrganization }) => {
 
   const handleAddUserToOrg = async (userId, role) => {
     try {
-      await apiClient.addOrganizationMember(currentOrganization.id, userId, role);
+      await organizationsApi.addOrganizationMember(currentOrganization.id, userId, role);
       loadOrganizationMembers();
     } catch (err) {
       setError(err.message);
@@ -102,7 +104,7 @@ const UserManagement = ({ currentOrganization }) => {
 
   const handleUpdateUserRole = async (userId, role) => {
     try {
-      await apiClient.updateOrganizationMemberRole(currentOrganization.id, userId, role);
+      await organizationsApi.updateOrganizationMemberRole(currentOrganization.id, userId, role);
       setOrgMembers(prev => prev.map(member => 
         member.user_id === userId ? { ...member, role } : member
       ));
@@ -114,7 +116,7 @@ const UserManagement = ({ currentOrganization }) => {
   const handleRemoveUser = async (userId) => {
     if (window.confirm('Are you sure you want to remove this user from the organization?')) {
       try {
-        await apiClient.removeOrganizationMember(currentOrganization.id, userId);
+        await organizationsApi.removeOrganizationMember(currentOrganization.id, userId);
         setOrgMembers(prev => prev.filter(member => member.user_id !== userId));
         setSelectedUser(null);
       } catch (err) {

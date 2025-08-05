@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import './AgentToolsModal.css';
 
 const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
@@ -62,6 +62,8 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
   const loadAvailableTools = async () => {
     try {
       const filters = {
+        organization_id: currentOrganization.id,
+        include_global: true, // Include both organization tools and global tools
         is_enabled: true,
         status: 'active',
         limit: 1000
@@ -72,9 +74,10 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
       if (filterType) filters.tool_type = filterType;
 
       const tools = await apiClient.getTools(filters);
-      setAvailableTools(tools);
+      setAvailableTools(Array.isArray(tools) ? tools : []);
     } catch (err) {
       console.error('Failed to load available tools:', err);
+      setAvailableTools([]);
       throw err;
     }
   };
@@ -82,9 +85,10 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
   const loadAssignedTools = async () => {
     try {
       const assignments = await apiClient.getAgentTools(agent.id);
-      setAssignedTools(assignments);
+      setAssignedTools(Array.isArray(assignments) ? assignments : []);
     } catch (err) {
       console.error('Failed to load assigned tools:', err);
+      setAssignedTools([]);
       throw err;
     }
   };
@@ -97,13 +101,12 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
 
     try {
       const assignmentData = {
-        agent_id: agent.id,
         tool_id: toolId,
         is_enabled: true,
         priority: 1
       };
 
-      await apiClient.assignToolToAgent(assignmentData);
+      await apiClient.linkToolToAgent(agent.id, assignmentData);
       await loadAssignedTools();
       setSelectedTool('');
       
@@ -122,7 +125,7 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
     setError(null);
 
     try {
-      await apiClient.updateAgentToolAssignment(assignmentId, { is_enabled: isEnabled });
+      await apiClient.updateAgentTool(agent.id, assignmentId, { is_enabled: isEnabled });
       await loadAssignedTools();
       
       if (onUpdate) {
@@ -142,7 +145,7 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
     setError(null);
 
     try {
-      await apiClient.removeToolFromAgent(assignmentId);
+      await apiClient.unlinkToolFromAgent(agent.id, assignmentId);
       await loadAssignedTools();
       
       if (onUpdate) {
@@ -158,7 +161,7 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
     setError(null);
 
     try {
-      await apiClient.updateAgentToolAssignment(assignmentId, { priority: parseInt(priority) });
+      await apiClient.updateAgentTool(agent.id, assignmentId, { priority: parseInt(priority) });
       await loadAssignedTools();
       
       if (onUpdate) {
@@ -320,15 +323,15 @@ const AgentToolsModal = ({ agent, currentOrganization, onClose, onUpdate }) => {
 
               {/* Currently Assigned Tools */}
               <div className="tools-section">
-                <h4>Assigned Tools ({assignedTools.length})</h4>
+                <h4>Assigned Tools ({Array.isArray(assignedTools) ? assignedTools.length : 0})</h4>
                 
-                {assignedTools.length === 0 ? (
+                {!Array.isArray(assignedTools) || assignedTools.length === 0 ? (
                   <div className="empty-state">
                     <p>No tools assigned to this agent yet.</p>
                   </div>
                 ) : (
                   <div className="assigned-tools-list">
-                    {assignedTools.map(assignment => {
+                    {Array.isArray(assignedTools) && assignedTools.map(assignment => {
                       const tool = getToolInfo(assignment);
                       
                       return (

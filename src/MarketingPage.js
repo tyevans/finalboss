@@ -14,10 +14,14 @@ import {
 const MarketingPage = () => {
   const { login } = useAuth();
 
+  const handleSignIn = () => {
+    login(); // Call login without any parameters to avoid the event object issue
+  };
+
   return (
     <div className="marketing-page">
       <div className="marketing-container">
-        <MarketingNav onSignIn={login} />
+        <MarketingNav onSignIn={handleSignIn} />
         <main className="main-content">
           <HeroSection />
           <FeaturesSection />

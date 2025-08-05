@@ -8,7 +8,11 @@
 :root {
   --nav-width-expanded: 280px;
   --nav-width-collapsed: 60px;
-  --nav-transition: all var(--duration-300) ease;
+  --nav-transition: transform var(--duration-300) ease, 
+                   width var(--duration-300) ease, 
+                   background-color var(--duration-300) ease, 
+                   border-color var(--duration-300) ease, 
+                   opacity var(--duration-300) ease;
   --nav-bg: var(--glass-bg);
   --nav-border: var(--glass-border);
   --nav-text-primary: white;

@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import { useNavigate } from 'react-router-dom';
+import apiClient from '../../api';
 import ProjectManagementHeader from './ProjectManagementHeader';
 import ProjectFilters from './ProjectFilters';
 import ProjectGrid from './ProjectGrid';
 import CreateProjectModal from './CreateProjectModal';
 import ProjectDetailsModal from './ProjectDetailsModal';
+import ProjectResourcesManagement from './ProjectResourcesManagement';
+import ProjectAgentRoleManagement from './ProjectAgentRoleManagement';
+import ProjectToolManagement from './ProjectToolManagement';
 import './ProjectManagement.css';
 
 const ProjectManagement = ({ currentOrganization }) => {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -17,6 +22,8 @@ const ProjectManagement = ({ currentOrganization }) => {
   const [filterType, setFilterType] = useState('');
   const [projectMetrics, setProjectMetrics] = useState({});
   const [projectHealth, setProjectHealth] = useState({});
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'detailed'
+  const [selectedProjectForDetails, setSelectedProjectForDetails] = useState(null);
 
   // Project Types and Statuses
   const projectTypes = [
@@ -60,7 +67,7 @@ const ProjectManagement = ({ currentOrganization }) => {
       if (filterStatus) filters.status = filterStatus;
       if (filterType) filters.project_type = filterType;
 
-      const projectsData = await apiClient.getProjects(currentOrganization.id);
+      const projectsData = await apiClient.projects.getProjects(currentOrganization.id);
       const projectsArray = Array.isArray(projectsData) ? projectsData : [];
       
       // Apply filters
@@ -79,7 +86,7 @@ const ProjectManagement = ({ currentOrganization }) => {
       // Load health for each project
       for (const project of filteredProjects) {
         try {
-          const health = await apiClient.getProjectHealth(project.id);
+          const health = await apiClient.projects.getProjectHealth(project.id);
           setProjectHealth(prev => ({ ...prev, [project.id]: health }));
           
           // For now, set dummy metrics since the endpoint doesn't exist yet
@@ -105,7 +112,7 @@ const ProjectManagement = ({ currentOrganization }) => {
 
   const handleCreateProject = async (projectData) => {
     try {
-      const newProject = await apiClient.createProject(currentOrganization.id, {
+      const newProject = await apiClient.projects.createProject(currentOrganization.id, {
         ...projectData,
         organization_id: currentOrganization.id
       });
@@ -118,7 +125,7 @@ const ProjectManagement = ({ currentOrganization }) => {
 
   const handleUpdateProjectStatus = async (projectId, status) => {
     try {
-      const updatedProject = await apiClient.updateProject(projectId, { status });
+      const updatedProject = await apiClient.projects.updateProject(projectId, { status });
       setProjects(prev => prev.map(project => 
         project.id === projectId ? updatedProject : project
       ));
@@ -130,7 +137,7 @@ const ProjectManagement = ({ currentOrganization }) => {
   const handleDeleteProject = async (projectId) => {
     if (window.confirm('Are you sure you want to delete this project?')) {
       try {
-        await apiClient.deleteProject(projectId);
+        await apiClient.projects.deleteProject(projectId);
         setProjects(prev => prev.filter(project => project.id !== projectId));
         setSelectedProject(null);
       } catch (err) {
@@ -210,7 +217,7 @@ const ProjectManagement = ({ currentOrganization }) => {
             projectMetrics={projectMetrics}
             onStatusChange={handleUpdateProjectStatus}
             onDelete={handleDeleteProject}
-            onProjectClick={setSelectedProject}
+            onProjectClick={(project) => navigate(`/projects/${project.id}`)}
             onCreateFirst={() => setShowCreateForm(true)}
           />
         )}

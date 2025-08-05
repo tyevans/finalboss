@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import './ToolsCard.css';
 
 const ToolsCard = ({ currentOrganization }) => {
@@ -26,10 +26,12 @@ const ToolsCard = ({ currentOrganization }) => {
 
     try {
       const filters = {
+        organization_id: currentOrganization.id,
+        include_global: true, // Include both organization tools and global tools
         limit: 20
       };
 
-      const toolsData = await apiClient.getTools(filters);
+      const toolsData = await apiClient.tools.getTools(filters);
       setTools(toolsData);
 
       // Calculate stats

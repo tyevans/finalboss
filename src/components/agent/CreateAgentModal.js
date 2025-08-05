@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 
 const CreateAgentModal = ({ onClose, onCreate, agentTypes, currentOrganization }) => {
   const [formData, setFormData] = useState({

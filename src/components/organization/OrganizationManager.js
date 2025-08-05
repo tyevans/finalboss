@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiClient } from '../../apiClient';
+import apiClient from '../../api';
 import OrganizationList from './OrganizationList';
 import OrganizationDetails from './OrganizationDetails';
 import MembersList from './MembersList';

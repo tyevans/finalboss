@@ -22,141 +22,83 @@ class ToolExecutionService:
     
     def parse_tool_calls(self, response_text: str) -> List[Dict[str, Any]]:
         """
-        Parse tool calls from LLM response text.
-        This handles various formats the LLM might output for tool calls.
+        Parse tool calls from LLM response text using the simplified format:
+        USE_TOOL: tool_name
+        PARAMETERS: {"param": "value"}
         """
         tool_calls = []
-        
-        # Handle multiple tool calling formats:
-        # Format 1: tool-name: actual-tool-name followed by {'params': 'values'}
-        # Format 2: tool-name: actual-tool-name followed by parameter: {'params': 'values'}
-        # Format 3: actual-tool-name: {'params': 'values'} (original expected format)
-        
-        # Split response into lines for parsing
         lines = response_text.split('\n')
         
-        # Look for tool-name: pattern followed by parameters
         i = 0
         while i < len(lines):
             line = lines[i].strip()
             
-            # Check for "tool-name: actual-tool-name" pattern
-            tool_name_match = re.match(r'tool-name:\s*([a-zA-Z0-9_-]+)', line)
-            if tool_name_match:
-                tool_name = tool_name_match.group(1)
+            # Look for USE_TOOL: pattern
+            tool_match = re.match(r'USE_TOOL:\s*([a-zA-Z0-9_-]+)', line, re.IGNORECASE)
+            if tool_match:
+                tool_name = tool_match.group(1)
                 
-                # Look for parameters in subsequent lines
-                params_lines = []
+                # Look for PARAMETERS: in the next few lines
+                parameters = {}
                 j = i + 1
-                params_found = False
-                
-                while j < len(lines):
-                    next_line = lines[j].strip()
-                    if not next_line:  # Skip empty lines
+                while j < len(lines) and j < i + 10:  # Look ahead max 10 lines for multiline JSON
+                    param_line = lines[j].strip()
+                    
+                    if not param_line:  # Skip empty lines
                         j += 1
                         continue
                     
-                    # Check if this line starts with "parameter:" - if so, extract the params from it
-                    param_match = re.match(r'parameter:\s*(.+)', next_line)
+                    # Check for PARAMETERS: pattern
+                    param_match = re.match(r'PARAMETERS:\s*(.*)$', param_line, re.IGNORECASE)
                     if param_match:
                         params_str = param_match.group(1).strip()
+                        
+                        # If parameters start with { but don't end with }, collect multiline JSON
+                        if params_str.startswith('{') and not params_str.endswith('}'):
+                            # Collect all lines until we find closing brace
+                            json_lines = [params_str]
+                            k = j + 1
+                            brace_count = params_str.count('{') - params_str.count('}')
+                            
+                            while k < len(lines) and k < i + 15 and brace_count > 0:
+                                next_line = lines[k].strip()
+                                if next_line:
+                                    json_lines.append(next_line)
+                                    brace_count += next_line.count('{') - next_line.count('}')
+                                k += 1
+                            
+                            params_str = ' '.join(json_lines)
+                        
+                        # Try to parse the parameters
                         try:
-                            # Try to parse as JSON (with single quotes converted)
-                            params = json.loads(params_str.replace("'", '"'))
-                            tool_calls.append({
-                                "name": tool_name,
-                                "parameters": params
-                            })
-                            params_found = True
+                            # Parse JSON parameters
+                            parameters = json.loads(params_str.replace("'", '"'))
                             break
                         except json.JSONDecodeError:
-                            # Try to parse as Python dict
+                            # Try to parse as Python dict as fallback
                             try:
-                                params = eval(params_str)
-                                if isinstance(params, dict):
-                                    tool_calls.append({
-                                        "name": tool_name,
-                                        "parameters": params
-                                    })
-                                    params_found = True
-                                    break
-                            except Exception:
-                                pass
+                                parameters = eval(params_str) if params_str != '{}' else {}
+                                if not isinstance(parameters, dict):
+                                    parameters = {}
+                                break
+                            except:
+                                parameters = {}
+                                break
                     
-                    # If we find another tool-name or non-dict content, stop
-                    if (re.match(r'tool-name:', next_line) or 
-                        (not next_line.startswith('{') and not any(c in next_line for c in ['{', '}', ':', ',']))):
+                    # Stop if we hit another USE_TOOL or unrelated content
+                    if re.match(r'USE_TOOL:\s*', param_line, re.IGNORECASE):
                         break
                     
-                    # Collect potential parameter lines (for format without "parameter:" prefix)
-                    if next_line.startswith('{'):
-                        params_lines.append(next_line)
-                        j += 1
-                        
-                        # If we have a complete dict, try to parse it
-                        if next_line.endswith('}'):
-                            break
-                    else:
-                        j += 1
+                    j += 1
                 
-                # If we didn't find params with "parameter:" prefix, try the collected lines
-                if not params_found and params_lines:
-                    params_str = ' '.join(params_lines)
-                    try:
-                        # Try to parse as JSON (with single quotes converted)
-                        params = json.loads(params_str.replace("'", '"'))
-                        tool_calls.append({
-                            "name": tool_name,
-                            "parameters": params
-                        })
-                    except json.JSONDecodeError:
-                        # Try to parse as Python dict
-                        try:
-                            params = eval(params_str)
-                            if isinstance(params, dict):
-                                tool_calls.append({
-                                    "name": tool_name,
-                                    "parameters": params
-                                })
-                        except Exception:
-                            pass
+                tool_calls.append({
+                    "name": tool_name,
+                    "parameters": parameters
+                })
                 
-                i = j if j < len(lines) else len(lines)
+                i = j
             else:
                 i += 1
-        
-        # If we didn't find any with the above method, try the original patterns
-        if not tool_calls:
-            patterns = [
-                r'(\w+(?:-\w+)*)\s*:\s*(\{[^}]+\})',  # tool-name: {params} on same line
-                r'(\w+(?:-\w+)*)\s*\(\s*(\{[^}]+\})\s*\)',  # tool-name({params})
-            ]
-            
-            for pattern in patterns:
-                matches = re.finditer(pattern, response_text, re.MULTILINE | re.DOTALL)
-                for match in matches:
-                    tool_name = match.group(1)
-                    params_str = match.group(2)
-                    
-                    try:
-                        # Try to parse parameters as JSON
-                        params = json.loads(params_str.replace("'", '"'))
-                        tool_calls.append({
-                            "name": tool_name,
-                            "parameters": params
-                        })
-                    except json.JSONDecodeError:
-                        # If JSON parsing fails, try to parse as Python dict
-                        try:
-                            params = eval(params_str)  # Note: eval is risky but controlled here
-                            if isinstance(params, dict):
-                                tool_calls.append({
-                                    "name": tool_name,
-                                    "parameters": params
-                                })
-                        except Exception:
-                            # Skip malformed tool calls
-                            continue
         
         return tool_calls
     
