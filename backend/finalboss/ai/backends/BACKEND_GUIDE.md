@@ -49,7 +49,7 @@ world.add_system(ai_system)
 Agents need these components to work with backends:
 
 ```python
-from finalboss.components import AIComponent, IdentityComponent, GoalComponent
+from finalboss.ai.components import AIComponent, GoalComponent
 
 # Core AI component
 ai_component = AIComponent(
@@ -138,11 +138,6 @@ Backends receive rich context about the agent:
 ```python
 context = {
     'position': {'x': 10, 'y': 5, 'z': 0},
-    'inventory': {
-        'items': ['map', 'compass'],
-        'capacity': 10,
-        'used_capacity': 2
-    },
     'goals': {
         'current': ['explore area', 'find resources'],
         'completed': 3,

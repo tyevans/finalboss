@@ -1,10 +1,11 @@
 """Factory function for creating MCP connections."""
 from typing import Dict, Type
 
-from ....components.mcp import MCPConnection, MCPServerConfig
-from ....utils.logging_config import get_system_logger
+from ..components import MCPConnection, MCPServerConfig
+from finalboss.utils.logging_config import get_system_logger
 from .stdio import StdioMCPConnection
 from .sse import SSEMCPConnection
+from .docker import DockerMCPConnection
 
 logger = get_system_logger("MCP.ConnectionFactory")
 
@@ -12,6 +13,7 @@ logger = get_system_logger("MCP.ConnectionFactory")
 CONNECTION_TYPES: Dict[str, Type[MCPConnection]] = {
     "stdio": StdioMCPConnection,
     "sse": SSEMCPConnection,
+    "docker": DockerMCPConnection,
 }
 
 

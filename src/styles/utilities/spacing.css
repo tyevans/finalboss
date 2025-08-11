@@ -1,0 +1,122 @@
+/* ==============================================
+   UTILITIES - SPACING
+   ============================================== */
+
+/* Margin */
+.u-m-0 { margin: 0 !important; }
+.u-m-auto { margin: auto !important; }
+.u-m-xs { margin: var(--space-xs) !important; }
+.u-m-sm { margin: var(--space-sm) !important; }
+.u-m-md { margin: var(--space-md) !important; }
+.u-m-lg { margin: var(--space-lg) !important; }
+.u-m-xl { margin: var(--space-xl) !important; }
+
+/* Margin Top */
+.u-mt-0 { margin-top: 0 !important; }
+.u-mt-auto { margin-top: auto !important; }
+.u-mt-xs { margin-top: var(--space-xs) !important; }
+.u-mt-sm { margin-top: var(--space-sm) !important; }
+.u-mt-md { margin-top: var(--space-md) !important; }
+.u-mt-lg { margin-top: var(--space-lg) !important; }
+.u-mt-xl { margin-top: var(--space-xl) !important; }
+
+/* Margin Right */
+.u-mr-0 { margin-right: 0 !important; }
+.u-mr-auto { margin-right: auto !important; }
+.u-mr-xs { margin-right: var(--space-xs) !important; }
+.u-mr-sm { margin-right: var(--space-sm) !important; }
+.u-mr-md { margin-right: var(--space-md) !important; }
+.u-mr-lg { margin-right: var(--space-lg) !important; }
+.u-mr-xl { margin-right: var(--space-xl) !important; }
+
+/* Margin Bottom */
+.u-mb-0 { margin-bottom: 0 !important; }
+.u-mb-auto { margin-bottom: auto !important; }
+.u-mb-xs { margin-bottom: var(--space-xs) !important; }
+.u-mb-sm { margin-bottom: var(--space-sm) !important; }
+.u-mb-md { margin-bottom: var(--space-md) !important; }
+.u-mb-lg { margin-bottom: var(--space-lg) !important; }
+.u-mb-xl { margin-bottom: var(--space-xl) !important; }
+
+/* Margin Left */
+.u-ml-0 { margin-left: 0 !important; }
+.u-ml-auto { margin-left: auto !important; }
+.u-ml-xs { margin-left: var(--space-xs) !important; }
+.u-ml-sm { margin-left: var(--space-sm) !important; }
+.u-ml-md { margin-left: var(--space-md) !important; }
+.u-ml-lg { margin-left: var(--space-lg) !important; }
+.u-ml-xl { margin-left: var(--space-xl) !important; }
+
+/* Margin X-axis */
+.u-mx-0 { margin-left: 0 !important; margin-right: 0 !important; }
+.u-mx-auto { margin-left: auto !important; margin-right: auto !important; }
+.u-mx-xs { margin-left: var(--space-xs) !important; margin-right: var(--space-xs) !important; }
+.u-mx-sm { margin-left: var(--space-sm) !important; margin-right: var(--space-sm) !important; }
+.u-mx-md { margin-left: var(--space-md) !important; margin-right: var(--space-md) !important; }
+.u-mx-lg { margin-left: var(--space-lg) !important; margin-right: var(--space-lg) !important; }
+.u-mx-xl { margin-left: var(--space-xl) !important; margin-right: var(--space-xl) !important; }
+
+/* Margin Y-axis */
+.u-my-0 { margin-top: 0 !important; margin-bottom: 0 !important; }
+.u-my-auto { margin-top: auto !important; margin-bottom: auto !important; }
+.u-my-xs { margin-top: var(--space-xs) !important; margin-bottom: var(--space-xs) !important; }
+.u-my-sm { margin-top: var(--space-sm) !important; margin-bottom: var(--space-sm) !important; }
+.u-my-md { margin-top: var(--space-md) !important; margin-bottom: var(--space-md) !important; }
+.u-my-lg { margin-top: var(--space-lg) !important; margin-bottom: var(--space-lg) !important; }
+.u-my-xl { margin-top: var(--space-xl) !important; margin-bottom: var(--space-xl) !important; }
+
+/* Padding */
+.u-p-0 { padding: 0 !important; }
+.u-p-xs { padding: var(--space-xs) !important; }
+.u-p-sm { padding: var(--space-sm) !important; }
+.u-p-md { padding: var(--space-md) !important; }
+.u-p-lg { padding: var(--space-lg) !important; }
+.u-p-xl { padding: var(--space-xl) !important; }
+
+/* Padding Top */
+.u-pt-0 { padding-top: 0 !important; }
+.u-pt-xs { padding-top: var(--space-xs) !important; }
+.u-pt-sm { padding-top: var(--space-sm) !important; }
+.u-pt-md { padding-top: var(--space-md) !important; }
+.u-pt-lg { padding-top: var(--space-lg) !important; }
+.u-pt-xl { padding-top: var(--space-xl) !important; }
+
+/* Padding Right */
+.u-pr-0 { padding-right: 0 !important; }
+.u-pr-xs { padding-right: var(--space-xs) !important; }
+.u-pr-sm { padding-right: var(--space-sm) !important; }
+.u-pr-md { padding-right: var(--space-md) !important; }
+.u-pr-lg { padding-right: var(--space-lg) !important; }
+.u-pr-xl { padding-right: var(--space-xl) !important; }
+
+/* Padding Bottom */
+.u-pb-0 { padding-bottom: 0 !important; }
+.u-pb-xs { padding-bottom: var(--space-xs) !important; }
+.u-pb-sm { padding-bottom: var(--space-sm) !important; }
+.u-pb-md { padding-bottom: var(--space-md) !important; }
+.u-pb-lg { padding-bottom: var(--space-lg) !important; }
+.u-pb-xl { padding-bottom: var(--space-xl) !important; }
+
+/* Padding Left */
+.u-pl-0 { padding-left: 0 !important; }
+.u-pl-xs { padding-left: var(--space-xs) !important; }
+.u-pl-sm { padding-left: var(--space-sm) !important; }
+.u-pl-md { padding-left: var(--space-md) !important; }
+.u-pl-lg { padding-left: var(--space-lg) !important; }
+.u-pl-xl { padding-left: var(--space-xl) !important; }
+
+/* Padding X-axis */
+.u-px-0 { padding-left: 0 !important; padding-right: 0 !important; }
+.u-px-xs { padding-left: var(--space-xs) !important; padding-right: var(--space-xs) !important; }
+.u-px-sm { padding-left: var(--space-sm) !important; padding-right: var(--space-sm) !important; }
+.u-px-md { padding-left: var(--space-md) !important; padding-right: var(--space-md) !important; }
+.u-px-lg { padding-left: var(--space-lg) !important; padding-right: var(--space-lg) !important; }
+.u-px-xl { padding-left: var(--space-xl) !important; padding-right: var(--space-xl) !important; }
+
+/* Padding Y-axis */
+.u-py-0 { padding-top: 0 !important; padding-bottom: 0 !important; }
+.u-py-xs { padding-top: var(--space-xs) !important; padding-bottom: var(--space-xs) !important; }
+.u-py-sm { padding-top: var(--space-sm) !important; padding-bottom: var(--space-sm) !important; }
+.u-py-md { padding-top: var(--space-md) !important; padding-bottom: var(--space-md) !important; }
+.u-py-lg { padding-top: var(--space-lg) !important; padding-bottom: var(--space-lg) !important; }
+.u-py-xl { padding-top: var(--space-xl) !important; padding-bottom: var(--space-xl) !important; }

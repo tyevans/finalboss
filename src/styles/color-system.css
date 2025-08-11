@@ -1,0 +1,384 @@
+/* ==============================================
+   CENTRALIZED COLOR SYSTEM
+   Single source of truth for all colors
+   Easy to maintain and switch themes
+   ============================================== */
+
+:root {
+  /* ==============================================
+     BRAND COLORS
+     ============================================== */
+  --brand-primary: #6366f1;      /* Indigo */
+  --brand-secondary: #8b5cf6;    /* Purple */
+  --brand-accent: #fbbf24;       /* Amber */
+  
+  /* ==============================================
+     NEUTRAL COLORS - Light Theme
+     ============================================== */
+  --neutral-50: #f9fafb;
+  --neutral-100: #f3f4f6;
+  --neutral-200: #e5e7eb;
+  --neutral-300: #d1d5db;
+  --neutral-400: #9ca3af;
+  --neutral-500: #6b7280;
+  --neutral-600: #4b5563;
+  --neutral-700: #374151;
+  --neutral-800: #1f2937;
+  --neutral-900: #111827;
+  --neutral-950: #030712;
+  
+  /* ==============================================
+     SEMANTIC COLORS
+     ============================================== */
+  --color-success: #10b981;
+  --color-success-light: #d1fae5;
+  --color-success-dark: #065f46;
+  
+  --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
+  --color-warning-dark: #92400e;
+  
+  --color-error: #ef4444;
+  --color-error-light: #fee2e2;
+  --color-error-dark: #991b1b;
+  
+  --color-info: #3b82f6;
+  --color-info-light: #eff6ff;
+  --color-info-dark: #1e3a8a;
+  
+  /* ==============================================
+     LIGHT THEME PALETTE
+     ============================================== */
+  
+  /* Backgrounds */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-tertiary: #f3f4f6;
+  --bg-elevated: #ffffff;
+  --bg-overlay: rgba(0, 0, 0, 0.5);
+  
+  /* Surfaces */
+  --surface-primary: #ffffff;
+  --surface-secondary: #f9fafb;
+  --surface-tertiary: #f3f4f6;
+  --surface-hover: #f3f4f6;
+  --surface-active: #e5e7eb;
+  --surface-selected: #eef2ff;
+  
+  /* Text */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-tertiary: #6b7280;
+  --text-muted: #9ca3af;
+  --text-disabled: #d1d5db;
+  --text-inverse: #ffffff;
+  
+  /* Borders */
+  --border-primary: #e5e7eb;
+  --border-secondary: #d1d5db;
+  --border-tertiary: #f3f4f6;
+  --border-focus: #6366f1;
+  --border-error: #ef4444;
+  
+  /* Interactive Elements */
+  --interactive-default: #6366f1;
+  --interactive-hover: #4f46e5;
+  --interactive-active: #4338ca;
+  --interactive-disabled: #c7d2fe;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  
+  /* ==============================================
+     SIDEBAR SPECIFIC COLORS
+     ============================================== */
+  --sidebar-bg: #ffffff;
+  --sidebar-border: #e5e7eb;
+  --sidebar-text: #4b5563;
+  --sidebar-text-hover: #1f2937;
+  --sidebar-text-active: #6366f1;
+  --sidebar-icon: #6b7280;
+  --sidebar-icon-hover: #4b5563;
+  --sidebar-icon-active: #6366f1;
+  --sidebar-item-hover: #f3f4f6;
+  --sidebar-item-active: #eef2ff;
+  --sidebar-divider: #e5e7eb;
+  --sidebar-dropdown-bg: #ffffff;
+  --sidebar-dropdown-border: #e5e7eb;
+  --sidebar-dropdown-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  
+  /* ==============================================
+     COMPONENT VARIABLES
+     ============================================== */
+  
+  /* Cards */
+  --card-bg: var(--surface-primary);
+  --card-border: var(--border-primary);
+  --card-shadow: var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-md);
+  
+  /* Buttons */
+  --btn-bg: var(--surface-primary);
+  --btn-border: var(--border-primary);
+  --btn-text: var(--text-secondary);
+  --btn-hover-bg: var(--surface-hover);
+  --btn-hover-border: var(--border-secondary);
+  --btn-hover-text: var(--text-primary);
+  
+  --btn-primary-bg: var(--interactive-default);
+  --btn-primary-border: var(--interactive-default);
+  --btn-primary-text: var(--text-inverse);
+  --btn-primary-hover-bg: var(--interactive-hover);
+  --btn-primary-hover-border: var(--interactive-hover);
+  
+  /* Forms */
+  --input-bg: var(--surface-primary);
+  --input-border: var(--border-primary);
+  --input-text: var(--text-primary);
+  --input-placeholder: var(--text-muted);
+  --input-focus-border: var(--border-focus);
+  --input-focus-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  
+  /* Navigation */
+  --nav-bg: var(--sidebar-bg);
+  --nav-border: var(--sidebar-border);
+  --nav-text: var(--sidebar-text);
+  --nav-text-hover: var(--sidebar-text-hover);
+  --nav-text-active: var(--sidebar-text-active);
+  --nav-item-hover: var(--sidebar-item-hover);
+  --nav-item-active: var(--sidebar-item-active);
+  
+  /* Modals */
+  --modal-bg: var(--surface-primary);
+  --modal-border: var(--border-primary);
+  --modal-shadow: var(--shadow-xl);
+  --modal-overlay: var(--bg-overlay);
+  
+  /* Tables */
+  --table-bg: var(--surface-primary);
+  --table-header-bg: var(--surface-secondary);
+  --table-row-hover: var(--surface-hover);
+  --table-border: var(--border-primary);
+  
+  /* Tooltips */
+  --tooltip-bg: var(--neutral-900);
+  --tooltip-text: var(--text-inverse);
+  
+  /* Badges */
+  --badge-bg: var(--surface-tertiary);
+  --badge-text: var(--text-secondary);
+  --badge-border: var(--border-primary);
+  
+  /* ==============================================
+     MIGRATED FROM DESIGN-SYSTEM.CSS
+     Variables that are actively used in components
+     ============================================== */
+  
+  /* Typography Scale */
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-md: 1rem;       /* 16px - alias */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.25rem;    /* 20px */
+  --font-size-2xl: 1.5rem;    /* 24px */
+  --font-size-3xl: 1.875rem;  /* 30px */
+  --font-size-4xl: 2.25rem;   /* 36px */
+  --font-size-5xl: 3rem;      /* 48px */
+  --font-size-6xl: 3.75rem;   /* 60px */
+  
+  /* Font Weights */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* Line Heights */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  
+  /* Spacing Scale */
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  
+  /* Border Radius */
+  --radius-sm: 0.125rem;   /* 2px */
+  --radius-md: 0.5rem;     /* 8px */
+  --radius-lg: 0.75rem;    /* 12px */
+  --radius-xl: 1rem;       /* 16px */
+  --radius-full: 9999px;
+  
+  /* Glass Morphism Effects */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-light-bg: rgba(255, 255, 255, 0.08);
+  --glass-light-border: rgba(255, 255, 255, 0.12);
+  --glass-dark-bg: rgba(0, 0, 0, 0.2);
+  --glass-dark-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: blur(20px);
+  
+  /* White Opacity Variants */
+  --white-05: rgba(255, 255, 255, 0.05);
+  --white-10: rgba(255, 255, 255, 0.1);
+  --white-12: rgba(255, 255, 255, 0.12);
+  --white-20: rgba(255, 255, 255, 0.2);
+  --white-30: rgba(255, 255, 255, 0.3);
+  --white-50: rgba(255, 255, 255, 0.5);
+  --white-60: rgba(255, 255, 255, 0.6);
+  --white-70: rgba(255, 255, 255, 0.7);
+  --white-80: rgba(255, 255, 255, 0.8);
+  --white-90: rgba(255, 255, 255, 0.9);
+  
+  /* Container Widths */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1400px;
+  
+  /* Transition Durations */
+  --duration-100: 100ms;
+  --duration-200: 200ms;
+  --duration-300: 300ms;
+  --duration-500: 500ms;
+  --transition-fast: 200ms ease;
+  --transition-normal: 300ms ease;
+  
+  /* Z-Index Scale */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-modal: 1050;
+  --z-tooltip: 1070;
+  
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-dark: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+  
+  /* Additional Colors for Agent Components */
+  --color-primary-300: #a5bcff;
+  --color-primary-400: #8b97ff;
+  --color-primary-500: #667eea;
+  --color-primary-600: #5b6cd6;
+  
+  /* Additional semantic status colors */
+  --color-dark-400: #94a3b8;
+  --color-dark-500: #64748b;
+  --color-dark-600: #475569;
+  
+  /* Ease functions */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  
+  /* Font families */
+  --font-family-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-family-mono: 'SF Mono', Monaco, Inconsolata, 'Fira Code', monospace;
+  
+  /* Focus states */
+  --focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  
+  /* Additional text semantic colors */
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+  
+  /* Tool Category Colors */
+  --category-communication: #a855f7;  /* Purple */
+  --category-data: #22c55e;          /* Green */
+  --category-integration: #3b82f6;    /* Blue */
+  --category-automation: #f59e0b;     /* Amber */
+  --category-analysis: #ec4899;       /* Pink */
+  --category-media: #0ea5e9;          /* Cyan */
+  --category-system: #ef4444;         /* Red */
+  --category-development: #10b981;    /* Emerald */
+  --category-business: #8b5cf6;       /* Violet */
+  --category-utility: #9ca3af;        /* Gray */
+  --category-other: #6b7280;          /* Dark Gray */
+
+  /* Legacy variable mappings for compatibility */
+  --surface-color: var(--surface-primary);
+  --border-color: var(--border-primary);
+  --hover-color: var(--surface-hover);
+  --accent-light: var(--surface-tertiary);
+  --primary-color: var(--brand-primary);
+  --input-background: var(--input-bg);
+  --primary-hover: var(--interactive-hover);
+  --disabled-color: var(--interactive-disabled);
+  --error-light: var(--color-error-light);
+  --error-color: var(--color-error);
+  --success-color: var(--color-success);
+  --success-light: var(--color-success-light);
+  --surface-secondary: var(--surface-secondary);
+  --border-light: var(--border-tertiary);
+  --primary-light: rgba(99, 102, 241, 0.1);
+  --warning-light: var(--color-warning-light);
+  --warning-color: var(--color-warning);
+}
+
+/* ==============================================
+   DARK THEME OVERRIDES
+   Uncomment to enable dark theme
+   ============================================== */
+/*
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #14141f;
+    --bg-tertiary: #1a1a24;
+    
+    --surface-primary: #1a1a24;
+    --surface-secondary: #14141f;
+    --surface-tertiary: #1f1f2a;
+    
+    --text-primary: #e4e4e7;
+    --text-secondary: #9ca3af;
+    --text-tertiary: #6b7280;
+    
+    --border-primary: rgba(255, 255, 255, 0.1);
+    --border-secondary: rgba(255, 255, 255, 0.05);
+    
+    --sidebar-bg: #14141f;
+    --sidebar-text: #9ca3af;
+    --sidebar-text-hover: #e4e4e7;
+    --sidebar-item-hover: rgba(255, 255, 255, 0.05);
+    --sidebar-item-active: rgba(99, 102, 241, 0.1);
+  }
+}
+*/
+
+/* ==============================================
+   UTILITY CLASSES
+   ============================================== */
+
+/* Text Colors */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-muted { color: var(--text-muted); }
+.text-inverse { color: var(--text-inverse); }
+
+/* Background Colors */
+.bg-primary { background-color: var(--bg-primary); }
+.bg-secondary { background-color: var(--bg-secondary); }
+.bg-tertiary { background-color: var(--bg-tertiary); }
+
+/* Border Colors */
+.border-primary { border-color: var(--border-primary); }
+.border-secondary { border-color: var(--border-secondary); }
+.border-focus { border-color: var(--border-focus); }
+
+/* Surface Colors */
+.surface-primary { background-color: var(--surface-primary); }
+.surface-secondary { background-color: var(--surface-secondary); }
+.surface-tertiary { background-color: var(--surface-tertiary); }

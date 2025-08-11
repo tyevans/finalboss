@@ -42,6 +42,7 @@ class OllamaClient:
             enhanced_system += "\n\nTo use a tool, respond with: TOOL: <tool_name> <parameters>"
             messages[0]["content"] = enhanced_system
 
+        logging.info(f"Chat messages with tools: {json.dumps(messages, indent=2)}")
         response = await self.chat(messages, temperature)
 
         # Check if the response contains a tool call

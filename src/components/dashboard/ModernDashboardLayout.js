@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import ConsolidatedDashboardSidebar from './ConsolidatedDashboardSidebar';
+import DashboardSidebar from './DashboardSidebar';
 import BreadcrumbNav from './BreadcrumbNav';
 import DashboardHeader from './DashboardHeader';
+import './DashboardLayout.css';
 
 const ModernDashboardLayout = ({ 
   children,
@@ -18,8 +19,8 @@ const ModernDashboardLayout = ({
 
   return (
     <div className={`dashboard-layout ${isCollapsed ? 'sidebar-collapsed' : ''}`}>
-      {/* Consolidated Navigation Sidebar */}
-      <ConsolidatedDashboardSidebar
+      {/* Dashboard Navigation Sidebar */}
+      <DashboardSidebar
         activeTab={activeTab}
         currentOrganization={currentOrganization}
         userOrganizations={userOrganizations}

@@ -264,60 +264,6 @@ class CommunicationContextProvider(AIContextProvider):
         return context if any(context.values()) else None
 
 
-class InventoryContextProvider(AIContextProvider):
-    """Provides inventory context from InventoryComponent."""
-    
-    def get_context_key(self) -> str:
-        return "inventory"
-    
-    def get_metadata(self) -> ContextMetadata:
-        try:
-            from ...components.inventory import InventoryComponent
-            requires = [InventoryComponent]
-        except ImportError:
-            requires = []
-            
-        return ContextMetadata(
-            data_type=ContextDataType.INVENTORY,
-            priority=60,
-            requires_components=requires,
-            cache_duration=1.0
-        )
-    
-    async def extract_context(
-        self, 
-        entity: Entity, 
-        component_manager: ComponentManager,
-        entity_manager: EntityManager
-    ) -> Optional[Dict[str, Any]]:
-        try:
-            from ...components.inventory import InventoryComponent
-            
-            inventory = component_manager.get_component(entity.id, InventoryComponent)
-            if not inventory:
-                return None
-            
-            items = []
-            if hasattr(inventory, "items"):
-                for item in inventory.items:
-                    item_data = {
-                        "name": getattr(item, "name", "Unknown"),
-                        "quantity": getattr(item, "quantity", 1),
-                        "type": getattr(item, "item_type", "item")
-                    }
-                    if hasattr(item, "value"):
-                        item_data["value"] = item.value
-                    items.append(item_data)
-            
-            return {
-                "items": items,
-                "capacity": getattr(inventory, "max_capacity", 0),
-                "current_weight": getattr(inventory, "current_weight", 0),
-                "resources": getattr(inventory, "resources", {})
-            }
-        except ImportError:
-            return None
-
 
 class ToolContextProvider(AIContextProvider):
     """Provides tool context from MCPClientComponent."""
@@ -432,7 +378,6 @@ def register_builtin_providers(registry: Optional['AIContextRegistry'] = None) -
         MemoryContextProvider(),
         GoalContextProvider(),
         CommunicationContextProvider(),
-        InventoryContextProvider(),
         ToolContextProvider()
     ]
     

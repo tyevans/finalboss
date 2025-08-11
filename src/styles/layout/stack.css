@@ -1,0 +1,95 @@
+/* ==============================================
+   LAYOUT - STACK
+   ============================================== */
+
+/* Vertical Stack */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.stack--gap-xs {
+  gap: var(--gap-xs);
+}
+
+.stack--gap-sm {
+  gap: var(--gap-sm);
+}
+
+.stack--gap-lg {
+  gap: var(--gap-lg);
+}
+
+.stack--gap-xl {
+  gap: var(--gap-xl);
+}
+
+/* Horizontal Stack */
+.stack--horizontal {
+  flex-direction: row;
+  align-items: center;
+}
+
+.stack--wrap {
+  flex-wrap: wrap;
+}
+
+/* Alignment */
+.stack--align-start {
+  align-items: flex-start;
+}
+
+.stack--align-center {
+  align-items: center;
+}
+
+.stack--align-end {
+  align-items: flex-end;
+}
+
+.stack--align-stretch {
+  align-items: stretch;
+}
+
+/* Justification */
+.stack--justify-start {
+  justify-content: flex-start;
+}
+
+.stack--justify-center {
+  justify-content: center;
+}
+
+.stack--justify-end {
+  justify-content: flex-end;
+}
+
+.stack--justify-between {
+  justify-content: space-between;
+}
+
+.stack--justify-around {
+  justify-content: space-around;
+}
+
+.stack--justify-evenly {
+  justify-content: space-evenly;
+}
+
+/* Spacer */
+.stack__spacer {
+  flex: 1;
+}
+
+/* Divider */
+.stack__divider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--border-default);
+}
+
+.stack--horizontal .stack__divider {
+  width: 1px;
+  height: 100%;
+}

@@ -55,9 +55,12 @@ class ChatApi extends BaseApiClient {
   async getChatMessages(sessionId, filters = {}) {
     const params = new URLSearchParams();
     
+    // Handle pagination - backend expects page/per_page
+    if (filters.page) params.append('page', filters.page);
+    if (filters.per_page) params.append('per_page', filters.per_page);
+    // Map limit to per_page for backward compatibility
+    if (filters.limit && !filters.per_page) params.append('per_page', filters.limit);
     if (filters.message_type) params.append('message_type', filters.message_type);
-    if (filters.skip) params.append('skip', filters.skip);
-    if (filters.limit) params.append('limit', filters.limit);
 
     const endpoint = `/chat/sessions/${sessionId}/messages${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await this.get(endpoint);

@@ -6,8 +6,8 @@ import time
 from mcp.client.session import ClientSession
 from mcp.client.stdio import stdio_client
 
-from ....components.mcp import MCPServerConfig, ConnectionError, ToolResult
-from ....utils.logging_config import get_system_logger
+from ..components import MCPServerConfig, ConnectionError, ToolResult
+from finalboss.utils.logging_config import get_system_logger
 from .base import BaseMCPConnection
 from .utils import (
     validate_connection_params, 

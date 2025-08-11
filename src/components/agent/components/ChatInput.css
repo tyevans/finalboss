@@ -1,0 +1,101 @@
+/* ==============================================
+   CHAT INPUT COMPONENT STYLES
+   ============================================== */
+
+.chat-input {
+  padding: 1rem;
+  background: var(--surface-primary);
+  border-top: 1px solid var(--border-primary);
+  flex-shrink: 0; /* Prevent input from shrinking */
+  position: sticky;
+  bottom: 0;
+  z-index: 100; /* Ensure input stays above scrolling content */
+}
+
+.input-container {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.message-input {
+  flex: 1;
+  padding: 0.75rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.5rem;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 44px;
+  max-height: 120px;
+  line-height: 1.5;
+  transition: border-color 0.2s ease;
+}
+
+.message-input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-light);
+}
+
+.message-input:disabled {
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.message-input::placeholder {
+  color: var(--text-muted);
+}
+
+.send-button {
+  padding: 0.75rem 1.25rem;
+  background: var(--brand-primary);
+  border: 1px solid var(--brand-primary);
+  border-radius: 0.5rem;
+  color: var(--text-inverse);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send-button:hover:not(:disabled) {
+  background: var(--brand-primary-dark);
+  border-color: var(--brand-primary-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.send-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.send-button:disabled {
+  background: var(--surface-tertiary);
+  border-color: var(--border-secondary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.send-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.input-error {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-error-light);
+  border: 1px solid var(--color-error);
+  border-radius: 0.375rem;
+  color: var(--color-error-dark);
+  font-size: 0.875rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}

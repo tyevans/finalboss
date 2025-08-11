@@ -4,11 +4,15 @@ import asyncio
 from typing import Dict, Any, Optional, List, Type
 from uuid import UUID
 from ..core import World, Entity
-from ..components import (
-    PositionComponent, VelocityComponent, AIComponent, GoalComponent,
-    MemoryComponent, MessageComponent, IdentityComponent, TagComponent,
-    MCPClientComponent
+from ..ai.components import (
+    AIComponent, GoalComponent,
+    MemoryComponent
 )
+from ..components.identity import IdentityComponent
+from ..components.tag import TagComponent
+from ..components.message import MessageComponent
+from ..components.task import TaskComponent
+from ..mcp.components import MCPClientComponent
 
 
 class AgentTemplate:
@@ -55,11 +59,10 @@ class AgentFactory:
                     "agent_type": "explorer",
                     "description": "An agent that explores and maps the environment"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 5.0},
                 MemoryComponent: {"short_term_capacity": 30},
                 MessageComponent: {},
-                GoalComponent: {}
+                GoalComponent: {},
+                TaskComponent: {"max_depth": 5, "allow_parallel_execution": True}
             },
             default_goals=["Explore the environment", "Map unknown areas", "Report findings"],
             default_capabilities=["navigation", "observation", "reporting"]
@@ -79,10 +82,10 @@ class AgentFactory:
                     "agent_type": "communicator",
                     "description": "An agent specialized in communication and coordination"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 200},
                 GoalComponent: {},
-                MemoryComponent: {"short_term_capacity": 50}
+                MemoryComponent: {"short_term_capacity": 50},
+                TaskComponent: {"max_depth": 5, "allow_parallel_execution": True}
             },
             default_goals=["Facilitate communication", "Coordinate between agents", "Maintain group cohesion"],
             default_capabilities=["messaging", "coordination", "mediation"]
@@ -102,11 +105,10 @@ class AgentFactory:
                     "agent_type": "builder",
                     "description": "An agent that constructs and modifies the environment"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 3.0},
                 MessageComponent: {},
                 GoalComponent: {},
-                MemoryComponent: {}
+                MemoryComponent: {},
+                TaskComponent: {"max_depth": 5, "allow_parallel_execution": True}
             },
             default_goals=["Build structures", "Modify environment", "Create tools"],
             default_capabilities=["construction", "planning", "resource_management"]
@@ -126,14 +128,13 @@ class AgentFactory:
                     "agent_type": "supplier",
                     "description": "An agent that manages and supplies resources to other agents"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 4.0},
                 MessageComponent: {"max_inbox_size": 100},
                 GoalComponent: {},
-                MemoryComponent: {"short_term_capacity": 40}
+                MemoryComponent: {"short_term_capacity": 40},
+                TaskComponent: {"max_depth": 5, "allow_parallel_execution": True}
             },
-            default_goals=["Supply materials", "Monitor inventory", "Optimize resource distribution"],
-            default_capabilities=["resource_management", "inventory_tracking", "logistics"]
+            default_goals=["Supply materials", "Monitor resources", "Optimize resource distribution"],
+            default_capabilities=["resource_management", "resource_tracking", "logistics"]
         )
 
         # Trader Agent Template
@@ -150,12 +151,11 @@ class AgentFactory:
                     "agent_type": "trader",
                     "description": "An agent that engages in commerce and trading activities"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 100},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 50}
             },
-            default_goals=["Maximize profit", "Build trading relationships", "Manage inventory efficiently"],
+            default_goals=["Maximize profit", "Build trading relationships", "Manage resources efficiently"],
             default_capabilities=["negotiation", "resource_valuation", "market_analysis"]
         )
 
@@ -173,8 +173,6 @@ class AgentFactory:
                     "agent_type": "soldier",
                     "description": "A military agent specialized in combat and tactical operations"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 4.0},
                 MessageComponent: {"max_inbox_size": 75},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 35}
@@ -197,7 +195,6 @@ class AgentFactory:
                     "agent_type": "librarian",
                     "description": "A knowledgeable agent that assists with research and information"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 150},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 80}
@@ -220,7 +217,6 @@ class AgentFactory:
                     "agent_type": "curator",
                     "description": "A museum expert who manages exhibitions and educates visitors"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 100},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 70}
@@ -243,8 +239,6 @@ class AgentFactory:
                     "agent_type": "survivor",
                     "description": "An agent focused on survival and resource management in harsh conditions"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 3.5},
                 MessageComponent: {"max_inbox_size": 60},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 40}
@@ -267,7 +261,6 @@ class AgentFactory:
                     "agent_type": "scientist",
                     "description": "A research-focused agent specialized in analysis and discovery"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 80},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 90}
@@ -290,8 +283,6 @@ class AgentFactory:
                     "agent_type": "security",
                     "description": "A vigilant agent responsible for safety and security"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 5.0},
                 MessageComponent: {"max_inbox_size": 50},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 30}
@@ -314,8 +305,6 @@ class AgentFactory:
                     "agent_type": "visitor",
                     "description": "A curious agent seeking information or experiences"
                 },
-                PositionComponent: {},
-                VelocityComponent: {"max_speed": 2.5},
                 MessageComponent: {"max_inbox_size": 40},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 25}
@@ -338,7 +327,6 @@ class AgentFactory:
                     "agent_type": "coordinator",
                     "description": "An agent specialized in coordinating team activities and strategic planning"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 150},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 60}
@@ -361,7 +349,6 @@ class AgentFactory:
                     "agent_type": "researcher",
                     "description": "An agent specialized in research, investigation, and analysis"
                 },
-                PositionComponent: {},
                 MessageComponent: {"max_inbox_size": 100},
                 GoalComponent: {},
                 MemoryComponent: {"short_term_capacity": 80}
@@ -423,9 +410,6 @@ class AgentFactory:
             if component_type == IdentityComponent:
                 config["name"] = name
                 config["capabilities"] = set(template.default_capabilities)
-
-            elif component_type == PositionComponent:
-                config["x"], config["y"], config["z"] = position
 
             elif component_type == GoalComponent:
                 goals = custom_goals or template.default_goals

@@ -3,7 +3,7 @@
 from typing import Optional
 from pydantic import BaseModel, Field
 
-from ...components.ai import AIState
+from ..components import AIState
 
 
 class AIDecisionResponse(BaseModel):

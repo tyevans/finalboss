@@ -91,6 +91,7 @@ class Project(Base):
     organization = relationship("Organization", back_populates="projects")
     agents = relationship("ProjectAgent", back_populates="project")
     resources = relationship("ProjectResource", back_populates="project")
+    workspaces = relationship("Workspace", back_populates="project")
     
     def __repr__(self):
         return f"<Project(id={self.id}, name='{self.name}', status='{self.status}')>"

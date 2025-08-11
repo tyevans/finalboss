@@ -4,6 +4,7 @@ from .organization import Organization
 from .user_organization import UserOrganization
 from .agent import Agent
 from .agent_query import AgentQuery
+from .agent_task import AgentTask, TaskEvent, TaskTemplate
 from .agent_chat_session import AgentChatSession, AgentChatMessage
 
 from .inference_backend import (
@@ -27,6 +28,9 @@ from .tool import Tool, BuiltInTool
 from .mcp_server import MCPServerConfig, MCPTool
 from .agent_tool import AgentTool
 from .project_tool import ProjectTool, ProjectAgentTool
+
+# Workspace models
+from .workspace import Workspace, WorkspaceFile, WorkspaceAccess
 
 __all__ = [
     "User", 
@@ -54,5 +58,12 @@ __all__ = [
     "MCPTool",
     "AgentTool",
     "ProjectTool",
-    "ProjectAgentTool"
+    "ProjectAgentTool",
+    "AgentTask",
+    "TaskEvent",
+    "TaskTemplate",
+    # Workspace models
+    "Workspace",
+    "WorkspaceFile",
+    "WorkspaceAccess"
 ]

@@ -151,6 +151,146 @@ class ProjectsApi extends BaseApiClient {
     const response = await this.delete(`/projects/${projectId}/resources/${resourceId}`);
     return response.status === 204;
   }
+
+  // Project World Management API
+  async initializeProjectWorld(projectId, autoStart = false) {
+    const response = await this.post(`/projects/${projectId}/world/initialize?auto_start=${autoStart}`);
+    return response.json();
+  }
+
+  async startProjectWorld(projectId) {
+    const response = await this.post(`/projects/${projectId}/world/start`);
+    return response.json();
+  }
+
+  async stopProjectWorld(projectId) {
+    const response = await this.post(`/projects/${projectId}/world/stop`);
+    return response.json();
+  }
+
+  async pauseProjectWorld(projectId) {
+    const response = await this.post(`/projects/${projectId}/world/pause`);
+    return response.json();
+  }
+
+  async resumeProjectWorld(projectId) {
+    const response = await this.post(`/projects/${projectId}/world/resume`);
+    return response.json();
+  }
+
+  async getProjectWorldState(projectId) {
+    const response = await this.get(`/projects/${projectId}/world/state`);
+    return response.json();
+  }
+
+  async getProjectWorldMetrics(projectId) {
+    const response = await this.get(`/projects/${projectId}/world/metrics`);
+    return response.json();
+  }
+
+  async getProjectFilesystemResources(projectId) {
+    const response = await this.get(`/projects/${projectId}/world/filesystem-resources`);
+    return response.json();
+  }
+
+  async addAgentToProjectWorld(projectId, agentId) {
+    const response = await this.post(`/projects/${projectId}/world/agents/${agentId}`);
+    return response.json();
+  }
+
+  async createTaskInProjectWorld(projectId, taskId) {
+    const response = await this.post(`/projects/${projectId}/world/tasks/${taskId}`);
+    return response.json();
+  }
+
+  async syncProjectWorld(projectId) {
+    const response = await this.post(`/projects/${projectId}/world/sync`);
+    return response.json();
+  }
+
+  async cleanupProjectWorld(projectId) {
+    const response = await this.delete(`/projects/${projectId}/world/`);
+    return response.json();
+  }
+
+  // WebSocket connection for real-time world events
+  connectToProjectWorld(projectId, handlers = {}) {
+    const wsUrl = `${this.baseURL.replace('http', 'ws')}/ws/projects/${projectId}/world`;
+    const ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => {
+      console.log(`Connected to project world: ${projectId}`);
+      if (handlers.onOpen) handlers.onOpen();
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        
+        // Route messages based on type
+        switch (data.type) {
+          case 'world_state':
+            if (handlers.onWorldState) handlers.onWorldState(data.data);
+            break;
+          case 'world_update':
+            if (handlers.onWorldUpdate) handlers.onWorldUpdate(data.data);
+            break;
+          case 'world_event':
+            if (handlers.onWorldEvent) handlers.onWorldEvent(data.event_type, data.data);
+            break;
+          case 'metrics':
+            if (handlers.onMetrics) handlers.onMetrics(data.data);
+            break;
+          case 'control_response':
+            if (handlers.onControlResponse) handlers.onControlResponse(data.command, data.success);
+            break;
+          case 'error':
+            if (handlers.onError) handlers.onError(data.message);
+            break;
+          default:
+            console.warn('Unknown message type:', data.type);
+        }
+      } catch (err) {
+        console.error('Failed to parse WebSocket message:', err);
+      }
+    };
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+      if (handlers.onError) handlers.onError(error);
+    };
+
+    ws.onclose = () => {
+      console.log(`Disconnected from project world: ${projectId}`);
+      if (handlers.onClose) handlers.onClose();
+    };
+
+    // Return control methods
+    return {
+      send: (type, data = {}) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type, ...data }));
+        }
+      },
+      requestState: () => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'request_state' }));
+        }
+      },
+      requestMetrics: () => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'request_metrics' }));
+        }
+      },
+      sendControl: (command) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'control', command }));
+        }
+      },
+      close: () => ws.close(),
+      getReadyState: () => ws.readyState
+    };
+  }
 }
 
 const projectsApi = new ProjectsApi();

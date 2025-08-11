@@ -2,10 +2,10 @@
 
 from .movement import MovementSystem
 from .lifecycle import LifecycleSystem
-from .inventory import InventorySystem
+from .filesystem import FileSystemManager
 
 __all__ = [
     "MovementSystem",
     "LifecycleSystem",
-    "InventorySystem",
+    "FileSystemManager",
 ]

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import apiClient from '../../api';
 import AgentToolsModal from './AgentToolsModal';
 import AgentToolsCard from './AgentToolsCard';
+import './AgentDetailsModal.css';
 
 const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, onDelete, onQueryAgent, currentOrganization }) => {
   const [inferenceBackends, setInferenceBackends] = useState([]);
@@ -128,9 +129,8 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
               <h3 className="modal-section-title">
                 Assigned Tools
                 <button 
-                  className="btn btn-secondary btn-sm ml-auto"
+                  className="btn btn-secondary btn-sm manage-tools-btn"
                   onClick={() => setShowToolsModal(true)}
-                  style={{ marginLeft: 'auto' }}
                 >
                   Manage Tools
                 </button>
@@ -161,14 +161,14 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
                         </option>
                       ))}
                     </select>
-                    {updating && <span className="text-sm text-neutral-400">Updating...</span>}
+                    {updating && <span className="updating-text">Updating...</span>}
                   </div>
                   {assignedBackend && (
-                    <div className="mt-2 p-3 bg-glass-bg border border-glass-border rounded-md">
-                      <div className="text-sm">
+                    <div className="backend-info-card">
+                      <div className="backend-info-content">
                         <strong>Current:</strong> {assignedBackend.name} ({assignedBackend.backend_type})
                         <br />
-                        <span className="text-neutral-400">Status: {assignedBackend.status}</span>
+                        <span className="backend-info-status">Status: {assignedBackend.status}</span>
                       </div>
                     </div>
                   )}
@@ -251,7 +251,7 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
                   {health.error_message && (
                     <div className="modal-detail-item full-width">
                       <label>Error:</label>
-                      <span className="text-error font-family-mono bg-error-bg p-2 rounded-md text-xs border border-error-border block">
+                      <span className="error-message-display">
                         {health.error_message}
                       </span>
                     </div>
@@ -287,8 +287,7 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
           <select
             value={agent.status}
             onChange={(e) => onStatusChange(agent.id, e.target.value)}
-            className="select"
-            style={{ maxWidth: '200px' }}
+            className="select status-select"
           >
             <option value="inactive">Inactive</option>
             <option value="starting">Starting</option>
@@ -299,7 +298,7 @@ const AgentDetailsModal = ({ agent, health, metrics, onClose, onStatusChange, on
             <option value="stopping">Stopping</option>
             <option value="stopped">Stopped</option>
           </select>
-          <div className="flex gap-3">
+          <div className="modal-actions-group">
             <button 
               className="btn btn-accent"
               onClick={() => onQueryAgent(agent)}

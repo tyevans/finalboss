@@ -131,20 +131,26 @@ class ToolExecutionService:
     
     async def execute_tool_calls(self, agent: Agent, tool_calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Execute multiple tool calls for an agent."""
+        import time
         tool_results = []
         for tool_call in tool_calls:
+            start_time = time.time()
             try:
                 result = await self.execute_tool_call(agent, tool_call)
+                execution_time = time.time() - start_time
                 tool_results.append({
                     "tool_name": tool_call["name"],
                     "success": True,
-                    "result": result
+                    "result": result,
+                    "execution_time": execution_time
                 })
             except Exception as e:
+                execution_time = time.time() - start_time
                 tool_results.append({
                     "tool_name": tool_call["name"],
                     "success": False,
-                    "error": str(e)
+                    "error": str(e),
+                    "execution_time": execution_time
                 })
         return tool_results
     

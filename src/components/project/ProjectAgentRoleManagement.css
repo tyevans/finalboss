@@ -30,7 +30,7 @@
   gap: var(--space-3);
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
   margin: 0 0 var(--space-2) 0;
 }
 
@@ -42,7 +42,7 @@
 
 .agent-role-description {
   font-size: var(--font-size-base);
-  color: var(--white-70);
+  color: var(--text-secondary);
   margin: 0;
   line-height: var(--line-height-relaxed);
 }
@@ -83,23 +83,23 @@
 .search-input {
   width: 100%;
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-10);
-  background: var(--glass-dark-bg);
-  border: 1px solid var(--glass-dark-border);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-lg);
-  color: white;
+  color: var(--input-text);
   font-size: var(--font-size-base);
   transition: all var(--duration-300) ease;
 }
 
 .search-input:focus {
   outline: none;
-  border-color: var(--color-primary-500);
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
-  background: var(--white-12);
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-shadow);
+  background: var(--input-bg);
 }
 
 .search-input::placeholder {
-  color: var(--white-50);
+  color: var(--input-placeholder);
 }
 
 .filter-controls {
@@ -109,10 +109,10 @@
 
 .filter-select {
   padding: var(--space-2) var(--space-3);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-md);
-  color: var(--white-80);
+  color: var(--input-text);
   font-size: var(--font-size-sm);
   min-width: 120px;
   transition: all var(--duration-300) ease;
@@ -120,8 +120,8 @@
 
 .filter-select:focus {
   outline: none;
-  border-color: var(--color-primary-500);
-  background: var(--white-10);
+  border-color: var(--input-focus-border);
+  background: var(--input-bg);
 }
 
 /* Agent Assignments List */
@@ -180,10 +180,10 @@
   min-width: 0;
 }
 
-.agent-name {
+.agent-assignment-card .agent-name {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
   margin: 0 0 var(--space-1) 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -195,7 +195,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--font-size-sm);
-  color: var(--white-70);
+  color: var(--text-secondary);
 }
 
 .agent-type {
@@ -256,8 +256,8 @@
   height: var(--space-8);
   padding: var(--space-2);
   border-radius: var(--radius-md);
-  background: var(--gradient-primary);
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   flex-shrink: 0;
 }
 
@@ -268,13 +268,13 @@
 .stat-value {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  color: white;
+  color: var(--text-primary);
   line-height: var(--line-height-tight);
 }
 
 .stat-label {
   font-size: var(--font-size-xs);
-  color: var(--white-70);
+  color: var(--text-secondary);
   font-weight: var(--font-weight-medium);
 }
 
@@ -296,7 +296,7 @@
   flex-direction: column;
   gap: var(--space-1);
   font-size: var(--font-size-xs);
-  color: var(--white-60);
+  color: var(--text-tertiary);
 }
 
 .assignment-actions {
@@ -308,10 +308,10 @@
 .role-select,
 .status-select {
   padding: var(--space-1) var(--space-2);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
-  color: var(--white-80);
+  color: var(--input-text);
   font-size: var(--font-size-xs);
   min-width: 80px;
   transition: all var(--duration-300) ease;
@@ -320,8 +320,8 @@
 .role-select:focus,
 .status-select:focus {
   outline: none;
-  border-color: var(--color-primary-500);
-  background: var(--white-10);
+  border-color: var(--input-focus-border);
+  background: var(--input-bg);
 }
 
 .btn-sm {
@@ -340,7 +340,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: var(--modal-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -349,14 +349,14 @@
 }
 
 .modal-content {
-  background: var(--gradient-card);
-  border: 1px solid var(--glass-border);
+  background: var(--modal-bg);
+  border: 1px solid var(--modal-border);
   border-radius: var(--radius-xl);
   width: 90%;
   max-width: 600px;
   max-height: 90vh;
   overflow: hidden;
-  box-shadow: var(--shadow-2xl);
+  box-shadow: var(--modal-shadow);
 }
 
 .modal-header {
@@ -371,7 +371,7 @@
 .modal-title {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -379,7 +379,7 @@
   background: none;
   border: none;
   font-size: var(--font-size-2xl);
-  color: var(--white-70);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: var(--space-1);
   border-radius: var(--radius-md);
@@ -387,8 +387,8 @@
 }
 
 .modal-close:hover {
-  color: white;
-  background: var(--white-10);
+  color: var(--text-primary);
+  background: var(--surface-hover);
 }
 
 .modal-body {
@@ -405,26 +405,26 @@
   display: block;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--white-80);
+  color: var(--text-secondary);
   margin-bottom: var(--space-2);
 }
 
 .form-select {
   width: 100%;
   padding: var(--space-3);
-  background: var(--glass-dark-bg);
-  border: 1px solid var(--glass-dark-border);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-md);
-  color: white;
+  color: var(--input-text);
   font-size: var(--font-size-base);
   transition: all var(--duration-300) ease;
 }
 
 .form-select:focus {
   outline: none;
-  border-color: var(--color-primary-500);
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
-  background: var(--white-12);
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-shadow);
+  background: var(--input-bg);
 }
 
 /* Roles Grid */
@@ -450,8 +450,8 @@
 }
 
 .role-option.selected {
-  border-color: var(--color-primary-500);
-  background: rgba(102, 126, 234, 0.1);
+  border-color: var(--brand-primary);
+  background: var(--surface-selected);
 }
 
 .role-radio {
@@ -479,12 +479,12 @@
 .role-option-name {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
 }
 
 .role-option-description {
   font-size: var(--font-size-sm);
-  color: var(--white-70);
+  color: var(--text-secondary);
   margin: 0;
   line-height: var(--line-height-relaxed);
 }
@@ -511,8 +511,8 @@
 .loading-spinner {
   width: var(--space-12);
   height: var(--space-12);
-  border: 3px solid var(--white-20);
-  border-top: 3px solid var(--color-primary-500);
+  border: 3px solid var(--border-primary);
+  border-top: 3px solid var(--brand-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: var(--space-4);
@@ -525,7 +525,7 @@
 
 .loading-text {
   font-size: var(--font-size-lg);
-  color: var(--white-80);
+  color: var(--text-secondary);
 }
 
 .error-container,
@@ -542,21 +542,21 @@
 }
 
 .empty-state-icon {
-  color: var(--white-40);
+  color: var(--text-muted);
 }
 
 .error-title,
 .empty-state-title {
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
   margin-bottom: var(--space-3);
 }
 
 .error-message,
 .empty-state-description {
   font-size: var(--font-size-base);
-  color: var(--white-80);
+  color: var(--text-secondary);
   margin-bottom: var(--space-6);
   line-height: var(--line-height-relaxed);
 }
@@ -582,8 +582,8 @@
 }
 
 .btn-primary {
-  background: var(--gradient-primary);
-  color: white;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -593,20 +593,20 @@
 }
 
 .btn-secondary {
-  background: var(--glass-bg);
-  color: var(--white-80);
-  border: 1px solid var(--glass-border);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--btn-border);
 }
 
 .btn-secondary:hover {
-  background: var(--white-10);
-  border-color: var(--white-20);
-  color: white;
+  background: var(--btn-hover-bg);
+  border-color: var(--btn-hover-border);
+  color: var(--btn-hover-text);
 }
 
 .btn-warning {
   background: var(--color-warning);
-  color: white;
+  color: var(--text-inverse);
 }
 
 .btn-warning:hover {

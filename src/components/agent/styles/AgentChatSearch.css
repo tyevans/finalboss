@@ -1,0 +1,78 @@
+/* ==============================================
+   AGENT CHAT - SEARCH HEADER
+   Search bar and header styles
+   ============================================== */
+
+/* Search Header */
+.search-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--surface-primary);
+  border-bottom: 1px solid var(--border-primary);
+  padding: var(--space-6) 0;
+  box-shadow: var(--shadow-sm);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.search-container {
+  max-width: var(--container-2xl);
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+}
+
+.search-input-wrapper {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-xl);
+  color: var(--input-text);
+  font-size: var(--font-size-base);
+  transition: all var(--transition-normal);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-shadow);
+}
+
+.search-input::placeholder {
+  color: var(--input-placeholder);
+}
+
+/* Search Responsive */
+@media (max-width: 768px) {
+  .search-container {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .search-header {
+    padding: var(--space-4) 0;
+  }
+  
+  .search-container {
+    padding: 0 var(--space-3);
+  }
+}

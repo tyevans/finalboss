@@ -222,9 +222,13 @@ class AgentQueryService:
             
             # Create tool results message as system message to avoid confusing the LLM
             tool_results_text = self.tool_execution_service.format_tool_results(tool_results)
+            
+            # Check if we should encourage more tool usage based on results
+            encouragement = self._assess_information_sufficiency(tool_results, request.message, iteration)
+            
             conversation_messages.append({
                 "role": "system",
-                "content": f"Tool execution results:\n{tool_results_text}\n\nNow provide your final response to the user's original request: \"{request.message}\""
+                "content": f"Tool execution results:\n{tool_results_text}\n\n{encouragement}"
             })
             
             # Create new request with conversation context
@@ -258,6 +262,64 @@ class AgentQueryService:
         """Get query statistics for an agent."""
         return self.query_stats_service.get_agent_query_stats(agent_id, organization_id)
     
+    def _assess_information_sufficiency(self, tool_results: list, user_message: str, iteration: int) -> str:
+        """
+        Assess if the gathered information is sufficient and provide guidance for next steps.
+        
+        Args:
+            tool_results: Results from the current tool execution round
+            user_message: Original user request
+            iteration: Current iteration number (0-based)
+        
+        Returns:
+            String with guidance for the model on whether to continue gathering info or respond
+        """
+        # Check for failed tools
+        failed_tools = [r for r in tool_results if not r.get('success', False)]
+        successful_tools = [r for r in tool_results if r.get('success', False)]
+        
+        # On first iteration, always encourage more investigation unless we have very comprehensive results
+        if iteration == 0:
+            if len(successful_tools) == 0:
+                return ("INSUFFICIENT INFORMATION: All tool calls failed. Try different approaches or tools to gather information before responding. "
+                       "Consider using alternative search terms or different tools that might work better.")
+            elif len(successful_tools) == 1:
+                return ("CONTINUE RESEARCH: You've made good progress with initial tool calls. Before providing your final response, "
+                       "consider gathering additional supporting information from other sources or perspectives. "
+                       "Cross-reference findings or explore related aspects to build confidence in your answer.")
+        
+        # For later iterations, be more selective but still encourage thoroughness
+        if iteration == 1:
+            if len(successful_tools) == 0:
+                return ("RESEARCH INCOMPLETE: Previous tools didn't provide sufficient information. "
+                       "Try different search strategies, alternative tools, or refined parameters before responding.")
+            else:
+                return ("GOOD PROGRESS: You've gathered some information from multiple rounds. "
+                       "Assess if you have enough supporting evidence to confidently answer the user's question. "
+                       "If you need more specific details or want to verify information, continue with targeted tool calls. "
+                       f"Otherwise, provide your response to: \"{user_message}\"")
+        
+        # For iterations 2+, encourage wrapping up unless there are clear gaps
+        has_clear_gaps = any(
+            "insufficient" in str(result.get('result', '')).lower() or 
+            "not found" in str(result.get('result', '')).lower() or
+            "error" in str(result.get('result', '')).lower() or
+            len(str(result.get('result', '')).strip()) < 20  # Very short results might indicate incomplete info
+            for result in successful_tools
+        )
+        
+        # Also check if we have very few successful results
+        if len(successful_tools) == 0:
+            return ("RESEARCH INCOMPLETE: No successful tool calls in this round. "
+                   "Try different search strategies or alternative tools before responding.")
+        elif has_clear_gaps or len(successful_tools) < 2:
+            return ("GAPS IDENTIFIED: Some tool results seem incomplete or you may need more diverse sources. "
+                   "Consider one more targeted search or tool call to fill these gaps, then provide your response.")
+        else:
+            return ("COMPREHENSIVE RESEARCH COMPLETE: You've gathered substantial information through multiple tool calls. "
+                   "You should now have sufficient supporting evidence to provide a well-informed response. "
+                   f"Provide your final answer to the user's request: \"{user_message}\"")
+
     async def cleanup(self):
         """Clean up resources."""
         if hasattr(self, 'inference_service'):
@@ -267,7 +329,9 @@ class AgentQueryService:
         self, 
         agent_id: UUID, 
         request: AgentQueryRequest, 
-        organization_id: UUID
+        organization_id: UUID,
+        session_id: UUID = None,
+        message_id: UUID = None
     ):
         """
         Stream query response from an agent in real-time chunks with tool call support.
@@ -317,7 +381,7 @@ class AgentQueryService:
         
         try:
             # Use the streaming version of _process_query_with_tools
-            async for chunk in self._process_streaming_query_with_tools(agent, backend, request):
+            async for chunk in self._process_streaming_query_with_tools(agent, backend, request, session_id, message_id):
                 yield chunk
                 
             # Update query status to completed
@@ -339,6 +403,8 @@ class AgentQueryService:
         agent: Agent, 
         backend: InferenceBackend, 
         request: AgentQueryRequest,
+        session_id: UUID = None,
+        message_id: UUID = None,
         max_iterations: int = 5
     ):
         """
@@ -365,14 +431,15 @@ class AgentQueryService:
         current_request = enhanced_request
         
         for iteration in range(max_iterations):
-            # Simple streaming approach:
-            # 1. Buffer first few chunks to check for tool patterns quickly
-            # 2. Once we're confident, either stream immediately or continue buffering
+            # Enhanced streaming approach:
+            # 1. Buffer content to check for USE_TOOL patterns
+            # 2. Stream content including tool calls, then execute tools
+            # 3. Continue with next iteration if tools were executed
             
             response_chunks = []
             partial_response = ""
-            check_threshold = 50  # Check first 50 characters for tool patterns
-            streaming_mode = None  # None = checking, True = streaming, False = buffering
+            check_threshold = 200  # Increased to avoid cutting off tags
+            streaming_mode = None  # None = checking, True = streaming, False = buffering for tools
             
             async for chunk in self.inference_service.stream_query(agent, backend, current_request):
                 response_chunks.append(chunk)
@@ -381,13 +448,13 @@ class AgentQueryService:
                 # Determine mode if not set yet
                 if streaming_mode is None:
                     if len(partial_response) >= check_threshold:
-                        # Check for tool call patterns
-                        has_tool_patterns = any(pattern in partial_response.lower() for pattern in [
-                            '<function', '<tool', 'function_name', 'tool_call', 'execute', 'call_function'
+                        # Check for actual USE_TOOL pattern or other tool indicators
+                        has_tool_patterns = any(pattern in partial_response.upper() for pattern in [
+                            'USE_TOOL:', 'TOOL_CALL:', '<FUNCTION', '<TOOL', 'EXECUTE_TOOL'
                         ])
                         
                         if has_tool_patterns:
-                            streaming_mode = False  # Buffer everything
+                            streaming_mode = False  # Buffer everything to parse tools
                         else:
                             streaming_mode = True   # Stream everything
                             # Stream all buffered chunks first
@@ -402,7 +469,7 @@ class AgentQueryService:
                 
                 # If in buffering mode, just continue (chunk already added to response_chunks)
             
-            # If we never started streaming, we have everything buffered
+            # Get the complete response
             response_text = "".join(response_chunks)
             
             # Parse response for actual tool calls
@@ -416,9 +483,69 @@ class AgentQueryService:
                             yield chunk
                 return
             
+            # Tool calls found - first stream the content including tool calls
+            if streaming_mode != True:  # We buffered, now stream it
+                for chunk in response_chunks:
+                    if chunk:
+                        yield chunk
+            
             # Tool calls found - we need to execute them and continue the conversation
+            # Generate execution IDs for each tool call
+            import uuid
+            tool_execution_ids = [f"exec_{uuid.uuid4().hex[:8]}" for _ in tool_calls]
+            
+            # Send tool execution events if we have session/message context
+            if session_id and message_id:
+                from schemas.agent_chat_session import WebSocketToolExecution
+                
+                # Send events for each tool call
+                for tool_call, execution_id in zip(tool_calls, tool_execution_ids):
+                    # Send pending event
+                    yield {
+                        "type": "tool_execution",
+                        "data": WebSocketToolExecution(
+                            session_id=session_id,
+                            message_id=message_id,
+                            execution_id=execution_id,
+                            tool_name=tool_call["name"],
+                            parameters=tool_call["parameters"],
+                            status="pending"
+                        ).dict()
+                    }
+                    
+                    # Send executing event
+                    yield {
+                        "type": "tool_execution",
+                        "data": WebSocketToolExecution(
+                            session_id=session_id,
+                            message_id=message_id,
+                            execution_id=execution_id,
+                            tool_name=tool_call["name"],
+                            parameters=tool_call["parameters"],
+                            status="executing"
+                        ).dict()
+                    }
+            
             # Execute tools and prepare next iteration
             tool_results = await self.tool_execution_service.execute_tool_calls(agent, tool_calls)
+            
+            # Send completion events for each tool
+            if session_id and message_id:
+                for tool_call, result, execution_id in zip(tool_calls, tool_results, tool_execution_ids):
+                    yield {
+                        "type": "tool_execution",
+                        "data": WebSocketToolExecution(
+                            session_id=session_id,
+                            message_id=message_id,
+                            execution_id=execution_id,
+                            tool_name=tool_call["name"],
+                            parameters=tool_call["parameters"],
+                            status="completed" if result.get("success") else "failed",
+                            result=result.get("result") if result.get("success") else None,
+                            error=result.get("error") if not result.get("success") else None,
+                            execution_time=result.get("execution_time", 0.0)
+                        ).dict()
+                    }
             
             # Add conversation context and prepare next request
             conversation_messages.append({
@@ -428,9 +555,13 @@ class AgentQueryService:
             
             # Create tool results message as system message to avoid confusing the LLM
             tool_results_text = self.tool_execution_service.format_tool_results(tool_results)
+            
+            # Check if we should encourage more tool usage based on results
+            encouragement = self._assess_information_sufficiency(tool_results, request.message, iteration)
+            
             conversation_messages.append({
                 "role": "system",
-                "content": f"Tool execution results:\n{tool_results_text}\n\nNow provide your final response to the user's original request: \"{request.message}\""
+                "content": f"Tool execution results:\n{tool_results_text}\n\n{encouragement}"
             })
             
             # Create new request with conversation context
@@ -446,6 +577,9 @@ class AgentQueryService:
                 temperature=current_request.temperature,
                 stream=current_request.stream
             )
+            
+            # Add a separator to indicate continuation after tool execution
+            yield "\n\n"
         
         # If we've reached max iterations, stream the final response
         async for chunk in self.inference_service.stream_query(agent, backend, current_request):

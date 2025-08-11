@@ -1,0 +1,530 @@
+/* Tool Call Display Styles - Matching Thinking Boxes */
+
+.tool-call-display {
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  background: var(--surface-tertiary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.5rem;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.tool-call-display.collapsed {
+  background: var(--surface-secondary);
+}
+
+.tool-call-display:hover {
+  background: var(--surface-hover);
+}
+
+/* Tool Header - Matching Thinking Header */
+.tool-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tool-header.clickable:hover {
+  background: var(--surface-hover);
+  border-radius: 0.25rem;
+}
+
+.tool-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.tool-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Expand Toggle - Matching Thinking Collapse Icon */
+.expand-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.expand-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Tool Icons - Matching Thinking Icon Style */
+.tool-type-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--brand-secondary);
+}
+
+.tool-name {
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Status Icons */
+.status-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 0.5rem;
+}
+
+.status-icon.pending {
+  color: var(--text-muted);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-icon.spinning {
+  color: var(--brand-primary);
+  animation: spin 1s linear infinite;
+}
+
+.status-icon.success {
+  color: var(--color-success);
+}
+
+.status-icon.error {
+  color: var(--color-error);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Execution Time */
+.execution-time {
+  font-size: 0.75rem;
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  color: var(--text-muted);
+}
+
+.executing-label {
+  color: var(--brand-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  animation: fadeInOut 1.5s ease-in-out infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Tool Details (Expanded) - Matching Thinking Content */
+.tool-details {
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tool-section {
+  margin-top: 1rem;
+}
+
+.tool-section:first-child {
+  margin-top: 0;
+}
+
+.tool-section h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+/* Parameters */
+.parameters-list {
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+
+.parameter-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.parameter-item:last-child {
+  margin-bottom: 0;
+}
+
+.parameter-key {
+  color: var(--brand-secondary);
+  font-weight: 500;
+  margin-right: 0.5rem;
+  min-width: 100px;
+}
+
+.parameter-value {
+  color: var(--text-secondary);
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.75rem;
+  word-break: break-word;
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  background: var(--surface-primary);
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-primary);
+}
+
+/* Tool Output */
+.tool-output {
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 0.25rem;
+}
+
+.tool-output.error {
+  border-left: 3px solid var(--color-error);
+  background: var(--color-error-light);
+}
+
+.tool-output.success {
+  border-left: 3px solid var(--color-success);
+  background: var(--color-success-light);
+}
+
+.error-message {
+  color: var(--color-error);
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+
+.result-content {
+  color: var(--text-secondary);
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.result-json {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+/* Status Messages */
+.pending-message {
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-style: italic;
+}
+
+.executing-message {
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.inline-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Tool Metadata */
+.tool-metadata {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.metadata-item {
+  font-family: 'Fira Code', monospace;
+}
+
+/* Tool Status States */
+.tool-call-display.executing {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.05);
+  animation: pulseBlue 2s ease-in-out infinite;
+}
+
+@keyframes pulseBlue {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px 5px rgba(59, 130, 246, 0.3);
+  }
+}
+
+.tool-call-display.completed {
+  border-color: rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.03);
+  animation: fadeInSuccess 0.5s ease;
+}
+
+@keyframes fadeInSuccess {
+  from {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tool-call-display.failed {
+  border-color: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.03);
+  animation: shakeError 0.3s ease;
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Tool Calls Container in Chat */
+.tool-calls-container {
+  margin: 12px 0;
+  padding: 12px;
+  background: rgba(139, 92, 246, 0.03);
+  border-radius: 8px;
+  border: 1px solid rgba(139, 92, 246, 0.1);
+}
+
+/* Tool call inline display */
+.tool-call-inline {
+  margin: 12px 0;
+  animation: slideInFromLeft 0.4s ease;
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.tool-calls-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(139, 92, 246, 0.8);
+}
+
+.tool-calls-header svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Inline Tool Badges (for simple display) */
+.tool-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #8b5cf6;
+  margin: 0 4px;
+  transition: all 0.2s ease;
+}
+
+.tool-badge:hover {
+  background: rgba(139, 92, 246, 0.2);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(139, 92, 246, 0.2);
+}
+
+.tool-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Scrollbar Styling for Tool Output */
+.tool-output::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tool-output::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.tool-output::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 3px;
+}
+
+.tool-output::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .tool-call-display {
+    margin: 8px 0;
+    border-radius: 8px;
+  }
+  
+  .tool-header {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  
+  .tool-header-right {
+    gap: 8px;
+    font-size: 12px;
+  }
+  
+  .tool-name {
+    font-size: 13px;
+  }
+  
+  .parameters-list {
+    padding: 12px;
+  }
+  
+  .parameter-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .parameter-key {
+    min-width: auto;
+    margin-right: 0;
+    margin-bottom: 4px;
+  }
+  
+  .parameter-value {
+    width: 100%;
+    font-size: 11px;
+  }
+  
+  .execution-time {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+  
+  .tool-output {
+    padding: 12px;
+    font-size: 12px;
+    max-height: 250px;
+  }
+}
+
+/* Dark Mode Adjustments */
+@media (prefers-color-scheme: light) {
+  .tool-call-display {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.04) 0%, rgba(59, 130, 246, 0.04) 100%);
+    border-color: rgba(139, 92, 246, 0.3);
+  }
+  
+  .tool-name {
+    color: #1f2937;
+  }
+  
+  .parameter-key {
+    color: #6b46c1;
+  }
+  
+  .parameter-value,
+  .result-content {
+    color: #374151;
+    background: rgba(0, 0, 0, 0.02);
+  }
+  
+  .tool-metadata {
+    color: #6b7280;
+  }
+  
+  .pending-message {
+    background: rgba(107, 114, 128, 0.05);
+    border-color: rgba(107, 114, 128, 0.2);
+    color: #6b7280;
+  }
+  
+  .executing-message {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.06), rgba(99, 102, 241, 0.04));
+    color: #2563eb;
+  }
+}

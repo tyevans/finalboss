@@ -1,0 +1,95 @@
+/* ==============================================
+   DASHBOARD LAYOUT STYLES
+   Proper containment and layout structure
+   ============================================== */
+
+/* Main Dashboard Layout Container */
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  position: relative;
+}
+
+/* Main Content Area - Next to Sidebar */
+.main-content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Prevent flex item from overflowing */
+  margin-left: 280px; /* Width of expanded sidebar - matches DashboardSidebar.css */
+  transition: margin-left var(--transition-normal);
+  background: var(--bg-primary);
+}
+
+/* When sidebar is collapsed */
+.dashboard-layout.sidebar-collapsed .main-content-area {
+  margin-left: 64px; /* Width of collapsed sidebar - matches DashboardSidebar.css */
+}
+
+/* Main Content Container */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden; /* Prevent horizontal overflow */
+  background: transparent;
+}
+
+/* Dashboard Content Wrapper */
+.dashboard-content {
+  padding: var(--space-6);
+  background: transparent;
+}
+
+/* Container for proper width constraint */
+.dashboard-content .container {
+  max-width: var(--container-2xl);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  width: 100%;
+}
+
+/* AgentChatPage specific fixes */
+.agent-chat-page {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.agent-chat-page .search-header {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.agent-chat-page .chat-page-content {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .main-content-area {
+    margin-left: 64px; /* Always use collapsed width on smaller screens - matches DashboardSidebar.css */
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+  
+  .main-content-area {
+    margin-left: 0;
+    margin-top: 60px; /* Height of mobile header/sidebar */
+  }
+  
+  .dashboard-content {
+    padding: var(--space-4);
+  }
+  
+  .dashboard-content .container {
+    padding: 0 var(--space-2);
+  }
+}

@@ -41,6 +41,7 @@ class Organization(Base):
     agents = relationship("Agent", back_populates="organization")
     inference_backends = relationship("InferenceBackend", back_populates="organization")
     projects = relationship("Project", back_populates="organization")
+    workspaces = relationship("Workspace", back_populates="organization")
     
     def __repr__(self):
         return f"<Organization(id={self.id}, name='{self.name}', slug='{self.slug}')>"

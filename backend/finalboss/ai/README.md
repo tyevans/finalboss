@@ -23,8 +23,7 @@ The abstraction layer uses a provider pattern where different component types re
 3. **Memory Provider**: Provides access to agent memories and knowledge
 4. **Goal Provider**: Provides current goals and objectives
 5. **Communication Provider**: Provides messaging and communication capabilities
-6. **Inventory Provider**: Provides resource and item information
-7. **Tool Provider**: Provides access to available tools and capabilities
+6. **Tool Provider**: Provides access to available tools and capabilities
 
 ### Key Benefits
 

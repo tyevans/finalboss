@@ -213,7 +213,8 @@
   background: rgba(255, 255, 255, 0.02);
 }
 
-.section-title {
+/* Marketing page specific section title overrides */
+.marketing-page .section-title {
   text-align: center;
   font-size: var(--font-size-4xl);
   font-weight: var(--font-weight-extrabold);
@@ -545,7 +546,7 @@
     font-size: var(--font-size-xl);
   }
   
-  .section-title {
+  .marketing-page .section-title {
     font-size: var(--font-size-3xl);
   }
   

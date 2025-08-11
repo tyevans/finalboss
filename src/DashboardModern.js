@@ -3,11 +3,16 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import apiClient from './api';
 import { OrganizationManagement } from './components/organization';
-import { AgentManagement, AgentFleetCard, AgentChatPage } from './components/agent';
+import { AgentFleetCard, AgentChatPage } from './components/agent';
+import ECSAgentManagement from './components/agent/ECSAgentManagement';
+import EnhancedAgentChat from './components/agent/EnhancedAgentChat';
+import AgentDetailsPage from './components/agent/AgentDetailsPage';
+import ECSChat from './components/agent/ECSChat';
 import { InferenceBackendManagement } from './components/infrastructure';
 import { UserManagement } from './components/user';
 import { ProjectManagement, ProjectDashboardCard, ProjectView } from './components/project';
 import { ToolsManagement } from './components/tools';
+import { MCPServerManagement } from './components/mcp';
 import { 
   WelcomeSection, 
   StatsOverview, 
@@ -50,9 +55,12 @@ const Dashboard = () => {
     if (path === '/organizations') return 'organizations';
     if (path === '/projects') return 'projects';
     if (path.startsWith('/projects/')) return 'project-detail';
-    if (path === '/agents') return 'agents';
+    if (path.startsWith('/agents/')) return 'agent-detail';
+    if (path === '/agents' || path === '/agents-ecs') return 'agents';
     if (path === '/chat') return 'chat';
+    if (path === '/chat-ecs') return 'chat-ecs';
     if (path === '/tools') return 'tools';
+    if (path === '/mcp-servers') return 'mcp-servers';
     if (path === '/backends') return 'backends';
     if (path === '/users') return 'users';
     return 'overview'; // Default to overview for /dashboard and any other paths
@@ -90,6 +98,7 @@ const Dashboard = () => {
       'projects': '/projects',
       'agents': '/agents',
       'chat': '/chat',
+      'chat-ecs': '/chat-ecs',
       'tools': '/tools',
       'backends': '/backends',
       'users': '/users'
@@ -202,18 +211,31 @@ const Dashboard = () => {
         </div>
       </div>
     </div>
-  );      case 'agents':
+  );
+
+      case 'agents':
         return (
           <div className="dashboard-content">
             <div className="container">
-              <AgentManagement currentOrganization={currentOrganization} />
+              <ECSAgentManagement currentOrganization={currentOrganization} />
             </div>
           </div>
         );
 
       case 'chat':
         return (
-          <AgentChatPage currentOrganization={currentOrganization} />
+          <div className="dashboard-content">
+            <AgentChatPage currentOrganization={currentOrganization} />
+          </div>
+        );
+
+      case 'chat-ecs':
+        return (
+          <div className="dashboard-content">
+            <div className="container">
+              <ECSChat />
+            </div>
+          </div>
         );
 
       case 'projects':
@@ -230,6 +252,14 @@ const Dashboard = () => {
           <div className="dashboard-content">
             <div className="container">
               <ProjectView currentOrganization={currentOrganization} />
+            </div>
+          </div>
+        );
+      case 'agent-detail':
+        return (
+          <div className="dashboard-content">
+            <div className="container">
+              <AgentDetailsPage currentOrganization={currentOrganization} />
             </div>
           </div>
         );
@@ -257,6 +287,15 @@ const Dashboard = () => {
           <div className="dashboard-content">
             <div className="container">
               <ToolsManagement currentOrganization={currentOrganization} />
+            </div>
+          </div>
+        );
+
+      case 'mcp-servers':
+        return (
+          <div className="dashboard-content">
+            <div className="container">
+              <MCPServerManagement organizationId={currentOrganization?.id} />
             </div>
           </div>
         );

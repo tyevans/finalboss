@@ -391,6 +391,22 @@ class MCPClientComponent(Component):
     def increment_tool_usage(self, tool_name: str) -> None:
         """Increment usage count for a tool."""
         self.tool_usage_stats[tool_name] = self.tool_usage_stats.get(tool_name, 0) + 1
+    
+    def register_builtin_tool(self, tool_schema: ToolSchema) -> None:
+        """Register a built-in tool with this component.
+        
+        Args:
+            tool_schema: The tool schema to register
+        """
+        self.discovered_tools[tool_schema.name] = tool_schema
+    
+    def register_builtin_tools(self, tool_schemas: Dict[str, ToolSchema]) -> None:
+        """Register multiple built-in tools with this component.
+        
+        Args:
+            tool_schemas: Dictionary of tool name to ToolSchema
+        """
+        self.discovered_tools.update(tool_schemas)
 
 
 # Exception classes for MCP operations

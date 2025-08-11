@@ -1,0 +1,537 @@
+/* ==============================================
+   AGENT COMPONENTS - SHARED STYLES
+   Consolidated styles for all agent components
+   Following design system principles - Updated for light theme
+   ============================================== */
+
+/* ==============================================
+   AGENT CARDS
+   ============================================== */
+
+.agent-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--card-shadow);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.agent-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--border-focus);
+}
+
+.agent-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+}
+
+.agent-card-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.agent-card-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+}
+
+.agent-card-body {
+  margin-bottom: var(--space-4);
+}
+
+.agent-card-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.agent-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-primary);
+}
+
+/* ==============================================
+   AGENT STATUS BADGES
+   ============================================== */
+
+.agent-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  text-transform: capitalize;
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--badge-text);
+}
+
+.agent-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.agent-status-badge.active,
+.agent-status-badge.busy {
+  color: var(--color-success);
+  background: var(--color-success-light);
+  border-color: var(--color-success);
+}
+
+.agent-status-badge.error {
+  color: var(--color-error);
+  background: var(--color-error-light);
+  border-color: var(--color-error);
+}
+
+.agent-status-badge.warning,
+.agent-status-badge.paused {
+  color: var(--color-warning);
+  background: var(--color-warning-light);
+  border-color: var(--color-warning);
+}
+
+.agent-status-badge.idle,
+.agent-status-badge.inactive {
+  color: var(--text-tertiary);
+  background: var(--surface-tertiary);
+  border-color: var(--border-secondary);
+}
+
+/* ==============================================
+   AGENT CHAT INTERFACE
+   ============================================== */
+
+.agent-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg-primary);
+}
+
+.agent-chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--surface-primary);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.agent-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--bg-secondary);
+}
+
+.agent-message {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  animation: fadeIn 0.3s ease;
+}
+
+.agent-message.user {
+  flex-direction: row-reverse;
+}
+
+.agent-message-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+}
+
+.agent-message-content {
+  max-width: 70%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+}
+
+.agent-message.user .agent-message-content {
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+  border: none;
+}
+
+.agent-chat-input-container {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-primary);
+  border-top: 1px solid var(--border-primary);
+}
+
+.agent-chat-input {
+  flex: 1;
+  padding: var(--space-3);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-lg);
+  color: var(--input-text);
+  font-size: var(--font-size-base);
+  resize: none;
+}
+
+.agent-chat-input:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-shadow);
+}
+
+.agent-chat-input::placeholder {
+  color: var(--input-placeholder);
+}
+
+.agent-chat-send-btn {
+  padding: var(--space-3) var(--space-4);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.agent-chat-send-btn:hover {
+  background: var(--btn-primary-hover-bg);
+  transform: translateY(-1px);
+}
+
+.agent-chat-send-btn:disabled {
+  background: var(--interactive-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.agent-chat-send-btn:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ==============================================
+   AGENT TOOLS
+   ============================================== */
+
+.agent-tools-container {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  box-shadow: var(--card-shadow);
+}
+
+.agent-tools-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.agent-tools-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.agent-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.agent-tool-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.agent-tool-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-secondary);
+}
+
+.agent-tool-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.agent-tool-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-sm);
+  text-transform: capitalize;
+  background: var(--color-info-light);
+  color: var(--color-info);
+  border: 1px solid var(--color-info);
+}
+
+/* ==============================================
+   AGENT METRICS
+   ============================================== */
+
+.agent-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.agent-metric-item {
+  text-align: center;
+  padding: var(--space-2);
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+}
+
+.agent-metric-value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.agent-metric-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ==============================================
+   LOADING & EMPTY STATES
+   ============================================== */
+
+.agent-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  color: var(--text-secondary);
+}
+
+.agent-loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-primary);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.agent-empty {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--text-secondary);
+}
+
+.agent-empty-icon {
+  font-size: var(--font-size-4xl);
+  margin-bottom: var(--space-3);
+  opacity: 0.5;
+  color: var(--text-muted);
+}
+
+.agent-empty-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.agent-empty-description {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+}
+
+/* ==============================================
+   ANIMATIONS
+   ============================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ==============================================
+   UTILITY CLASSES
+   ============================================== */
+
+.agent-text-primary { color: var(--text-primary); }
+.agent-text-secondary { color: var(--text-secondary); }
+.agent-text-muted { color: var(--text-muted); }
+.agent-text-success { color: var(--color-success); }
+.agent-text-error { color: var(--color-error); }
+.agent-text-warning { color: var(--color-warning); }
+
+.agent-bg-primary { background: var(--bg-primary); }
+.agent-bg-secondary { background: var(--bg-secondary); }
+.agent-bg-surface { background: var(--surface-primary); }
+
+.agent-border-primary { border-color: var(--border-primary); }
+.agent-border-focus { border-color: var(--border-focus); }
+
+/* ==============================================
+   RESPONSIVE DESIGN
+   ============================================== */
+
+@media (max-width: 768px) {
+  .agent-card {
+    padding: var(--space-3);
+  }
+  
+  .agent-metrics {
+    grid-template-columns: 1fr;
+  }
+  
+  .agent-message-content {
+    max-width: 85%;
+  }
+  
+  .agent-chat-header {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  
+  .agent-tools-list {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .agent-card {
+    padding: var(--space-2);
+  }
+  
+  .agent-message-content {
+    max-width: 90%;
+  }
+  
+  .agent-chat-input-container {
+    padding: var(--space-3);
+  }
+  
+  .agent-tools-container {
+    padding: var(--space-2);
+  }
+}
+
+/* ==============================================
+   ACCESSIBILITY ENHANCEMENTS
+   ============================================== */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .agent-status-badge {
+    font-weight: var(--font-weight-semibold);
+    border-width: 2px;
+  }
+  
+  .agent-tool-item,
+  .agent-metric-item {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .agent-card,
+  .agent-tool-item,
+  .agent-chat-send-btn,
+  .agent-message {
+    transition: none;
+    animation: none;
+  }
+  
+  .agent-card:hover {
+    transform: none;
+  }
+  
+  .agent-chat-send-btn:hover {
+    transform: none;
+  }
+  
+  .agent-loading-spinner {
+    animation: none;
+  }
+}
+
+/* Focus states for keyboard navigation */
+.agent-card:focus,
+.agent-tool-item:focus,
+.agent-chat-send-btn:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.agent-card:focus-visible,
+.agent-tool-item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

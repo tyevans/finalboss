@@ -2,8 +2,8 @@
 
 from abc import ABC, abstractmethod
 from typing import Dict, Any, List, Optional
-from ...components.ai import AIComponent, AIState
-from ...components.identity import IdentityComponent
+from ...ai.components import AIComponent, AIState
+# Removed finalboss.components.identity import - no longer used
 from ...core.entity import Entity
 from ...core.component import ComponentManager
 
@@ -26,7 +26,6 @@ class AIBackend(ABC):
         self,
         entity: Entity,
         ai_component: AIComponent,
-        identity: IdentityComponent,
         context: Dict[str, Any],
         component_manager: ComponentManager
     ) -> Dict[str, Any]:
@@ -36,7 +35,6 @@ class AIBackend(ABC):
         Args:
             entity: The entity being processed
             ai_component: The AI component containing current state and parameters
-            identity: The identity component with agent info
             context: Dictionary containing agent context (goals, memory, position, etc.)
             component_manager: Component manager for accessing other components
 

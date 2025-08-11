@@ -5,11 +5,11 @@ import traceback
 from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional
 
-from ....components.mcp import (
+from ..components import (
     MCPConnection, ToolResult, MCPServerConfig,
     MCPError, ConnectionError
 )
-from ....utils.logging_config import get_system_logger
+from finalboss.utils.logging_config import get_system_logger
 from .utils import process_tool_response, handle_connection_cleanup
 
 logger = get_system_logger("MCP.BaseConnection")

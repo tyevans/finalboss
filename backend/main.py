@@ -5,9 +5,11 @@ from keycloak import KeycloakOpenID
 from config import settings
 from typing import Optional
 import logging
+import asyncio
 
 # Import routers
-from routers import organizations, users, agents, inference_backends, backend_configs, projects, project_agents, project_resources, agent_queries, agent_chat_sessions, tools, agent_tools, project_tools, mcp_servers, tool_execution
+from routers import organizations, users, inference_backends, backend_configs, projects, project_agents, project_resources, agent_queries, agent_chat_sessions, tools, agent_tools, project_tools, mcp_servers, tool_execution
+from routers import agents_ecs, chat_ecs, agent_tasks
 
 # Resolve forward references in schemas
 from schemas.resolve import resolve_forward_references
@@ -27,7 +29,7 @@ app = FastAPI(
 # Include routers
 app.include_router(organizations.router)
 app.include_router(users.router)
-app.include_router(agents.router)
+# Traditional agents router removed - consolidated into ECS agents router
 app.include_router(inference_backends.router)
 app.include_router(backend_configs.router)
 app.include_router(projects.router)
@@ -40,6 +42,17 @@ app.include_router(agent_tools.router)
 app.include_router(project_tools.router)
 app.include_router(mcp_servers.router)
 app.include_router(tool_execution.router)
+
+# Include ECS routers
+app.include_router(agents_ecs.router)
+app.include_router(chat_ecs.router)
+app.include_router(agent_tasks.router)
+
+# Include project world and workspace routers
+from routers import project_worlds, project_worlds_ws, workspaces
+app.include_router(project_worlds.router)
+app.include_router(project_worlds_ws.router)
+app.include_router(workspaces.router)
 
 # CORS middleware for React app
 app.add_middleware(
@@ -81,6 +94,13 @@ async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(secur
             detail="Invalid authentication credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+# Startup event - ECS world will be started on-demand
+@app.on_event("startup")
+async def startup_event():
+    """Initialize application on startup"""
+    logger.info("FastAPI application started")
+    logger.info("ECS world will be initialized on-demand during chat sessions or orchestration")
 
 # Health check endpoint
 @app.get("/health")

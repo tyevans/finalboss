@@ -1,0 +1,47 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": ["import-glob", "layer"]
+      }
+    ],
+    "color-hex-length": "short",
+    "color-named": "never",
+    "declaration-block-no-redundant-longhand-properties": true,
+    "declaration-block-single-line-max-declarations": 1,
+    "font-family-name-quotes": "always-where-recommended",
+    "function-url-quotes": "always",
+    "length-zero-no-unit": true,
+    "max-nesting-depth": 3,
+    "no-descending-specificity": null,
+    "number-max-precision": 4,
+    "property-no-vendor-prefix": true,
+    "selector-class-pattern": "^[a-z][a-z0-9-]*(__[a-z][a-z0-9-]*)?(--[a-z][a-z0-9-]*)?$|^u-[a-z][a-z0-9-]*$",
+    "selector-max-compound-selectors": 3,
+    "selector-max-id": 0,
+    "selector-no-qualifying-type": true,
+    "selector-pseudo-element-colon-notation": "double",
+    "shorthand-property-no-redundant-values": true,
+    "value-no-vendor-prefix": true,
+    "custom-property-pattern": "^[a-z][a-z0-9-]*$",
+    "declaration-property-value-disallowed-list": {
+      "border": ["none"],
+      "outline": ["none"]
+    },
+    "unit-disallowed-list": ["px"],
+    "unit-allowed-list": [
+      "rem",
+      "em",
+      "%",
+      "vh",
+      "vw",
+      "deg",
+      "s",
+      "ms",
+      "fr",
+      "ch"
+    ]
+  }
+}

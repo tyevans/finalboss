@@ -19,32 +19,12 @@ class ToolManager:
         """Register trading tools that agents can use."""
         logger.debug("Registering AI tools for agents")
 
-        async def view_inventory(params: str) -> str:
-            """Tool to view an agent's own inventory."""
-            return "view_inventory tool registered"
-
-        async def view_other_inventory(params: str) -> str:
-            """Tool to view another agent's inventory."""
-            return "view_other_inventory tool registered"
-
-        async def propose_trade(params: str) -> str:
-            """Tool to propose a trade with another agent."""
-            return "propose_trade tool registered"
-
-        async def accept_trade(params: str) -> str:
-            """Tool to accept a trade proposal."""
-            return "accept_trade tool registered"
-
         async def send_message(params: str) -> str:
             """Tool to send a message to another agent."""
             return "send_message tool registered"
 
         # Store tool references for later binding
         self.available_tools = {
-            'view_inventory': view_inventory,
-            'view_other_inventory': view_other_inventory,
-            'propose_trade': propose_trade,
-            'accept_trade': accept_trade,
             'send_message': send_message
         }
 

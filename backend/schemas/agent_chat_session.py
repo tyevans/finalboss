@@ -260,6 +260,7 @@ class WebSocketEventType(str, Enum):
     TYPING_STOP = "typing_stop"
     CONNECTION_STATUS = "connection_status"
     HEARTBEAT = "heartbeat"
+    TOOL_EXECUTION = "tool_execution"
 
 
 class WebSocketChatMessage(BaseModel):
@@ -312,4 +313,19 @@ class WebSocketError(BaseModel):
     message_id: Optional[UUID] = Field(None)
     error_type: str = Field(..., description="Type of error")
     error_message: str = Field(..., description="Error description")
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class WebSocketToolExecution(BaseModel):
+    """WebSocket event for tool executions."""
+    event_type: WebSocketEventType = Field(WebSocketEventType.TOOL_EXECUTION)
+    session_id: UUID
+    message_id: UUID
+    execution_id: str = Field(..., description="Unique tool execution ID")
+    tool_name: str = Field(..., description="Name of the tool being executed")
+    parameters: Dict[str, Any] = Field(..., description="Tool parameters")
+    status: str = Field(..., description="Execution status: pending, executing, completed, failed")
+    result: Optional[Any] = Field(None, description="Tool execution result")
+    error: Optional[str] = Field(None, description="Error message if failed")
+    execution_time: Optional[float] = Field(None, description="Execution time in seconds")
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

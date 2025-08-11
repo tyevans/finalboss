@@ -76,6 +76,14 @@ class BaseApiClient {
     return this.request(endpoint, { ...options, method: 'DELETE' });
   }
 
+  async patch(endpoint, data, options = {}) {
+    return this.request(endpoint, {
+      ...options,
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
   // Health check endpoint
   async healthCheck() {
     // Health endpoint is at root level, not under /api

@@ -137,6 +137,21 @@ const AppRoutes = () => {
       />
       
       <Route 
+        path="/agents/:agentId" 
+        element={
+          <ProtectedRoute>
+            <DashboardModern />
+          </ProtectedRoute>
+        } 
+      />
+      
+      {/* Redirect legacy ECS-specific routes to unified endpoints */}
+      <Route 
+        path="/agents-ecs" 
+        element={<Navigate to="/agents" replace />} 
+      />
+      
+      <Route 
         path="/chat" 
         element={
           <ProtectedRoute>
@@ -146,7 +161,25 @@ const AppRoutes = () => {
       />
       
       <Route 
+        path="/chat-ecs" 
+        element={
+          <ProtectedRoute>
+            <DashboardModern />
+          </ProtectedRoute>
+        } 
+      />
+      
+      <Route 
         path="/tools" 
+        element={
+          <ProtectedRoute>
+            <DashboardModern />
+          </ProtectedRoute>
+        } 
+      />
+      
+      <Route 
+        path="/mcp-servers" 
         element={
           <ProtectedRoute>
             <DashboardModern />

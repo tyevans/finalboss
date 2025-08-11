@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 from uuid import UUID
+import logging
 
 from database import get_db
 from services.auth import get_current_user, CurrentUser, require_organization_access
@@ -12,6 +13,7 @@ from models.agent_tool import AgentTool
 from models.agent import Agent
 from models.tool import Tool
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/agent-tools", tags=["agent-tools"])
 
 
@@ -22,20 +24,31 @@ async def assign_tool_to_agent(
     db: Session = Depends(get_db)
 ):
     """Assign a tool to an agent"""
+    logger.debug(f"User {current_user.username} (ID: {current_user.db_user.id}) attempting to assign tool {assignment_data.tool_id} to agent {assignment_data.agent_id}")
+    
     # Check if agent exists and user has access
     agent = db.query(Agent).filter(Agent.id == assignment_data.agent_id).first()
     if not agent:
+        logger.warning(f"Agent {assignment_data.agent_id} not found for user {current_user.username}")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
     
+    logger.debug(f"Agent {agent.id} belongs to organization {agent.organization_id}")
+    logger.debug(f"Checking organization access for user {current_user.username} to organization {agent.organization_id}")
+    
     await require_organization_access(str(agent.organization_id), current_user, db)
+    
+    logger.debug(f"User {current_user.username} has access to organization {agent.organization_id}")
     
     # Check if tool exists
     tool = db.query(Tool).filter(Tool.id == assignment_data.tool_id).first()
     if not tool:
+        logger.warning(f"Tool {assignment_data.tool_id} not found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tool not found")
     
     # Check if tool is accessible (public or same organization)
+    logger.debug(f"Tool {tool.id} - is_public: {tool.is_public}, organization_id: {tool.organization_id}")
     if not tool.is_public and tool.organization_id != agent.organization_id:
+        logger.warning(f"Tool {tool.id} not accessible to organization {agent.organization_id} (tool org: {tool.organization_id}, is_public: {tool.is_public})")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, 
             detail="Tool is not accessible to this agent's organization"
@@ -47,12 +60,14 @@ async def assign_tool_to_agent(
         AgentTool.tool_id == assignment_data.tool_id
     ).first()
     if existing_assignment:
+        logger.info(f"Tool {assignment_data.tool_id} already assigned to agent {assignment_data.agent_id}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, 
             detail="Tool is already assigned to this agent"
         )
     
     # Create the assignment
+    logger.info(f"Creating tool assignment: tool {assignment_data.tool_id} to agent {assignment_data.agent_id} by user {current_user.username}")
     assignment = AgentTool(
         **assignment_data.model_dump(),
         assigned_by_user_id=current_user.db_user.id
@@ -60,6 +75,7 @@ async def assign_tool_to_agent(
     db.add(assignment)
     db.commit()
     db.refresh(assignment)
+    logger.info(f"Successfully assigned tool {assignment_data.tool_id} to agent {assignment_data.agent_id}")
     
     # Load the tool relationship for the response
     db.refresh(assignment)

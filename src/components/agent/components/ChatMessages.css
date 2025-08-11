@@ -1,0 +1,339 @@
+/* ==============================================
+   CHAT MESSAGES COMPONENT STYLES
+   ============================================== */
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto; /* Enable vertical scrolling */
+  overflow-x: hidden; /* Hide horizontal scroll */
+  padding: 1rem;
+  background: var(--bg-primary);
+  position: relative;
+  min-height: 0; /* Important for flex overflow */
+  scroll-behavior: smooth;
+}
+
+.messages-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Message Styles */
+.chat-message {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  animation: fadeIn 0.3s ease;
+}
+
+.chat-message.user {
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 50%;
+}
+
+.avatar-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+}
+
+.chat-message.user .avatar-icon {
+  color: var(--brand-primary);
+}
+
+.message-content {
+  flex: 1;
+  max-width: 70%;
+}
+
+.chat-message.user .message-content {
+  align-items: flex-end;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.message-sender {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.message-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.message-text {
+  padding: 0.75rem 1rem;
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.chat-message.user .message-text {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--text-inverse);
+}
+
+.message-text.error {
+  background: var(--color-error-light);
+  border-color: var(--color-error);
+  color: var(--color-error-dark);
+}
+
+/* Message Metadata */
+.message-metadata {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.message-metadata span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Thinking Sections */
+.thinking-section {
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  background: var(--surface-tertiary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.thinking-section.collapsed {
+  background: var(--surface-secondary);
+}
+
+.thinking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.thinking-header.clickable:hover {
+  background: var(--surface-hover);
+  border-radius: 0.25rem;
+}
+
+.thinking-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.thinking-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--brand-secondary);
+}
+
+.collapse-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+.thinking-content {
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.thinking-tail-preview {
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+/* Streaming Indicators */
+.streaming-indicator-dot {
+  color: var(--color-success);
+  animation: pulse 1.5s infinite;
+}
+
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--text-primary);
+  animation: blink 1s infinite;
+  margin-left: 2px;
+}
+
+.thinking-cursor {
+  background: var(--text-secondary);
+}
+
+.streaming-status {
+  margin-top: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.streaming-indicator {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: typing 1.4s infinite;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Tool Call Display Integration */
+.tool-call-inline {
+  margin: 0.5rem 0;
+}
+
+/* Markdown Styles */
+.message-text .inline-code {
+  padding: 0.125rem 0.25rem;
+  background: var(--surface-tertiary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.25rem;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+  font-size: 0.875em;
+  color: var(--text-primary);
+}
+
+.message-text .code-block {
+  display: block;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  background: var(--surface-tertiary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 0.375rem;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  color: var(--text-primary);
+}
+
+.markdown-link {
+  color: var(--brand-primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.markdown-link:hover {
+  border-bottom-color: var(--brand-primary);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.markdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-primary);
+}
+
+.markdown-table th,
+.markdown-table td {
+  padding: 0.5rem;
+  border: 1px solid var(--border-primary);
+  text-align: left;
+}
+
+.markdown-table th {
+  background: var(--surface-secondary);
+  font-weight: 600;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}

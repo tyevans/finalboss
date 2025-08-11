@@ -1,0 +1,363 @@
+/* ==============================================
+   AGENT DETAILS MODAL STYLES
+   Uses centralized color system variables
+   ============================================== */
+
+/* Modal Detail Items */
+.modal-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.modal-detail-item label {
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modal-detail-item span {
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.modal-detail-item.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Status Badge Styling */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+}
+
+.status-badge.status-active {
+  background-color: var(--color-success-light);
+  color: var(--color-success-dark);
+  border: 1px solid var(--color-success);
+}
+
+.status-badge.status-inactive {
+  background-color: var(--surface-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-primary);
+}
+
+.status-badge.status-starting,
+.status-badge.status-stopping {
+  background-color: var(--color-info-light);
+  color: var(--color-info-dark);
+  border: 1px solid var(--color-info);
+}
+
+.status-badge.status-busy {
+  background-color: var(--color-warning-light);
+  color: var(--color-warning-dark);
+  border: 1px solid var(--color-warning);
+}
+
+.status-badge.status-error,
+.status-badge.status-stopped {
+  background-color: var(--color-error-light);
+  color: var(--color-error-dark);
+  border: 1px solid var(--color-error);
+}
+
+.status-badge.status-paused {
+  background-color: var(--surface-tertiary);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-secondary);
+}
+
+/* Agent Slug Badge */
+.agent-slug-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--surface-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-family: var(--font-family-mono);
+}
+
+/* Modal Header Info */
+.modal-header-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.modal-header-info h2 {
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Backend Info Card */
+.backend-info-card {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+}
+
+.backend-info-content {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.backend-info-content strong {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.backend-info-status {
+  color: var(--text-secondary);
+}
+
+/* Updating Text */
+.updating-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* Error Message Display */
+.error-message-display {
+  display: block;
+  padding: var(--space-2);
+  background-color: var(--color-error-light);
+  color: var(--color-error-dark);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  word-break: break-all;
+}
+
+/* Agent Description Display */
+.agent-description-display {
+  padding: var(--space-2);
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin-top: var(--space-1);
+}
+
+/* Modal Actions */
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border-top: 1px solid var(--border-primary);
+  background-color: var(--surface-secondary);
+}
+
+.modal-actions-between {
+  justify-content: space-between;
+}
+
+.modal-actions-group {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* Status Select */
+.status-select {
+  max-width: 200px;
+}
+
+/* Manage Tools Button */
+.manage-tools-btn {
+  margin-left: auto;
+}
+
+/* Modal Section Title with Action */
+.modal-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-3);
+}
+
+/* Modal Details Grid */
+.modal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+/* Modal Section */
+.modal-section {
+  padding: var(--space-4);
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+}
+
+.modal-section + .modal-section {
+  margin-top: var(--space-4);
+}
+
+/* Modal Body */
+.modal-body {
+  padding: var(--space-4);
+  max-height: 70vh;
+  overflow-y: auto;
+  background-color: var(--bg-secondary);
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 280px; /* Account for expanded sidebar */
+  right: 0;
+  bottom: 0;
+  background-color: var(--bg-overlay, rgba(0, 0, 0, 0.4));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+/* When sidebar is collapsed */
+.sidebar-collapsed .modal-overlay {
+  left: 64px; /* Account for collapsed sidebar */
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: var(--surface-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-content.modal-lg {
+  width: 900px;
+  max-width: 90vw;
+}
+
+/* Modal Header */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-primary);
+  background-color: var(--surface-primary);
+}
+
+/* Modal Close Button */
+.modal-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.modal-close-btn:hover {
+  background-color: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* Form Help Text */
+.form-help {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  margin-top: var(--space-1);
+}
+
+/* Form Select */
+.form-select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  color: var(--input-text);
+  font-size: var(--font-size-sm);
+  transition: all var(--transition-fast);
+}
+
+.form-select:hover:not(:disabled) {
+  border-color: var(--border-secondary);
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-shadow);
+}
+
+.form-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Flex Utilities */
+.flex {
+  display: flex;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.gap-3 {
+  gap: var(--space-3);
+}
+
+.mt-2 {
+  margin-top: var(--space-2);
+}
+
+.mt-1 {
+  margin-top: var(--space-1);
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* Modal Grid */
+.modal-grid {
+  display: grid;
+}
+
+.modal-grid-cols-1 {
+  grid-template-columns: 1fr;
+}
+
+.gap-6 {
+  gap: var(--space-6);
+}

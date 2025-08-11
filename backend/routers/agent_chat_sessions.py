@@ -15,6 +15,7 @@ from models.user import User
 from models.organization import Organization
 from models.user_organization import UserOrganization
 from services.agent_chat_session_service import AgentChatSessionService
+from services.auth import get_current_user, CurrentUser
 from schemas.agent_chat_session import (
     AgentChatSessionCreate,
     AgentChatSessionUpdate,
@@ -87,33 +88,47 @@ class WebSocketConnectionManager:
 connection_manager = WebSocketConnectionManager()
 
 
-# Dependency to get current user (placeholder - implement based on your auth system)
-async def get_current_user(db: Session = Depends(get_db)) -> User:
-    """Get current authenticated user."""
-    # TODO: Implement actual user authentication
-    # For now, return a mock user
-    return db.query(User).first()
-
-
-# Dependency to get current organization (placeholder)
-async def get_current_organization(db: Session = Depends(get_db)) -> Organization:
-    """Get current organization."""
-    # TODO: Implement organization selection logic
-    # For now, return the first organization
-    return db.query(Organization).first()
+def get_session_organization(session_id: UUID, user_id: UUID, db: Session) -> UUID:
+    """Get the organization ID for a session, verifying user access."""
+    from models.agent_chat_session import AgentChatSession
+    
+    session = db.query(AgentChatSession).filter(
+        AgentChatSession.id == session_id,
+        AgentChatSession.user_id == user_id
+    ).first()
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+    
+    return session.organization_id
 
 
 @router.post("/sessions", response_model=AgentChatSessionResponse)
 async def create_chat_session(
     session_data: AgentChatSessionCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """Create a new chat session with an agent."""
+    # Get the agent to verify organization
+    from models.agent import Agent
+    agent = db.query(Agent).filter(Agent.id == session_data.agent_id).first()
+    if not agent:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    
+    # Verify user has access to this organization
+    from models.user_organization import UserOrganization
+    user_org = db.query(UserOrganization).filter(
+        UserOrganization.user_id == current_user.id,
+        UserOrganization.organization_id == agent.organization_id
+    ).first()
+    
+    if not user_org:
+        raise HTTPException(status_code=403, detail="Access denied to this organization")
+    
     service = AgentChatSessionService(db)
     try:
-        return service.create_session(current_user.id, current_org.id, session_data)
+        return service.create_session(current_user.id, agent.organization_id, session_data)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -125,12 +140,32 @@ async def list_chat_sessions(
     search: Optional[str] = Query(None, description="Search in title or description"),
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(50, ge=1, le=100, description="Items per page"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    organization_id: Optional[UUID] = Query(None, description="Organization ID"),
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """List chat sessions for the current user."""
     service = AgentChatSessionService(db)
+    
+    # If organization_id is provided, verify user has access
+    if organization_id:
+        from models.user_organization import UserOrganization
+        user_org = db.query(UserOrganization).filter(
+            UserOrganization.user_id == current_user.id,
+            UserOrganization.organization_id == organization_id
+        ).first()
+        if not user_org:
+            raise HTTPException(status_code=403, detail="Access denied to this organization")
+        org_id = organization_id
+    else:
+        # Get user's first organization
+        from models.user_organization import UserOrganization
+        user_org = db.query(UserOrganization).filter(
+            UserOrganization.user_id == current_user.id
+        ).first()
+        if not user_org:
+            raise HTTPException(status_code=404, detail="User not associated with any organization")
+        org_id = user_org.organization_id
     
     # Build filters
     filters = ChatSessionFilter()
@@ -146,7 +181,7 @@ async def list_chat_sessions(
     
     return service.list_user_sessions(
         current_user.id, 
-        current_org.id, 
+        org_id, 
         filters, 
         page, 
         per_page
@@ -156,13 +191,13 @@ async def list_chat_sessions(
 @router.get("/sessions/{session_id}", response_model=AgentChatSessionResponse)
 async def get_chat_session(
     session_id: UUID,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """Get a specific chat session."""
+    org_id = get_session_organization(session_id, current_user.id, db)
     service = AgentChatSessionService(db)
-    session = service.get_session(session_id, current_user.id, current_org.id)
+    session = service.get_session(session_id, current_user.id, org_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Chat session not found")
@@ -174,13 +209,13 @@ async def get_chat_session(
 async def update_chat_session(
     session_id: UUID,
     update_data: AgentChatSessionUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """Update a chat session."""
+    org_id = get_session_organization(session_id, current_user.id, db)
     service = AgentChatSessionService(db)
-    session = service.update_session(session_id, current_user.id, current_org.id, update_data)
+    session = service.update_session(session_id, current_user.id, org_id, update_data)
     
     if not session:
         raise HTTPException(status_code=404, detail="Chat session not found")
@@ -191,13 +226,13 @@ async def update_chat_session(
 @router.post("/sessions/{session_id}/archive")
 async def archive_chat_session(
     session_id: UUID,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """Archive a chat session."""
+    org_id = get_session_organization(session_id, current_user.id, db)
     service = AgentChatSessionService(db)
-    success = service.archive_session(session_id, current_user.id, current_org.id)
+    success = service.archive_session(session_id, current_user.id, org_id)
     
     if not success:
         raise HTTPException(status_code=404, detail="Chat session not found or cannot be archived")
@@ -208,13 +243,13 @@ async def archive_chat_session(
 @router.delete("/sessions/{session_id}")
 async def delete_chat_session(
     session_id: UUID,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """Delete a chat session."""
+    org_id = get_session_organization(session_id, current_user.id, db)
     service = AgentChatSessionService(db)
-    success = service.delete_session(session_id, current_user.id, current_org.id)
+    success = service.delete_session(session_id, current_user.id, org_id)
     
     if not success:
         raise HTTPException(status_code=404, detail="Chat session not found")
@@ -222,17 +257,67 @@ async def delete_chat_session(
     return {"message": "Session deleted successfully"}
 
 
+@router.post("/sessions/{session_id}/regenerate-title")
+async def regenerate_session_title(
+    session_id: UUID,
+    inference_backend_id: Optional[UUID] = None,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Regenerate the title for a chat session based on its content."""
+    from models.agent_chat_session import AgentChatSession, AgentChatMessage, MessageType
+    
+    # Get the session
+    session = db.query(AgentChatSession).filter(
+        AgentChatSession.id == session_id,
+        AgentChatSession.user_id == current_user.id
+    ).first()
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+    
+    # Get the first user message from the session
+    first_message = db.query(AgentChatMessage).filter(
+        AgentChatMessage.session_id == session_id,
+        AgentChatMessage.message_type == MessageType.USER
+    ).order_by(AgentChatMessage.sequence_number).first()
+    
+    if not first_message:
+        raise HTTPException(status_code=400, detail="No messages found in session")
+    
+    service = AgentChatSessionService(db)
+    
+    try:
+        # Generate new title using LLM
+        new_title = await service._generate_title_with_llm(
+            session, 
+            first_message.content,
+            inference_backend_id
+        )
+        
+        # Update the session with the new title
+        session.title = new_title
+        db.commit()
+        db.refresh(session)
+        
+        return {"title": new_title, "session_id": str(session_id)}
+    except Exception as e:
+        logger.error(f"Failed to regenerate title for session {session_id}: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to regenerate title: {str(e)}")
+
+
 @router.post("/sessions/message", response_model=ChatMessageQueryResponse)
 async def send_message(
     message_data: ChatMessageQuery,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """Send a message in a chat session and get the agent's response."""
+    # Get organization from the session
+    org_id = get_session_organization(message_data.session_id, current_user.id, db)
     service = AgentChatSessionService(db)
     try:
-        return await service.send_message(current_user.id, current_org.id, message_data)
+        return await service.send_message(current_user.id, org_id, message_data)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -245,16 +330,25 @@ async def get_session_messages(
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(100, ge=1, le=500, description="Messages per page"),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user)
 ):
     """Get messages for a specific chat session."""
     service = AgentChatSessionService(db)
     try:
+        # Get the organization_id from the session itself
+        from models.agent_chat_session import AgentChatSession
+        session = db.query(AgentChatSession).filter(
+            AgentChatSession.id == session_id,
+            AgentChatSession.user_id == current_user.id
+        ).first()
+        
+        if not session:
+            raise ValueError("Session not found or access denied")
+        
         return service.get_session_messages(
             session_id, 
             current_user.id, 
-            current_org.id, 
+            session.organization_id, 
             page, 
             per_page
         )
@@ -265,13 +359,13 @@ async def get_session_messages(
 @router.get("/sessions/{session_id}/stats", response_model=ChatSessionStats)
 async def get_session_stats(
     session_id: UUID,
+    organization_id: UUID = Query(..., description="Organization ID"),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user)
 ):
     """Get statistics for a specific chat session."""
     service = AgentChatSessionService(db)
-    stats = service.get_session_stats(session_id, current_user.id, current_org.id)
+    stats = service.get_session_stats(session_id, current_user.id, organization_id)
     
     if not stats:
         raise HTTPException(status_code=404, detail="Chat session not found")
@@ -281,13 +375,13 @@ async def get_session_stats(
 
 @router.get("/stats", response_model=UserChatStats)
 async def get_user_chat_stats(
+    organization_id: UUID = Query(..., description="Organization ID"),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    current_org: Organization = Depends(get_current_organization)
+    current_user: CurrentUser = Depends(get_current_user)
 ):
     """Get chat statistics for the current user."""
     service = AgentChatSessionService(db)
-    return service.get_user_chat_stats(current_user.id, current_org.id)
+    return service.get_user_chat_stats(current_user.id, organization_id)
 
 
 async def authenticate_websocket_user(token: str, db: Session):

@@ -22,7 +22,6 @@ class ContextDataType(Enum):
     MEMORY = "memory"
     GOALS = "goals"
     COMMUNICATION = "communication"
-    INVENTORY = "inventory"
     TOOLS = "tools"
     CUSTOM = "custom"
 

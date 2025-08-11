@@ -255,7 +255,14 @@ class InferenceService:
             tools_list = available_tools['tools']
             if tools_list:
                 system_content += "\n\n=== AVAILABLE TOOLS ==="
-                system_content += "\nYou have access to the following tools. Use them when needed to help answer questions or complete tasks."
+                system_content += "\nYou have access to the following tools. Use them actively to gather information before providing responses."
+                system_content += "\n\nIMPORTANT RESEARCH METHODOLOGY:"
+                system_content += "\n- When asked a question, gather relevant information using multiple tools BEFORE answering"
+                system_content += "\n- Make follow-up tool calls to verify information or gather additional context"
+                system_content += "\n- Continue using tools until you have sufficient supporting information"
+                system_content += "\n- Don't rely on your training data alone - use tools to get current, accurate information"
+                system_content += "\n- If initial search results are insufficient, try different search terms or additional tools"
+                system_content += "\n- Cross-reference information from multiple sources when possible"
                 
                 for tool in tools_list:
                     tool_name = tool['name']  # This should be the slug (e.g., "web-search")
@@ -301,6 +308,40 @@ class InferenceService:
                 system_content += "\n- ALWAYS use the slug in USE_TOOL commands"
                 system_content += "\n- Use valid JSON for parameters"
                 system_content += "\n- Only use parameters listed above for each tool"
+                system_content += "\n- Use EXACT parameter names as shown (e.g., 'title' not 'task_name')"
+                system_content += "\n- Parameter names are case-sensitive"
+                
+                system_content += "\n\n=== MULTI-STAGE INFORMATION GATHERING WORKFLOW ==="
+                system_content += "\nUse a strategic, sequential approach to tool usage:"
+                system_content += "\n\nSTAGE 1 - INITIAL RECONNAISSANCE:"
+                system_content += "\n• Start with 1-2 targeted tool calls to understand the landscape"
+                system_content += "\n• Don't try to use every tool at once - be strategic"
+                system_content += "\n• Analyze initial results to plan your next moves"
+                system_content += "\n\nSTAGE 2 - FOCUSED INVESTIGATION:"
+                system_content += "\n• Based on Stage 1 findings, make follow-up tool calls"
+                system_content += "\n• Dig deeper into promising leads from your initial search"
+                system_content += "\n• Each tool call should build upon what you learned previously"
+                system_content += "\n\nSTAGE 3 - VERIFICATION & COMPLETION:"
+                system_content += "\n• Cross-reference information from multiple sources if needed"
+                system_content += "\n• Fill any remaining gaps with targeted searches"
+                system_content += "\n• Ensure you have sufficient evidence before responding"
+                system_content += "\n\nEXAMPLE MULTI-STAGE APPROACH:"
+                system_content += "\nUser asks: \"What's the latest on company X's new AI product?\""
+                system_content += "\n\nStage 1: USE_TOOL: web-search → Search \"company X AI product 2024\""
+                system_content += "\n[Analyze results: Found product name and launch announcement]"
+                system_content += "\n\nStage 2: USE_TOOL: web-fetch → Get details from the official announcement"
+                system_content += "\n[Analyze: Got features, but missing reception info]"
+                system_content += "\n\nStage 3: USE_TOOL: web-search → Search \"[product name] reviews feedback\""
+                system_content += "\n[Now have comprehensive info to provide complete answer]"
+                system_content += "\n\nKEY PRINCIPLES:"
+                system_content += "\n• SEQUENTIAL not SIMULTANEOUS - Let each tool call inform the next"
+                system_content += "\n• BUILD UPON PREVIOUS RESULTS - Use findings to refine subsequent searches"
+                system_content += "\n• QUALITY OVER QUANTITY - Better to make fewer, well-targeted calls"
+                system_content += "\n• ANALYZE BETWEEN CALLS - Don't just execute tools blindly"
+                system_content += "\n\nCONFIDENCE BUILDING:"
+                system_content += "\n• Low confidence = Plan your next tool call based on what you've learned"
+                system_content += "\n• High confidence = You have sufficient evidence from your multi-stage approach"
+                system_content += "\n• Always explain your reasoning and cite sources from your research"
         
         messages.append({
             "role": "system",
@@ -386,7 +427,7 @@ class InferenceService:
                 mcp_tool = self.db.query(MCPTool).filter(MCPTool.tool_id == tool.id).first()
                 if mcp_tool:
                     tool_def["mcp_server_id"] = str(mcp_tool.mcp_server_id)
-                    tool_def["mcp_tool_name"] = mcp_tool.tool_name
+                    tool_def["mcp_tool_name"] = mcp_tool.mcp_tool_name
                     
             else:
                 tool_def["execution_type"] = "external"

@@ -1,0 +1,406 @@
+/* ==============================================
+   AGENT CARD COMPONENT STYLES
+   Using centralized color system variables
+   ============================================== */
+
+/* Base Card */
+.agent-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.agent-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--border-secondary);
+}
+
+/* Compact Card Variant */
+.agent-card--compact {
+  padding: var(--space-3);
+}
+
+.agent-card--compact .agent-card__header {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.agent-card--compact .agent-card__body {
+  display: none;
+}
+
+.agent-card__type-compact {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  margin-top: 2px;
+  text-transform: capitalize;
+}
+
+.agent-card__compact-metrics {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.agent-metric-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.agent-card__footer--compact {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.agent-card__footer--compact .agent-card__status-select {
+  display: none;
+}
+
+.agent-card__action-btn--start,
+.agent-card__action-btn--pause {
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+}
+
+.agent-card__action-btn--start:hover {
+  background: var(--color-success-light);
+  border-color: var(--color-success);
+}
+
+.agent-card__action-btn--pause:hover {
+  background: var(--color-warning-light);
+  border-color: var(--color-warning);
+}
+
+/* Status Modifiers */
+.agent-card--success {
+  border-left: 4px solid var(--color-success);
+}
+
+.agent-card--error {
+  border-left: 4px solid var(--color-error);
+}
+
+.agent-card--warning {
+  border-left: 4px solid var(--color-warning);
+}
+
+.agent-card--neutral {
+  border-left: 4px solid var(--neutral-400);
+}
+
+/* Card Header */
+.agent-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-tertiary);
+}
+
+.agent-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-card__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-1) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-card__slug {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+  margin: 0;
+  font-family: var(--font-family-mono);
+}
+
+/* Status Badge */
+.agent-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.agent-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.agent-status-badge--success {
+  color: var(--color-success-dark);
+  background: var(--color-success-light);
+  border: 1px solid var(--color-success);
+}
+
+.agent-status-badge--error {
+  color: var(--color-error-dark);
+  background: var(--color-error-light);
+  border: 1px solid var(--color-error);
+}
+
+.agent-status-badge--warning {
+  color: var(--color-warning-dark);
+  background: var(--color-warning-light);
+  border: 1px solid var(--color-warning);
+}
+
+.agent-status-badge--neutral {
+  color: var(--text-secondary);
+  background: var(--surface-tertiary);
+  border: 1px solid var(--border-primary);
+}
+
+/* Card Body */
+.agent-card__body {
+  margin-bottom: var(--space-3);
+}
+
+.agent-card__meta {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.agent-card__type {
+  text-transform: capitalize;
+  padding: 2px var(--space-2);
+  background: var(--surface-tertiary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-tertiary);
+}
+
+.agent-card__version {
+  font-family: var(--font-family-mono);
+  color: var(--text-tertiary);
+}
+
+.agent-card__description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+  margin: var(--space-3) 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Metrics */
+.agent-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.agent-metric {
+  text-align: center;
+  padding: var(--space-2);
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-tertiary);
+}
+
+.agent-metric__value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.agent-metric__label {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+}
+
+/* Health Status */
+.agent-card__health {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  background: var(--surface-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.agent-health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.agent-health-badge--healthy {
+  color: var(--color-success);
+}
+
+.agent-health-badge--unhealthy {
+  color: var(--color-error);
+}
+
+.agent-health-badge__timing {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  font-family: var(--font-family-mono);
+  padding: 2px var(--space-2);
+  background: var(--surface-primary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-tertiary);
+}
+
+/* Card Footer */
+.agent-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.agent-card__status-select {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  color: var(--input-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.agent-card__status-select:hover {
+  border-color: var(--border-secondary);
+  background: var(--surface-hover);
+}
+
+.agent-card__status-select:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: var(--input-focus-shadow);
+}
+
+.agent-card__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.agent-card__action-btn {
+  padding: var(--space-2);
+  min-width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.agent-card__action-btn:hover {
+  background: var(--btn-hover-bg);
+  border-color: var(--btn-hover-border);
+  transform: translateY(-1px);
+}
+
+.agent-card__action-btn--tools {
+  color: var(--text-secondary);
+}
+
+.agent-card__action-btn--tools:hover {
+  color: var(--interactive-default);
+  border-color: var(--interactive-default);
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.agent-card__action-btn--delete {
+  color: var(--text-secondary);
+}
+
+.agent-card__action-btn--delete:hover {
+  color: var(--color-error);
+  border-color: var(--color-error);
+  background: var(--color-error-light);
+}
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .agent-card {
+    padding: var(--space-3);
+  }
+  
+  .agent-card__metrics {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  
+  .agent-card__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .agent-card__actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .agent-card {
+    padding: var(--space-2);
+  }
+  
+  .agent-card__title {
+    font-size: var(--font-size-base);
+  }
+  
+  .agent-metric__value {
+    font-size: var(--font-size-base);
+  }
+}

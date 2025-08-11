@@ -1,0 +1,64 @@
+/* ==============================================
+   DESIGN TOKENS - SPACING
+   ============================================== */
+
+:root {
+  /* Base Unit: 8px */
+  --space-unit: 8px;
+
+  /* T-shirt Sizes */
+  --space-3xs: calc(var(--space-unit) * 0.25);  /* 2px */
+  --space-2xs: calc(var(--space-unit) * 0.5);   /* 4px */
+  --space-xs: calc(var(--space-unit) * 1);      /* 8px */
+  --space-sm: calc(var(--space-unit) * 1.5);    /* 12px */
+  --space-md: calc(var(--space-unit) * 2);      /* 16px */
+  --space-lg: calc(var(--space-unit) * 3);      /* 24px */
+  --space-xl: calc(var(--space-unit) * 4);      /* 32px */
+  --space-2xl: calc(var(--space-unit) * 6);     /* 48px */
+  --space-3xl: calc(var(--space-unit) * 8);     /* 64px */
+  --space-4xl: calc(var(--space-unit) * 12);    /* 96px */
+  --space-5xl: calc(var(--space-unit) * 16);    /* 128px */
+
+  /* Component Spacing */
+  --space-inset-xs: var(--space-xs) var(--space-xs);
+  --space-inset-sm: var(--space-sm) var(--space-sm);
+  --space-inset-md: var(--space-md) var(--space-md);
+  --space-inset-lg: var(--space-lg) var(--space-lg);
+
+  --space-squish-sm: var(--space-xs) var(--space-sm);
+  --space-squish-md: var(--space-sm) var(--space-md);
+  --space-squish-lg: var(--space-md) var(--space-lg);
+
+  --space-stretch-sm: var(--space-sm) var(--space-xs);
+  --space-stretch-md: var(--space-md) var(--space-sm);
+  --space-stretch-lg: var(--space-lg) var(--space-md);
+
+  /* Layout Spacing */
+  --container-padding: var(--space-md);
+  --section-spacing: var(--space-3xl);
+  --card-padding: var(--space-lg);
+  --input-padding: var(--space-sm) var(--space-md);
+  --button-padding: var(--space-sm) var(--space-lg);
+
+  /* Gap Spacing */
+  --gap-xs: var(--space-xs);
+  --gap-sm: var(--space-sm);
+  --gap-md: var(--space-md);
+  --gap-lg: var(--space-lg);
+  --gap-xl: var(--space-xl);
+}
+
+/* Responsive Spacing */
+@media (min-width: 768px) {
+  :root {
+    --container-padding: var(--space-lg);
+    --section-spacing: var(--space-4xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --container-padding: var(--space-xl);
+    --section-spacing: var(--space-5xl);
+  }
+}

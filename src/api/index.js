@@ -6,6 +6,7 @@ import projectsApi from './projectsApi';
 import toolsApi from './toolsApi';
 import inferenceApi from './inferenceApi';
 import chatApi from './chatApi';
+import { mcpApi } from './mcpApi';
 
 /**
  * Unified API Client
@@ -36,6 +37,10 @@ class ApiClient extends BaseApiClient {
     this.tools = toolsApi;
     this.inference = inferenceApi;
     this.chat = chatApi;
+    this.mcp = mcpApi;
+    
+    // Set the base client for MCP API
+    this.mcp.setClient(this);
   }
 
   // LEGACY COMPATIBILITY METHODS - DEPRECATED

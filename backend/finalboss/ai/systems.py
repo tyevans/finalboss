@@ -4,8 +4,9 @@ import time
 import traceback
 from typing import Dict, Any, Optional
 
-from ..components import AIComponent, AIState, MessageComponent, GoalComponent
+from .components import AIComponent, AIState, GoalComponent
 from ..components.identity import IdentityComponent
+from ..components.message import MessageComponent
 from ..mcp.components import MCPClientComponent
 from ..core.component import ComponentManager
 from ..core.entity import EntityManager
@@ -82,10 +83,11 @@ class AISystem(System, LoggingMixin):
         entities = self.get_matching_entities(entity_manager)
 
         if not entities:
+            logger.debug("No entities to process in AI system")
             return
 
-        logger.debug(
-            "Starting AI processing cycle",
+        logger.info(
+            f"[AI_SYSTEM] Starting AI processing cycle",
             entity_count=len(entities),
             delta_time=delta_time
         )
@@ -123,6 +125,12 @@ class AISystem(System, LoggingMixin):
                 if not self.agent_state_manager.should_process_agent(ai_component, delta_time):
                     agent_logger.debug("Agent skipped - not ready for processing")
                     continue
+                
+                logger.info(
+                    f"[AI_SYSTEM] Processing agent {identity.name}",
+                    entity_id=str(entity.id),
+                    state=ai_component.state.value if hasattr(ai_component.state, 'value') else str(ai_component.state)
+                )
 
                 # Process the agent
                 decision_made = await self.agent_processor.process_agent(

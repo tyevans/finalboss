@@ -51,6 +51,11 @@ class AIComponent(Component):
     max_tokens: int = Field(default=1000, gt=0, description="Maximum tokens for AI response")
     context_window: int = Field(default=8000, gt=0, description="Context window size")
     
+    # Backend configuration
+    backend_type: Optional[str] = Field(default="dummy", description="Type of AI backend to use")
+    backend_config: Dict[str, Any] = Field(default_factory=dict, description="Backend-specific configuration")
+    inference_backend_id: Optional[str] = Field(default=None, description="ID of the inference backend")
+    
     # Decision making parameters
     decision_frequency: float = Field(default=1.0, gt=0.0, description="Seconds between decisions")
     last_decision_time: float = 0.0

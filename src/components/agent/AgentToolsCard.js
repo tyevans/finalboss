@@ -58,20 +58,11 @@ const AgentToolsCard = ({ agent, currentOrganization, showCompact = false }) => 
   };
 
   const getCategoryColor = (category) => {
-    const colors = {
-      communication: '#a855f7',
-      data: '#22c55e',
-      integration: '#3b82f6',
-      automation: '#f59e0b',
-      analysis: '#ec4899',
-      media: '#0ea5e9',
-      system: '#ef4444',
-      development: '#10b981',
-      business: '#8b5cf6',
-      utility: '#9ca3af',
-      other: '#6b7280'
-    };
-    return colors[category] || colors.other;
+    // Get CSS variable for the category color
+    const categoryVar = `--category-${category || 'other'}`;
+    const computedStyle = getComputedStyle(document.documentElement);
+    return computedStyle.getPropertyValue(categoryVar).trim() || 
+           computedStyle.getPropertyValue('--category-other').trim();
   };
 
   if (loading) {

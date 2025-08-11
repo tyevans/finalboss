@@ -1,0 +1,69 @@
+/* ==============================================
+   AGENT CHAT - QUICK START SECTION
+   Quick start agents grid
+   ============================================== */
+
+/* Quick Start Section */
+.quick-start-section {
+  margin-bottom: var(--space-8);
+}
+
+.quick-agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.quick-agent-card {
+  position: relative;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.quick-agent-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+
+.quick-agent-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.quick-agent-icon {
+  width: var(--space-10);
+  height: var(--space-10);
+  color: var(--brand-primary);
+}
+
+.quick-agent-name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.favorite-indicator {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--brand-accent);
+}
+
+/* Quick Start Responsive */
+@media (max-width: 1024px) {
+  .quick-agents-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .quick-agents-grid {
+    grid-template-columns: 1fr;
+  }
+}

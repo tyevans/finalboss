@@ -1,6 +1,7 @@
 """Agent state management for AI processing system."""
 
-from ...components import AIComponent, AIState, MessageComponent, GoalComponent
+from ..components import AIComponent, AIState, GoalComponent
+from ...components.message import MessageComponent
 from ...core.component import ComponentManager
 from ...utils.logging_config import get_system_logger
 
@@ -20,7 +21,7 @@ class AgentStateManager:
         """Update agent state based on current conditions."""
         # Check for incoming messages
         message = component_manager.get_component(entity.id, MessageComponent)
-        if message and message.get_unread_messages():
+        if message and message.has_messages():
             if ai_component.state != AIState.COMMUNICATING:
                 ai_component.state = AIState.COMMUNICATING
                 return

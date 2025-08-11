@@ -43,6 +43,13 @@ from .processing import (
     PerformanceMetricsComponent
 )
 
+# Tool chaining component for multi-step execution
+from .tool_chaining import (
+    ToolChainingComponent,
+    ToolChainStep,
+    ChainStatus
+)
+
 __all__ = [
     # Cognitive
     'AIComponent',
@@ -65,4 +72,9 @@ __all__ = [
     'AIProcessingComponent',
     'ModelConfigComponent',
     'PerformanceMetricsComponent',
+    
+    # Tool Chaining
+    'ToolChainingComponent',
+    'ToolChainStep',
+    'ChainStatus',
 ]

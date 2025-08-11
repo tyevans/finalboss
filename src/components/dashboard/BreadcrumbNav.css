@@ -1,0 +1,134 @@
+/* ==============================================
+   BREADCRUMB NAVIGATION STYLES
+   Using centralized color system variables
+   ============================================== */
+
+.breadcrumb-nav {
+  padding: var(--space-3) var(--space-6);
+  background-color: var(--bg-primary);
+  border-bottom: 1px solid var(--border-tertiary);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+}
+
+.breadcrumb-separator {
+  margin: 0 var(--space-2);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  outline: none;
+}
+
+.breadcrumb-link:hover {
+  color: var(--interactive-default);
+  background-color: var(--surface-hover);
+}
+
+.breadcrumb-link:focus-visible {
+  box-shadow: var(--focus-ring);
+  background-color: var(--surface-hover);
+}
+
+.breadcrumb-link:active {
+  background-color: var(--surface-active);
+  transform: translateY(1px);
+}
+
+.breadcrumb-current {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.breadcrumb-icon {
+  flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.breadcrumb-link .breadcrumb-icon {
+  color: var(--text-tertiary);
+}
+
+.breadcrumb-link:hover .breadcrumb-icon {
+  color: var(--interactive-default);
+}
+
+.breadcrumb-current .breadcrumb-icon {
+  color: var(--text-secondary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .breadcrumb-nav {
+    padding: var(--space-2) var(--space-4);
+    min-height: 40px;
+  }
+  
+  .breadcrumb-list {
+    font-size: var(--font-size-xs);
+  }
+  
+  .breadcrumb-link,
+  .breadcrumb-current {
+    padding: var(--space-1);
+  }
+  
+  .breadcrumb-separator {
+    margin: 0 var(--space-1);
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  .breadcrumb-link,
+  .breadcrumb-icon {
+    transition: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .breadcrumb-link:focus-visible {
+    outline: 2px solid var(--interactive-default);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  
+  .breadcrumb-nav {
+    border-bottom-width: 2px;
+  }
+}

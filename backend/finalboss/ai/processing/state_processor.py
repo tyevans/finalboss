@@ -1,7 +1,7 @@
 """State processing for different AI agent states."""
 
 from typing import Dict, Any
-from ...components import AIComponent, AIState
+from ..components import AIComponent, AIState
 from ...utils.logging_config import get_system_logger
 
 logger = get_system_logger("AI.StateProcessor")
@@ -12,7 +12,10 @@ class StateProcessor:
     
     def __init__(self):
         """Initialize state processor."""
-        pass
+        self.processing_stats = {
+            'llm_calls': 0,
+            'state_transitions': 0
+        }
     
     async def process_idle_state(
         self, 
@@ -47,24 +50,31 @@ class StateProcessor:
         """Process agent in thinking state."""
         agent_logger.debug("Processing thinking state", context_summary=self._summarize_context(context))
 
-        # This is where we'd call the LLM for complex reasoning
-        # For now, simulate decision making
-
-        if context.get('goals', {}).get('current'):
-            # Simulate LLM decision making
-            self.processing_stats['llm_calls'] += 1
-
+        # Check if we have messages to respond to
+        has_messages = context.get('messages', {}).get('has_unread', False)
+        has_goals = bool(context.get('goals', {}).get('current'))
+        
+        if has_messages or has_goals:
             agent_logger.info(
-                "Agent making decision",
-                goals=context.get('goals', {}).get('current'),
+                "Agent thinking about response",
+                has_messages=has_messages,
+                has_goals=has_goals,
                 available_context=list(context.keys())
             )
-
-            # Transition to acting
-            ai_component.state = AIState.ACTING
-            agent_logger.info("Agent decided to act", decision="pursue_current_goal")
+            
+            # If we have messages, prioritize communication
+            if has_messages:
+                ai_component.state = AIState.COMMUNICATING
+                agent_logger.info("Agent transitioning to communication", reason="unread_messages")
+            else:
+                # Otherwise focus on goals
+                ai_component.state = AIState.ACTING
+                agent_logger.info("Agent decided to act", decision="pursue_current_goal")
+            
             return True
 
+        # No immediate actions needed, return to idle
+        ai_component.state = AIState.IDLE
         return False
 
     async def process_acting_state(
@@ -82,7 +92,6 @@ class StateProcessor:
         # 1. Moving to a location
         # 2. Interacting with objects
         # 3. Using tools
-        # 4. Modifying inventory
 
         agent_logger.info("Agent executing action", action_type="goal_pursuit")
 

@@ -1,16 +1,23 @@
 /* ==============================================
    AGENT MANAGEMENT COMPONENT STYLES
    Following Tufte's data-ink ratio and Rams' minimalism
+   Updated to use centralized color system
    ============================================== */
+
+/* World Controls removed - simulations only run within project orchestrators or ECS chat sessions */
 
 /* Agent filters container */
 .agent-filters {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--card-shadow);
   margin-bottom: var(--space-6);
+}
+
+.agent-filters:hover {
+  box-shadow: var(--card-shadow-hover);
 }
 
 /* Enhanced form group styling for filters */
@@ -25,39 +32,23 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: var(--font-weight-medium);
-  color: rgba(255, 255, 255, 0.8);
-}
-
-/* Status badge variants for agents */
-.agent-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-full);
-  text-transform: capitalize;
-}
-
-.agent-status-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+  color: var(--text-secondary);
 }
 
 /* Agent card hover enhancements - Bostock's functional feedback */
 .agent-card-interactive {
   cursor: pointer;
-  transition: all var(--duration-300) ease;
+  transition: all var(--transition-normal);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
 }
 
 .agent-card-interactive:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-xl);
-  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-focus);
 }
 
 /* Agent card header improvements - Bostock's clear hierarchy */
@@ -72,19 +63,21 @@
   align-items: center;
 }
 
-.agent-card-interactive .card-title {
+.agent-card-interactive .card-title,
+.card-title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.agent-card-interactive .card-subtitle {
+.agent-card-interactive .card-subtitle,
+.card-subtitle {
   font-size: var(--font-size-sm);
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-tertiary);
   margin: var(--space-1) 0 0 0;
   font-family: var(--font-family-mono);
   overflow: hidden;
@@ -94,7 +87,7 @@
 
 /* Agent card content */
 .agent-description {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-relaxed);
   margin: var(--space-3) 0;
@@ -107,9 +100,9 @@
   gap: var(--space-3);
   margin: var(--space-4) 0;
   padding: var(--space-3);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-secondary);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-primary);
 }
 
 .agent-metric {
@@ -120,14 +113,14 @@
 .agent-metric-value {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: white;
+  color: var(--text-primary);
   margin-bottom: var(--space-1);
   line-height: var(--line-height-tight);
 }
 
 .agent-metric-label {
   font-size: var(--font-size-xs);
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: var(--font-weight-medium);
@@ -139,8 +132,8 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-2) var(--space-3);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-primary);
   border-radius: var(--radius-md);
   margin-top: var(--space-3);
 }
@@ -163,7 +156,7 @@
 
 .agent-health-timing {
   font-size: var(--font-size-xs);
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-tertiary);
   font-family: var(--font-family-mono);
 }
 
@@ -174,8 +167,10 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-top: 1px solid var(--border-color);
-  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid var(--border-primary);
+  background: var(--surface-secondary);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
 }
 
 .agent-card-buttons {
@@ -184,8 +179,7 @@
   align-items: center;
 }
 
-
-/* Status indicator improvements - consistent with design system */
+/* Status badge variants for agents */
 .agent-status-badge {
   display: inline-flex;
   align-items: center;
@@ -195,8 +189,9 @@
   font-weight: var(--font-weight-medium);
   border-radius: var(--radius-full);
   text-transform: capitalize;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--badge-text);
 }
 
 .agent-status-badge::before {
@@ -211,14 +206,14 @@
 .agent-status-badge.status-active,
 .agent-status-badge.status-busy {
   color: var(--color-success);
-  background: rgba(34, 197, 94, 0.1);
-  border-color: rgba(34, 197, 94, 0.3);
+  background: var(--color-success-light);
+  border-color: var(--color-success);
 }
 
 .agent-status-badge.status-error {
   color: var(--color-error);
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--color-error-light);
+  border-color: var(--color-error);
 }
 
 .agent-status-badge.status-warning,
@@ -226,8 +221,15 @@
 .agent-status-badge.status-stopping,
 .agent-status-badge.status-paused {
   color: var(--color-warning);
-  background: rgba(251, 191, 36, 0.1);
-  border-color: rgba(251, 191, 36, 0.3);
+  background: var(--color-warning-light);
+  border-color: var(--color-warning);
+}
+
+.agent-status-badge.status-inactive,
+.agent-status-badge.status-stopped {
+  color: var(--text-tertiary);
+  background: var(--surface-tertiary);
+  border-color: var(--border-secondary);
 }
 
 /* Agent details modal specific styling */
@@ -239,57 +241,62 @@
 .agent-slug-badge {
   font-family: var(--font-family-mono);
   font-size: var(--font-size-sm);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--surface-tertiary);
+  border: 1px solid var(--border-primary);
   border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-2);
   margin-top: var(--space-1);
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   display: inline-block;
 }
 
 .agent-description-display {
   font-size: var(--font-size-sm);
-  background: var(--glass-bg);
+  background: var(--surface-secondary);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
   line-height: var(--line-height-relaxed);
   margin-top: var(--space-2);
 }
 
 /* Status indicators for agent cards - matching design system */
-.agent-card-interactive .status-indicator {
+.agent-card-interactive .status-indicator,
+.status-indicator {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  background: var(--color-dark-600);
-  transition: all var(--duration-300) ease;
+  border: 2px solid var(--border-primary);
+  background: var(--surface-tertiary);
+  transition: all var(--transition-normal);
 }
 
-.agent-card-interactive .status-indicator.status-success {
+.agent-card-interactive .status-indicator.status-success,
+.status-indicator.status-success {
   background: var(--color-success);
   border-color: var(--color-success);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
 }
 
-.agent-card-interactive .status-indicator.status-error {
+.agent-card-interactive .status-indicator.status-error,
+.status-indicator.status-error {
   background: var(--color-error);
   border-color: var(--color-error);
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
 }
 
-.agent-card-interactive .status-indicator.status-warning {
+.agent-card-interactive .status-indicator.status-warning,
+.status-indicator.status-warning {
   background: var(--color-warning);
   border-color: var(--color-warning);
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
 }
 
-.agent-card-interactive .status-indicator.status-neutral {
-  background: var(--color-dark-400);
-  border-color: var(--color-dark-400);
+.agent-card-interactive .status-indicator.status-neutral,
+.status-indicator.status-neutral {
+  background: var(--text-muted);
+  border-color: var(--text-muted);
 }
 
 /* Agent fleet card specific styling - Tufte's clear information hierarchy */
@@ -298,6 +305,11 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.agent-fleet-item:last-child {
+  border-bottom: none;
 }
 
 .agent-fleet-info {
@@ -307,7 +319,7 @@
 
 .agent-fleet-name {
   font-weight: var(--font-weight-medium);
-  color: white;
+  color: var(--text-primary);
   font-size: var(--font-size-sm);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -317,14 +329,14 @@
 
 .agent-fleet-meta {
   font-size: var(--font-size-xs);
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   margin-bottom: var(--space-1);
   text-transform: capitalize;
 }
 
 .agent-fleet-stats {
   font-size: var(--font-size-xs);
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-tertiary);
   line-height: var(--line-height-normal);
 }
 
@@ -335,38 +347,6 @@
 
 .agent-fleet-actions {
   flex-shrink: 0;
-}
-
-/* Agent card header improvements - Bostock's clear hierarchy */
-.card-header-info {
-  flex: 1;
-  min-width: 0; /* Allow text truncation */
-}
-
-.card-header-status {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-.card-title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: white;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-subtitle {
-  font-size: var(--font-size-sm);
-  color: rgba(255, 255, 255, 0.6);
-  margin: var(--space-1) 0 0 0;
-  font-family: var(--font-family-mono);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Responsive adjustments - Bostock's functional adaptation */
@@ -413,6 +393,8 @@
   .agent-fleet-actions {
     align-self: flex-end;
   }
+  
+  /* World controls styles removed */
 }
 
 @media (max-width: 1024px) {
@@ -427,25 +409,57 @@
 
 /* High contrast mode support - Accessibility enhancement */
 @media (prefers-contrast: high) {
-  .agent-card-interactive .status-indicator {
+  .agent-card-interactive .status-indicator,
+  .status-indicator {
     border-width: 3px;
   }
   
   .agent-description,
   .agent-fleet-meta,
   .agent-fleet-stats {
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--text-primary);
+  }
+  
+  .agent-status-badge {
+    font-weight: var(--font-weight-semibold);
   }
 }
 
 /* Reduced motion support - Accessibility consideration */
 @media (prefers-reduced-motion: reduce) {
   .agent-card-interactive,
-  .agent-card-interactive .status-indicator {
+  .agent-card-interactive .status-indicator,
+  /* World actions button styles removed */ 
+  .action-button {
     transition: none;
   }
   
   .agent-card-interactive:hover {
     transform: none;
   }
+  
+  .action-button:hover {
+    transform: none;
+  }
+}
+
+/* Focus states for keyboard navigation */
+.agent-card-interactive:focus,
+.action-button:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.agent-card-interactive:focus-visible,
+.action-button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Compact Grid View */
+.agents-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
 }

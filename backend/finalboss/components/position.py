@@ -1,85 +1,84 @@
-"""Position and movement components for spatial simulation."""
+"""Position and movement components for spatial entities."""
 
-from typing import Tuple, Optional
-import numpy as np
+from typing import Optional
+from pydantic import Field
+
 from ..core.component import Component
 
 
 class PositionComponent(Component):
-    """Represents an entity's position in 2D or 3D space."""
-
+    """Component for entity position in 3D space."""
+    
     x: float = 0.0
     y: float = 0.0
     z: float = 0.0
-
-    @property
-    def position_2d(self) -> Tuple[float, float]:
-        """Get position as a 2D tuple."""
-        return (self.x, self.y)
-
-    @property
-    def position_3d(self) -> Tuple[float, float, float]:
-        """Get position as a 3D tuple."""
-        return (self.x, self.y, self.z)
-
-    def distance_to(self, other: 'PositionComponent') -> float:
+    
+    # Optional metadata
+    world_id: Optional[str] = None
+    zone: Optional[str] = None
+    
+    def distance_to(self, other: "PositionComponent") -> float:
         """Calculate distance to another position."""
-        dx = self.x - other.x
-        dy = self.y - other.y
-        dz = self.z - other.z
-        return np.sqrt(dx*dx + dy*dy + dz*dz)
-
-    def move_towards(self, target: 'PositionComponent', distance: float) -> None:
-        """Move towards a target position by a given distance."""
-        current_distance = self.distance_to(target)
-        if current_distance > 0:
-            ratio = min(distance / current_distance, 1.0)
-            self.x += (target.x - self.x) * ratio
-            self.y += (target.y - self.y) * ratio
-            self.z += (target.z - self.z) * ratio
+        return ((self.x - other.x) ** 2 + 
+                (self.y - other.y) ** 2 + 
+                (self.z - other.z) ** 2) ** 0.5
+    
+    def move_to(self, x: float, y: float, z: float) -> None:
+        """Move to a new position."""
+        self.x = x
+        self.y = y
+        self.z = z
+    
+    def translate(self, dx: float, dy: float, dz: float) -> None:
+        """Translate position by given amounts."""
+        self.x += dx
+        self.y += dy
+        self.z += dz
 
 
 class VelocityComponent(Component):
-    """Represents an entity's velocity and movement properties."""
-
+    """Component for entity velocity in 3D space."""
+    
     vx: float = 0.0
     vy: float = 0.0
     vz: float = 0.0
+    
+    # Physics properties
     max_speed: float = 10.0
-    acceleration: float = 5.0
-
-    @property
-    def velocity_2d(self) -> Tuple[float, float]:
-        """Get velocity as a 2D tuple."""
-        return (self.vx, self.vy)
-
-    @property
-    def velocity_3d(self) -> Tuple[float, float, float]:
-        """Get velocity as a 3D tuple."""
-        return (self.vx, self.vy, self.vz)
-
-    @property
-    def speed(self) -> float:
-        """Get current speed (magnitude of velocity)."""
-        return np.sqrt(self.vx*self.vx + self.vy*self.vy + self.vz*self.vz)
-
-    def apply_force(self, fx: float, fy: float, fz: float = 0.0, delta_time: float = 1.0) -> None:
-        """Apply a force to change velocity."""
-        self.vx += fx * delta_time
-        self.vy += fy * delta_time
-        self.vz += fz * delta_time
-
-        # Apply speed limit
-        current_speed = self.speed
-        if current_speed > self.max_speed:
-            ratio = self.max_speed / current_speed
-            self.vx *= ratio
-            self.vy *= ratio
-            self.vz *= ratio
-
+    friction: float = 0.0
+    
+    def set_velocity(self, vx: float, vy: float, vz: float) -> None:
+        """Set velocity vector."""
+        self.vx = vx
+        self.vy = vy
+        self.vz = vz
+        self._clamp_to_max_speed()
+    
+    def accelerate(self, ax: float, ay: float, az: float) -> None:
+        """Apply acceleration to velocity."""
+        self.vx += ax
+        self.vy += ay
+        self.vz += az
+        self._clamp_to_max_speed()
+    
     def apply_friction(self, friction: float, delta_time: float) -> None:
-        """Apply friction to slow down the entity."""
-        friction_factor = max(0.0, 1.0 - friction * delta_time)
-        self.vx *= friction_factor
-        self.vy *= friction_factor
-        self.vz *= friction_factor
+        """Apply friction to reduce velocity."""
+        reduction = 1.0 - (friction * delta_time)
+        if reduction < 0:
+            reduction = 0
+        self.vx *= reduction
+        self.vy *= reduction
+        self.vz *= reduction
+    
+    def _clamp_to_max_speed(self) -> None:
+        """Ensure velocity doesn't exceed max speed."""
+        speed = (self.vx ** 2 + self.vy ** 2 + self.vz ** 2) ** 0.5
+        if speed > self.max_speed:
+            factor = self.max_speed / speed
+            self.vx *= factor
+            self.vy *= factor
+            self.vz *= factor
+    
+    def get_speed(self) -> float:
+        """Get current speed (magnitude of velocity)."""
+        return (self.vx ** 2 + self.vy ** 2 + self.vz ** 2) ** 0.5

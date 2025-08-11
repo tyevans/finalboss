@@ -3,10 +3,10 @@
 import time
 import traceback
 from typing import Dict, Any
-from ...components import AIComponent, AIState
+from ..components import AIComponent, AIState
 from ...components.identity import IdentityComponent
 from ...core.component import ComponentManager
-from ...core.entity import EntityManager
+from ...core.entity import EntityManager, Entity
 from ...utils.logging_config import get_system_logger
 
 logger = get_system_logger("AI.AgentProcessor")
@@ -50,13 +50,21 @@ class AgentProcessor:
             entity, entity_manager, component_manager, agent_logger
         )
 
-        # Try to use AI backend if available
-        backend = await self.backend_manager.get_backend()
+        # Try to use agent-specific backend if configured
+        backend_type = getattr(ai_component, 'backend_type', None)
+        backend = await self.backend_manager.get_backend(backend_type)
+        
+        if backend_type:
+            agent_logger.info(
+                f"Using backend for agent",
+                backend_type=backend_type,
+                backend_available=backend is not None
+            )
         
         if backend:
             try:
                 decision = await backend.process_agent(
-                    entity, ai_component, identity, context, component_manager
+                    entity, ai_component, context, component_manager
                 )
                 
                 # Apply the backend decision

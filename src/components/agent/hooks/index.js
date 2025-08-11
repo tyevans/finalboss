@@ -1,0 +1,1 @@
+export { default as useAgentData } from './useAgentData';

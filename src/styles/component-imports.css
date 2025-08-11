@@ -1,0 +1,43 @@
+/* ==============================================
+   COMPONENT-SPECIFIC STYLES IMPORTS
+   Temporary file for backwards compatibility
+   These should be migrated to CSS Modules
+   ============================================== */
+
+/* Agent Components */
+@import '../components/agent/AgentChatInterface.css';
+@import '../components/agent/styles/index.css';
+@import '../components/agent/AgentManagement.css';
+@import '../components/agent/AgentQueryInterface.css';
+@import '../components/agent/AgentToolsCard.css';
+@import '../components/agent/AgentToolsModal.css';
+@import '../components/agent/ToolCallDisplay.css';
+
+/* Common Components */
+@import '../components/common/EmptyState.css';
+@import '../components/common/ErrorMessage.css';
+@import '../components/common/LoadingState.css';
+
+/* Dashboard Components */
+@import '../components/dashboard/DashboardSidebar.css';
+@import '../components/dashboard/ToolsCard.css';
+
+/* Infrastructure Components */
+@import '../components/infrastructure/InferenceBackendManagement.css';
+
+/* Organization Components */
+@import '../components/organization/OrganizationManagement.css';
+
+/* Project Components */
+@import '../components/project/ProjectAgentRoleManagement.css';
+@import '../components/project/ProjectManagement.css';
+@import '../components/project/ProjectResourcesManagement.css';
+@import '../components/project/ProjectToolManagement.css';
+@import '../components/project/ProjectView.css';
+
+/* Tools Components */
+@import '../components/tools/ToolCard.css';
+@import '../components/tools/ToolsFilters.css';
+@import '../components/tools/ToolsGrid.css';
+@import '../components/tools/ToolsHeader.css';
+@import '../components/tools/ToolsManagement.css';

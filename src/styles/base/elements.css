@@ -1,0 +1,197 @@
+/* ==============================================
+   BASE - HTML ELEMENTS
+   ============================================== */
+
+/* Document */
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  /* Color and background will be set by app-specific styles */
+}
+
+body {
+  font: var(--text-body);
+  /* Color and background will be set by app-specific styles */
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  margin-bottom: var(--space-md);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+}
+
+h1 {
+  font: var(--text-heading-1);
+}
+
+h2 {
+  font: var(--text-heading-2);
+}
+
+h3 {
+  font: var(--text-heading-3);
+}
+
+h4 {
+  font: var(--text-heading-4);
+}
+
+h5 {
+  font: var(--text-heading-5);
+}
+
+h6 {
+  font: var(--text-heading-6);
+}
+
+p {
+  margin-bottom: var(--space-md);
+  line-height: var(--leading-relaxed);
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+/* Links */
+a {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--brand-secondary);
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Lists */
+ul,
+ol {
+  margin-bottom: var(--space-md);
+  padding-left: var(--space-lg);
+}
+
+li {
+  margin-bottom: var(--space-xs);
+}
+
+/* Code */
+code {
+  padding: var(--space-3xs) var(--space-xs);
+  font: var(--text-code);
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+pre {
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  overflow-x: auto;
+  font: var(--text-code);
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+pre code {
+  padding: 0;
+  background-color: transparent;
+}
+
+/* Quotes */
+blockquote {
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  border-left: 4px solid var(--brand-primary);
+  background-color: var(--bg-secondary);
+  font-style: italic;
+}
+
+/* Horizontal Rule */
+hr {
+  margin: var(--space-xl) 0;
+  border: none;
+  border-top: 1px solid var(--border-default);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  margin-bottom: var(--space-md);
+}
+
+th,
+td {
+  padding: var(--space-sm);
+  text-align: left;
+  border-bottom: 1px solid var(--border-default);
+}
+
+th {
+  font-weight: var(--font-semibold);
+  background-color: var(--bg-secondary);
+}
+
+/* Forms */
+label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: var(--input-padding);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* Interactive Elements */
+button {
+  padding: var(--button-padding);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+button:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--brand-primary);
+  color: white;
+}

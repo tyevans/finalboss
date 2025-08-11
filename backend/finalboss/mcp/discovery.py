@@ -4,13 +4,13 @@ import time
 import traceback
 from typing import Dict, Any
 
-from ...core.system import System
-from ...core.entity import EntityManager
-from ...core.component import ComponentManager
-from ...components.mcp import (
+from finalboss.core.system import System
+from finalboss.core.entity import EntityManager
+from finalboss.core.component import ComponentManager
+from .components import (
     MCPClientComponent, MCPConnection, ToolSchema, MCPServerConfig
 )
-from ...utils.logging_config import LoggingMixin, get_system_logger
+from finalboss.utils.logging_config import LoggingMixin, get_system_logger
 from .connections import create_mcp_connection
 
 logger = get_system_logger("MCP.Discovery")

@@ -2,15 +2,21 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from uuid import UUID
+from finalboss.utils.logging_config import get_system_logger
 
 from database import get_db
 from services.auth import get_current_user, CurrentUser, require_organization_access
+
+logger = get_system_logger("API.MCPServers")
 from schemas.mcp_server import (
     MCPServerCreate, MCPServerUpdate, MCPServerResponse, MCPServerStatus,
     MCPToolResponse
 )
 from models.mcp_server import MCPServerConfig, MCPTool, MCPServerStatus as MCPServerStatusEnum
 from models.organization import Organization
+from models.tool import Tool
+from models.agent_tool import AgentTool
+from models.project_tool import ProjectTool, ProjectAgentTool
 
 router = APIRouter(prefix="/api/mcp-servers", tags=["mcp-servers"])
 
@@ -40,8 +46,19 @@ async def create_mcp_server(
             detail="MCP server with this slug already exists in the organization"
         )
     
+    # Prepare server data, storing transport_config in server_metadata
+    server_dict = server_data.model_dump()
+    transport_config = server_dict.pop('transport_config', None)
+    
+    # Store transport_config in server_metadata for persistence
+    if transport_config:
+        if server_dict.get('server_metadata'):
+            server_dict['server_metadata']['transport_config'] = transport_config
+        else:
+            server_dict['server_metadata'] = {'transport_config': transport_config}
+    
     # Create the MCP server
-    server = MCPServerConfig(**server_data.model_dump())
+    server = MCPServerConfig(**server_dict)
     db.add(server)
     db.commit()
     db.refresh(server)
@@ -82,7 +99,25 @@ async def list_mcp_servers(
     
     # Apply pagination
     servers = query.offset(skip).limit(limit).all()
-    return servers
+    
+    # Convert to Pydantic response models
+    response_servers = []
+    for server in servers:
+        # Create response model from SQLAlchemy model
+        response = MCPServerResponse.model_validate(server)
+        
+        # Convert to dict to add transport_config
+        response_dict = response.model_dump()
+        
+        # Extract transport_config from server_metadata
+        if server.server_metadata and 'transport_config' in server.server_metadata:
+            response_dict['transport_config'] = server.server_metadata['transport_config']
+        else:
+            response_dict['transport_config'] = None
+            
+        response_servers.append(response_dict)
+    
+    return response_servers
 
 
 @router.get("/{server_id}", response_model=MCPServerResponse)
@@ -99,7 +134,19 @@ async def get_mcp_server(
     # Check if user has access to the organization
     await require_organization_access(str(server.organization_id), current_user, db)
     
-    return server
+    # Create response model from SQLAlchemy model
+    response = MCPServerResponse.model_validate(server)
+    
+    # Convert to dict to add transport_config
+    response_dict = response.model_dump()
+    
+    # Extract transport_config from server_metadata
+    if server.server_metadata and 'transport_config' in server.server_metadata:
+        response_dict['transport_config'] = server.server_metadata['transport_config']
+    else:
+        response_dict['transport_config'] = None
+    
+    return response_dict
 
 
 @router.put("/{server_id}", response_model=MCPServerResponse)
@@ -141,6 +188,29 @@ async def delete_mcp_server(
     # Check if user has access to the organization
     await require_organization_access(str(server.organization_id), current_user, db)
     
+    # First, delete all associated MCP tools and their corresponding base tools
+    mcp_tools = db.query(MCPTool).filter(MCPTool.mcp_server_id == server_id).all()
+    
+    for mcp_tool in mcp_tools:
+        tool_id = mcp_tool.tool_id
+        
+        # Delete all agent tool assignments for this tool
+        db.query(AgentTool).filter(AgentTool.tool_id == tool_id).delete()
+        
+        # Delete all project tool assignments for this tool
+        db.query(ProjectTool).filter(ProjectTool.tool_id == tool_id).delete()
+        
+        # Delete all project agent tool assignments for this tool
+        db.query(ProjectAgentTool).filter(ProjectAgentTool.tool_id == tool_id).delete()
+        
+        # Delete the MCPTool mapping
+        db.delete(mcp_tool)
+        
+        # Delete the base Tool
+        if mcp_tool.tool:
+            db.delete(mcp_tool.tool)
+    
+    # Now delete the MCP server
     db.delete(server)
     db.commit()
 
@@ -159,36 +229,78 @@ async def test_mcp_server_connection(
     # Check if user has access to the organization
     await require_organization_access(str(server.organization_id), current_user, db)
     
-    # TODO: Implement actual connection testing
-    # This is a placeholder that simulates testing the connection
     try:
-        # Simulate connection test
+        # Import MCP connection functionality
+        from finalboss.mcp.connections import create_mcp_connection
+        from finalboss.mcp.components import MCPServerConfig as ComponentConfig
+        import time
         from datetime import datetime, timezone
+        
+        # Extract transport_config from server_metadata
+        transport_config = {}
+        if server.server_metadata and 'transport_config' in server.server_metadata:
+            transport_config = server.server_metadata['transport_config']
+        
+        # Create MCP server config for connection testing
+        config = ComponentConfig(
+            name=server.name,
+            transport_type=server.transport,
+            connection_params={
+                "base_url": server.base_url,
+                "timeout": server.timeout_seconds,
+                "auth_type": server.auth_type.value if server.auth_type else "none",
+                "auth_config": server.auth_config or {},
+                "transport_config": transport_config
+            }
+        )
+        
+        # Test connection
+        start_time = time.time()
+        connection = create_mcp_connection(server.name, config)
+        await connection.connect()
+        
+        # Test basic functionality
+        server_info = await connection.get_server_info()
+        response_time_ms = int((time.time() - start_time) * 1000)
+        
+        # Update server status
         server.last_health_check = datetime.now(timezone.utc)
         server.status = MCPServerStatusEnum.CONNECTED
         server.consecutive_failures = 0
+        server.last_connected_at = datetime.now(timezone.utc)
         db.commit()
+        
+        # Close connection
+        await connection.disconnect()
         
         return {
             "success": True,
             "message": "Connection successful",
-            "response_time_ms": 150,
+            "response_time_ms": response_time_ms,
             "server_info": {
-                "version": server.version,
+                "version": server_info.get("version", server.version),
                 "supports_tools": server.supports_tools,
                 "supports_resources": server.supports_resources,
-                "supports_prompts": server.supports_prompts
+                "supports_prompts": server.supports_prompts,
+                "transport": server.transport,
+                "capabilities": server_info.get("capabilities", {})
             }
         }
     except Exception as e:
         server.status = MCPServerStatusEnum.ERROR
         server.consecutive_failures += 1
+        server.last_health_check = datetime.now(timezone.utc)
         db.commit()
         
         return {
             "success": False,
             "message": f"Connection failed: {str(e)}",
-            "error_code": "CONNECTION_FAILED"
+            "error_code": "CONNECTION_FAILED",
+            "error_details": {
+                "transport": server.transport,
+                "base_url": server.base_url,
+                "consecutive_failures": server.consecutive_failures
+            }
         }
 
 
@@ -206,17 +318,134 @@ async def discover_mcp_tools(
     # Check if user has access to the organization
     await require_organization_access(str(server.organization_id), current_user, db)
     
-    # TODO: Implement actual tool discovery
-    # This is a placeholder that simulates discovering tools
-    discovered_tools = []
-    
-    # Update server discovery info
-    from datetime import datetime, timezone
-    server.last_tool_discovery = datetime.now(timezone.utc)
-    server.discovered_tool_count = len(discovered_tools)
-    db.commit()
-    
-    return discovered_tools
+    try:
+        # Import MCP functionality
+        from finalboss.mcp.connections import create_mcp_connection
+        from finalboss.mcp.components import MCPServerConfig as ComponentConfig
+        from models.tool import Tool, ToolType
+        from datetime import datetime, timezone
+        import hashlib
+        import json
+        
+        # Extract transport_config from server_metadata
+        transport_config = {}
+        if server.server_metadata and 'transport_config' in server.server_metadata:
+            transport_config = server.server_metadata['transport_config']
+        
+        # Create MCP server config
+        config = ComponentConfig(
+            name=server.name,
+            transport_type=server.transport,
+            connection_params={
+                "base_url": server.base_url,
+                "timeout": server.timeout_seconds,
+                "auth_type": server.auth_type.value if server.auth_type else "none",
+                "auth_config": server.auth_config or {},
+                "transport_config": transport_config
+            }
+        )
+        
+        # Connect and discover tools
+        connection = create_mcp_connection(server.name, config)
+        await connection.connect()
+        
+        tools_data = await connection.list_tools()
+        discovered_tools = []
+        
+        # Process each discovered tool
+        for tool_name, tool_info in tools_data.items():
+            # Check if tool already exists
+            existing_mcp_tool = db.query(MCPTool).join(Tool).filter(
+                MCPTool.mcp_server_id == server_id,
+                MCPTool.mcp_tool_name == tool_name
+            ).first()
+            
+            # Create schema hash for change detection
+            schema_str = json.dumps(tool_info.get("inputSchema", {}), sort_keys=True)
+            schema_hash = hashlib.sha256(schema_str.encode()).hexdigest()
+            
+            if existing_mcp_tool:
+                # Update existing tool if schema changed
+                if existing_mcp_tool.schema_hash != schema_hash:
+                    existing_mcp_tool.mcp_description = tool_info.get("description", "")
+                    existing_mcp_tool.mcp_input_schema = tool_info.get("inputSchema", {})
+                    existing_mcp_tool.mcp_metadata = tool_info
+                    existing_mcp_tool.schema_hash = schema_hash
+                    existing_mcp_tool.last_schema_update = datetime.now(timezone.utc)
+                    existing_mcp_tool.last_verified_at = datetime.now(timezone.utc)
+                    existing_mcp_tool.is_available = True
+                
+                discovered_tools.append(existing_mcp_tool)
+            else:
+                # Create new tool
+                from models.tool import ToolStatus, ToolCategory
+                
+                logger.info(f"Creating new MCP tool '{tool_name}' for server '{server.name}' (org: {server.organization_id})")
+                
+                new_tool = Tool(
+                    name=f"{server.name}_{tool_name}",
+                    slug=f"{server.slug}_{tool_name.replace(' ', '_').lower()}",
+                    description=tool_info.get("description", f"Tool from {server.name} MCP server"),
+                    tool_type=ToolType.MCP,
+                    category=ToolCategory.INTEGRATION,  # Default category for MCP tools
+                    status=ToolStatus.ACTIVE,  # Use status instead of is_active
+                    input_schema=tool_info.get("inputSchema", {}),
+                    output_schema={"type": "object"},  # Default output schema
+                    is_enabled=True,  # Use is_enabled instead of is_active
+                    organization_id=server.organization_id,  # Set the organization from the MCP server
+                    is_public=False  # MCP tools are private to the organization by default
+                )
+                db.add(new_tool)
+                db.flush()  # Get the tool ID
+                
+                logger.debug(f"Created tool with ID {new_tool.id} and org_id {new_tool.organization_id}")
+                
+                # Create MCP tool mapping
+                mcp_tool = MCPTool(
+                    tool_id=new_tool.id,
+                    mcp_server_id=server_id,
+                    mcp_tool_name=tool_name,
+                    mcp_tool_version=tool_info.get("version"),
+                    discovered_at=datetime.now(timezone.utc),
+                    last_verified_at=datetime.now(timezone.utc),
+                    is_available=True,
+                    mcp_description=tool_info.get("description", ""),
+                    mcp_input_schema=tool_info.get("inputSchema", {}),
+                    mcp_metadata=tool_info,
+                    schema_hash=schema_hash,
+                    last_schema_update=datetime.now(timezone.utc)
+                )
+                db.add(mcp_tool)
+                discovered_tools.append(mcp_tool)
+        
+        # Update server discovery info
+        server.last_tool_discovery = datetime.now(timezone.utc)
+        server.discovered_tool_count = len(discovered_tools)
+        server.status = MCPServerStatusEnum.CONNECTED
+        db.commit()
+        
+        # Close connection
+        await connection.disconnect()
+        
+        return discovered_tools
+        
+    except Exception as e:
+        import traceback
+        logger.error(
+            "Failed to discover tools from MCP server",
+            server_id=str(server_id),
+            server_name=server.name,
+            error=str(e),
+            traceback=traceback.format_exc()
+        )
+        server.status = MCPServerStatusEnum.ERROR
+        server.consecutive_failures += 1
+        db.commit()
+        
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Tool discovery failed: {str(e)}"
+        )
 
 
 @router.get("/{server_id}/tools", response_model=List[MCPToolResponse])

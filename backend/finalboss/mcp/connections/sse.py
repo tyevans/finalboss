@@ -4,8 +4,8 @@ from typing import Dict, Any, Tuple
 
 from mcp.client.sse import sse_client
 
-from ....components.mcp import MCPServerConfig, ConnectionError
-from ....utils.logging_config import get_system_logger
+from ..components import MCPServerConfig, ConnectionError
+from finalboss.utils.logging_config import get_system_logger
 from .base import BaseMCPConnection
 from .utils import validate_connection_params, initialize_session_with_timeout
 

@@ -16,7 +16,7 @@ from .discovery import MCPDiscoverySystem
 from .execution import MCPToolSystem
 
 # Import and re-export exception classes from components.mcp for convenience
-from ...components.mcp import (
+from .components import (
     MCPError,
     ConnectionError, 
     ToolNotFoundError,

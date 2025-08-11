@@ -1,0 +1,42 @@
+/* ==============================================
+   LAYOUT FIXES - CLEAN BACKGROUND SUPPORT
+   ============================================== */
+
+/* Ensure main layout components are transparent to show body background */
+.dashboard-layout {
+  background: transparent !important;
+  min-height: 100vh;
+}
+
+.main-content-area {
+  background: transparent !important;
+}
+
+.main-content {
+  background: transparent !important;
+}
+
+.dashboard-content {
+  background: transparent !important;
+}
+
+.container {
+  background: transparent !important;
+}
+
+/* Cards and modals should have their own backgrounds */
+.card,
+.modal__content,
+.glass-container {
+  /* These keep their own backgrounds */
+}
+
+/* Ensure specific content containers that need backgrounds keep them */
+.consolidated-sidebar {
+  /* Sidebar keeps its background */
+}
+
+/* Fix for any divs that might be inheriting white background */
+.app > div {
+  background: transparent;
+}

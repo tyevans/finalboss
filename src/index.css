@@ -1,2 +1,2 @@
-/* Import consolidated design system */
-@import './styles/base.css';
+/* Import new modular CSS architecture */
+@import './styles/index.css';

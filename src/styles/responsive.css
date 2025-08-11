@@ -48,9 +48,7 @@
     font-size: var(--font-size-xl);
   }
   
-  .section-title {
-    font-size: var(--font-size-xl);
-  }
+  /* .section-title responsive styles now in components.css */
 
   .quick-actions {
     grid-template-columns: 1fr;

@@ -197,7 +197,7 @@ class ProjectAgentTool(Base):
     
     # Relationships
     project = relationship("Project")
-    agent = relationship("Agent")
+    agent = relationship("Agent", overlaps="project_tool_assignments")
     tool = relationship("Tool")
     project_tool = relationship("ProjectTool", back_populates="agent_assignments")
     agent_tool = relationship("AgentTool")

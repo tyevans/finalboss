@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 from uuid import UUID
@@ -55,3 +55,22 @@ class AgentQueryStats(BaseModel):
     total_cost: float = 0.0
     queries_by_backend: Dict[str, int] = Field(default_factory=dict)
     last_query_at: Optional[datetime] = None
+
+
+# Aliases for ECS compatibility
+class QueryRequest(BaseModel):
+    """Request schema for ECS agent queries."""
+    query: str = Field(..., min_length=1, max_length=10000, description="The query to send to the agent")
+    context: Optional[Dict[str, Any]] = Field(None, description="Additional context for the query")
+    enable_tasks: bool = Field(False, description="Enable task delegation for this query")
+
+
+class QueryResponse(BaseModel):
+    """Response schema for ECS agent queries."""
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: UUID = Field(..., description="Query ID")
+    query: str = Field(..., description="The original query")
+    response: str = Field(..., description="The agent's response")
+    metadata: Optional[Dict[str, Any]] = Field(None, description="Response metadata")
+    created_at: datetime = Field(..., description="When the query was created")

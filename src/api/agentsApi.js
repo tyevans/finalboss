@@ -61,6 +61,29 @@ class AgentsApi extends BaseApiClient {
     });
     return response.json();
   }
+
+  // Agent Query APIs
+  async queryAgent(agentId, queryData) {
+    const response = await this.post(`/agents/${agentId}/query`, queryData);
+    return response.json();
+  }
+
+  async getAgentQueryHistory(agentId, filters = {}) {
+    const params = new URLSearchParams();
+    
+    if (filters.skip) params.append('skip', filters.skip);
+    if (filters.limit) params.append('limit', filters.limit);
+    if (filters.status) params.append('status', filters.status);
+
+    const endpoint = `/agents/${agentId}/query-history${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await this.get(endpoint);
+    return response.json();
+  }
+
+  async getAgentQueryStats(agentId) {
+    const response = await this.get(`/agents/${agentId}/query-stats`);
+    return response.json();
+  }
 }
 
 const agentsApi = new AgentsApi();

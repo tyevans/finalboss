@@ -74,11 +74,49 @@ Organized by domain with consolidated components:
 - Strive for 80% coverage, prioritize critical paths
 
 ### Frontend Styling
+
+#### Centralized Color System (MANDATORY)
+- **REQUIRED**: All colors MUST be defined in `/src/styles/color-system.css`
+- **NEVER** hardcode colors directly in component CSS files
+- **ALWAYS** use CSS variables from the centralized color system
+- **Theme changes** should only require updating `color-system.css`
+- **Color variable naming** must be semantic (e.g., `--text-primary`, `--surface-hover`)
+
+**Color System Structure**:
+```css
+/* Brand Colors */
+--brand-primary, --brand-secondary, --brand-accent
+
+/* Semantic Colors */
+--color-success, --color-warning, --color-error, --color-info
+
+/* Component Variables */
+--sidebar-bg, --card-bg, --btn-bg, --input-bg, etc.
+
+/* Text, Border, Surface Colors */
+--text-primary, --border-primary, --surface-primary, etc.
+```
+
+**Implementation Rules**:
+1. Import `color-system.css` at the root level
+2. Use semantic variables in components: `color: var(--text-primary)`
+3. Include fallback values: `color: var(--text-primary, #111827)`
+4. Document any new color variables added
+5. Group related colors together with clear comments
+
+#### Design System Requirements
 - Follow the design system in `DESIGN_SYSTEM.md`
 - Use CSS modules in `/src/styles/` directory
-- Follow glass morphism principles (subtle transparency, backdrop-filter)
+- Light theme by default with clean, professional appearance
 - Mobile-first responsive design with 8px grid system
 - Semantic color usage (success=green, error=red, warning=yellow)
+
+#### Visual Design Principles
+- **Backgrounds**: Clean white (#ffffff) or light gray (#f8f9fa) - no gradients
+- **Text**: Dark colors for readability (#1f2937 primary, #4b5563 secondary)
+- **Borders**: Subtle gray borders (#e5e7eb) for separation
+- **Interactive**: Indigo (#6366f1) for primary actions and links
+- **Consistency**: All similar components use the same color variables
 
 ### Code Quality
 - Follow influences: Donald Knuth, Martin Fowler, Robert C. Martin for engineering
@@ -95,6 +133,15 @@ Organized by domain with consolidated components:
   - Separate CSS into multiple files by feature/component
   - Move complex logic into service/utility files
 - This ensures maintainability, testability, and adherence to clean code principles
+
+#### Refactoring Testing Requirements
+- **MANDATORY**: Before refactoring any file, comprehensive unit tests MUST exist or be created for all components being moved
+- Test coverage minimum: 90% for refactored components to prevent regressions
+- All public methods and critical paths must have unit tests
+- Tests should cover edge cases, error conditions, and state transitions
+- Mock external dependencies appropriately
+- Run full test suite before and after refactoring to ensure no functionality breaks
+- Create tests in parallel structure: `backend/tests/finalboss/ai/components/test_*.py`
 
 #### Project Structure Requirements
 - **MANDATORY**: Maintain consistent, well-organized project structure
@@ -115,7 +162,9 @@ Organized by domain with consolidated components:
 - Use `pytest` with fixtures for database testing
 - Mock external dependencies (LLM calls, HTTP requests) explicitly
 - Test coverage minimum: 80% for critical paths, 60% overall
-- Location: `backend/tests/` with mirror structure of source
+- **Test Directory Structure**: Use `test_` prefixed directories to avoid shadowing source modules
+  - ✅ Correct: `backend/tests/test_finalboss/test_ai/test_components/`
+  - ❌ Incorrect: `backend/tests/finalboss/ai/components/` (shadows source structure)
 - Naming: `test_*.py` for test files, `test_function_name` for test functions
 - Run: `poetry run pytest` or `poetry run pytest tests/specific_test.py`
 
@@ -248,6 +297,21 @@ API_PORT=3001
 ```
 
 ## Common Development Workflows
+
+### Changing Theme or Colors
+1. **ONLY** edit `/src/styles/color-system.css`
+2. Update the relevant CSS variables in the `:root` selector
+3. All components will automatically use the new colors
+4. For dark theme, uncomment the `@media (prefers-color-scheme: dark)` section
+5. Test across all major components to ensure consistency
+
+### Adding New Components with Styling
+1. Create component file in appropriate directory
+2. Import and use variables from `color-system.css`
+3. **NEVER** hardcode colors - always use CSS variables
+4. Add any new component-specific variables to `color-system.css`
+5. Document the purpose of any new color variables
+6. Ensure proper contrast ratios for accessibility
 
 ### Adding New Agent Features
 1. Create database model in `models/`

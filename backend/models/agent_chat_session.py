@@ -118,7 +118,8 @@ class AgentChatSession(Base):
         if not first_message:
             return "New Chat Session"
         
-        # Clean and truncate the message
+        # For now, just clean and truncate the message
+        # The actual LLM-based title generation will be handled by the service
         title = first_message.strip()
         if len(title) > max_length:
             title = title[:max_length].rsplit(' ', 1)[0] + "..."

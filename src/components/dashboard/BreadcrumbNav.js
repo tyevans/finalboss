@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
+import './BreadcrumbNav.css';
 
 const BreadcrumbNav = ({ activeTab, currentOrganization, navigationPath = [] }) => {
   const navigate = useNavigate();

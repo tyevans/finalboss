@@ -3,6 +3,7 @@ Service for managing agent chat sessions and messages.
 """
 
 import time
+import logging
 from typing import Optional, Dict, Any, List, Tuple
 from datetime import datetime, timezone
 from uuid import UUID
@@ -13,6 +14,7 @@ from models.agent import Agent
 from models.user import User
 from models.agent_chat_session import AgentChatSession, AgentChatMessage, ChatSessionStatus, MessageType, MessageStatus
 from models.agent_query import AgentQuery
+from models.inference_backend import InferenceBackend, BackendStatus
 from schemas.agent_chat_session import (
     AgentChatSessionCreate, AgentChatSessionUpdate, AgentChatSessionResponse,
     AgentChatMessageCreate, AgentChatMessageResponse,
@@ -30,6 +32,14 @@ class AgentChatSessionService:
     def __init__(self, db: Session):
         self.db = db
         self.agent_query_service = AgentQueryService(db)
+    
+    def get_default_inference_backend(self, organization_id: UUID) -> Optional[InferenceBackend]:
+        """Get the default inference backend for an organization."""
+        return self.db.query(InferenceBackend).filter(
+            InferenceBackend.organization_id == organization_id,
+            InferenceBackend.is_default == True,
+            InferenceBackend.status == BackendStatus.ACTIVE
+        ).first()
     
     def create_session(
         self, 
@@ -258,7 +268,12 @@ class AgentChatSessionService:
         
         # Auto-generate title if needed
         if session.auto_title and session.message_count == 1 and not session.title:
-            session.title = session.auto_generate_title(message_data.message)
+            # Try to generate title using LLM, fallback to simple truncation
+            session.title = await self._generate_title_with_llm(
+                session, 
+                message_data.message,
+                message_data.inference_backend_id or session.default_inference_backend_id
+            )
         
         self.db.commit()
         self.db.refresh(user_message)
@@ -546,7 +561,7 @@ class AgentChatSessionService:
         message_data: Any  # WebSocketChatMessage type
     ):
         """Send a streaming message in a chat session and yield the agent's response chunks."""
-        from schemas.agent_chat_session import WebSocketMessageChunk, WebSocketMessageComplete, WebSocketError, WebSocketEventType
+        from schemas.agent_chat_session import WebSocketMessageChunk, WebSocketMessageComplete, WebSocketError, WebSocketEventType, WebSocketEvent
         
         # Get the session
         session = self.db.query(AgentChatSession).filter(
@@ -582,7 +597,12 @@ class AgentChatSessionService:
         
         # Auto-generate title if needed
         if session.auto_title and session.message_count == 1 and not session.title:
-            session.title = session.auto_generate_title(message_data.message)
+            # Try to generate title using LLM, fallback to simple truncation
+            session.title = await self._generate_title_with_llm(
+                session, 
+                message_data.message,
+                message_data.inference_backend_id or session.default_inference_backend_id
+            )
         
         self.db.commit()
         self.db.refresh(user_message)
@@ -623,6 +643,15 @@ class AgentChatSessionService:
             agent_message.started_at = datetime.now(timezone.utc)
             self.db.commit()
             
+            # Send message start event
+            from schemas.agent_chat_session import WebSocketEvent
+            yield WebSocketEvent(
+                event_type=WebSocketEventType.MESSAGE_START,
+                session_id=session.id,
+                message_id=agent_message.id,
+                data={"agent_name": session.agent.name}
+            ).dict()
+            
             # Process the streaming query
             start_time = time.time()
             full_content = ""
@@ -630,9 +659,15 @@ class AgentChatSessionService:
             
             # Get the streaming response
             async for chunk in self.agent_query_service.stream_agent_query(
-                session.agent_id, query_request, organization_id
+                session.agent_id, query_request, organization_id, 
+                session_id=session.id, message_id=agent_message.id
             ):
-                if chunk:
+                # Check if this is a tool execution event
+                if isinstance(chunk, dict) and chunk.get("type") == "tool_execution":
+                    # Forward the tool execution event directly
+                    yield chunk["data"]
+                elif chunk:
+                    # Regular text chunk
                     full_content += chunk
                     sequence += 1
                     
@@ -711,3 +746,84 @@ class AgentChatSessionService:
         ).first()
         
         return session is not None
+    
+    async def _generate_title_with_llm(
+        self, 
+        session: AgentChatSession, 
+        first_message: str,
+        inference_backend_id: Optional[UUID] = None
+    ) -> str:
+        """Generate a title for the chat session using LLM"""
+        try:
+            # Determine which backend to use
+            backend_id = inference_backend_id
+            
+            # If no backend specified, try agent's default
+            if not backend_id:
+                backend_id = session.agent.inference_backend_id
+            
+            # If still no backend, try organization's default
+            if not backend_id:
+                default_backend = self.get_default_inference_backend(session.organization_id)
+                if default_backend:
+                    backend_id = default_backend.id
+            
+            # If no backend available, fallback to simple generation
+            if not backend_id:
+                return session.auto_generate_title(first_message)
+            
+            # Create a simple query to generate title
+            title_prompt = f"""Generate a short, descriptive title for this conversation based on the user's first message.
+
+User's message: {first_message}
+
+Requirements:
+- Maximum 50 characters
+- Capture the main topic or intent
+- Be specific and descriptive
+- Use title case
+- No quotes, no explanation
+
+Example outputs:
+- "Setting Up Docker Development Environment"
+- "Python Data Analysis Help"
+- "Debugging React Component State"
+- "AWS Lambda Function Configuration"
+
+Respond with ONLY the title text."""
+            
+            # Create the query request
+            query_request = AgentQueryRequest(
+                message=title_prompt,
+                inference_backend_id=backend_id,
+                max_tokens=50,
+                temperature=0.7,
+                stream=False
+            )
+            
+            # Query the agent for title generation
+            response = await self.agent_query_service.query_agent(
+                session.agent_id,
+                query_request,
+                session.organization_id
+            )
+            
+            if response and response.response:
+                # Clean up the title
+                title = response.response.strip().strip('"').strip("'")
+                # Truncate if too long
+                if len(title) > 50:
+                    title = title[:47] + "..."
+                return title or session.auto_generate_title(first_message)
+            
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Failed to generate title with LLM: {str(e)}")
+        
+        # Fallback to simple title generation
+        return session.auto_generate_title(first_message)
+    
+    async def cleanup(self):
+        """Cleanup any resources used by the service"""
+        pass

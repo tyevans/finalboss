@@ -7,7 +7,6 @@ const AgentGrid = ({
   agentMetrics, 
   onStatusChange, 
   onDelete, 
-  onAgentClick,
   onCreateFirst,
   onManageTools 
 }) => {
@@ -40,7 +39,6 @@ const AgentGrid = ({
           metrics={agentMetrics[agent.id]}
           onStatusChange={onStatusChange}
           onDelete={onDelete}
-          onClick={() => onAgentClick(agent)}
           onManageTools={onManageTools}
         />
       ))}

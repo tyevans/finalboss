@@ -1,0 +1,193 @@
+/* ==============================================
+   AGENT CHAT - QUICK CONTINUE SECTION
+   Quick continue card and hero section styles
+   ============================================== */
+
+/* Quick Continue Section - Compact Hero */
+.quick-continue-section {
+  margin-bottom: var(--space-6);
+}
+
+.quick-continue-card {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-continue-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+}
+
+.quick-continue-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-secondary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-continue-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.continue-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.continue-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-info-light);
+  border: 1px solid var(--color-info);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-info-dark);
+  flex-shrink: 0;
+}
+
+.badge-icon {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.continue-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.continue-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-1) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--line-height-tight);
+}
+
+.continue-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.agent-meta-icon {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.quick-continue-card .agent-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.separator {
+  color: var(--text-muted);
+}
+
+.last-activity {
+  color: var(--text-tertiary);
+}
+
+.continue-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-lg);
+  background: var(--btn-primary-bg);
+  border: 1px solid var(--btn-primary-border);
+  color: var(--btn-primary-text);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.continue-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left var(--transition-normal);
+}
+
+.continue-btn:hover::before {
+  left: 100%;
+}
+
+.continue-btn:hover {
+  background: var(--btn-primary-hover-bg);
+  border-color: var(--btn-primary-hover-border);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-arrow {
+  width: var(--space-4);
+  height: var(--space-4);
+  transition: transform var(--transition-fast);
+}
+
+.continue-btn:hover .btn-arrow {
+  transform: translateX(2px);
+}
+
+/* Quick Continue Responsive */
+@media (max-width: 1024px) {
+  .quick-continue-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  
+  .continue-btn {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  .continue-title {
+    font-size: var(--font-size-base);
+  }
+  
+  .continue-meta {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .continue-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

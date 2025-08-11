@@ -1,0 +1,60 @@
+/* ==============================================
+   MAIN CSS ENTRY POINT
+   Modern, Modular, Maintainable CSS Architecture
+   ============================================== */
+
+/* Layer 1: Settings - Design Tokens */
+@import './tokens/index.css';
+
+/* Centralized Color System - Single source of truth */
+@import './color-system.css';
+
+/* Layer 2: Base - Reset & Elements */
+/* Note: Using new modular reset, old reset imported later for app-specific styles */
+@import './base/reset.css';
+@import './base/elements.css';
+
+/* Import existing app-specific styles that override base */
+@import './reset.css';
+@import './typography.css';
+
+/* Layer 3: Layout - Layout Objects */
+@import './layout/index.css';
+@import './layout.css';
+
+/* Layer 4: Components - UI Components */
+@import './components/index.css';
+
+/* Import existing component styles */
+@import './forms.css';
+@import './cards.css';
+@import './components.css';
+@import './states.css';
+@import './modals.css';
+@import './marketing.css';
+
+/* Import all component-specific styles (temporary - to be migrated to modules) */
+@import './component-imports.css';
+
+/* Layer 5: Utilities - Helper Classes */
+@import './utilities/index.css';
+
+/* Layout fixes for gradient background */
+@import './layout-fixes.css';
+
+/* Migration helpers for backwards compatibility */
+@import './migration-helpers.css';
+
+/* Responsive styles */
+@import './responsive.css';
+
+/* Light theme overrides - MUST come after dark theme */
+@import './light-theme-overrides.css';
+
+/* Theme-specific overrides */
+/* @import './themes/dark.css' layer(theme); - Disabled for light theme */
+
+/* Print styles */
+@media print {
+  @import './print.css';
+}

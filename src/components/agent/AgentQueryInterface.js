@@ -182,16 +182,16 @@ const AgentQueryInterface = ({ agent, currentOrganization, onClose }) => {
   return (
     <div className="agent-query-interface">
       <div className="query-header">
-        <div>
+        <div className="query-header-info">
           <h3>Query Agent: {agent.name}</h3>
           {agent.inference_backend_id && (
-            <p style={{fontSize: '14px', color: '#666', margin: '4px 0 0 0'}}>
+            <p className="backend-info">
               Default Backend: {getBackendName(agent.inference_backend_id)}
             </p>
           )}
           {!agent.inference_backend_id && (
-            <p style={{fontSize: '14px', color: '#ffc107', margin: '4px 0 0 0'}}>
-              ⚠ No configured backend - please select one below
+            <p className="backend-warning">
+              No configured backend - please select one below
             </p>
           )}
         </div>
@@ -248,17 +248,17 @@ const AgentQueryInterface = ({ agent, currentOrganization, onClose }) => {
               })}
             </select>
             {agent.inference_backend_id && selectedBackend === agent.inference_backend_id && (
-              <div style={{fontSize: '12px', color: '#28a745', marginTop: '4px'}}>
+              <div className="backend-status backend-status-success">
                 ✓ Using agent's configured backend
               </div>
             )}
             {!agent.inference_backend_id && selectedBackend && (
-              <div style={{fontSize: '12px', color: '#ffc107', marginTop: '4px'}}>
+              <div className="backend-status backend-status-warning">
                 ⚠ Agent has no configured backend, using selected backend
               </div>
             )}
             {inferenceBackends.length === 0 && (
-              <div style={{fontSize: '12px', color: '#dc3545', marginTop: '4px'}}>
+              <div className="backend-status backend-status-error">
                 ⚠ No backends available for organization {currentOrganization?.name || currentOrganization?.id}
               </div>
             )}

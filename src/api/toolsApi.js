@@ -25,7 +25,7 @@ class ToolsApi extends BaseApiClient {
     if (filters.skip) params.append('skip', filters.skip);
     if (filters.limit) params.append('limit', filters.limit);
 
-    const endpoint = `/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const endpoint = `/tools/${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await this.get(endpoint);
     return response.json();
   }
@@ -36,7 +36,7 @@ class ToolsApi extends BaseApiClient {
   }
 
   async createTool(toolData) {
-    const response = await this.post('/tools', toolData);
+    const response = await this.post('/tools/', toolData);
     return response.json();
   }
 
@@ -63,7 +63,7 @@ class ToolsApi extends BaseApiClient {
     if (filters.skip) params.append('skip', filters.skip);
     if (filters.limit) params.append('limit', filters.limit);
 
-    const endpoint = `/agents/${agentId}/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const endpoint = `/agents/${agentId}/tools/${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await this.get(endpoint);
     return response.json();
   }
@@ -104,7 +104,7 @@ class ToolsApi extends BaseApiClient {
     if (filters.skip) params.append('skip', filters.skip);
     if (filters.limit) params.append('limit', filters.limit);
 
-    const endpoint = `/projects/${projectId}/tools${params.toString() ? `?${params.toString()}` : ''}`;
+    const endpoint = `/projects/${projectId}/tools/${params.toString() ? `?${params.toString()}` : ''}`;
     const response = await this.get(endpoint);
     return response.json();
   }

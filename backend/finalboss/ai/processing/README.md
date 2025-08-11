@@ -30,7 +30,7 @@ backend = await backend_manager.get_backend()
 **Responsibility**: Manages trading tools and MCP tool system integration.
 
 **Key Features**:
-- Registers built-in trading tools (inventory, trade, messaging)
+- Registers built-in tools (messaging)
 - Manages MCP tool system references
 - Provides tool access for agent operations
 

@@ -7,9 +7,9 @@ from uuid import UUID
 from ..core.system import System
 from ..core.entity import EntityManager
 from ..core.component import ComponentManager
-from ..components.ai import AIComponent, MemoryComponent
+from ..ai.components.cognitive import AIComponent, MemoryComponent
 from ..components.identity import IdentityComponent
-from ..components.communication import MessageComponent
+from ..components.message import MessageComponent
 
 logger = structlog.get_logger()
 

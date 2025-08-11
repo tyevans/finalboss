@@ -1,0 +1,173 @@
+.tools-bulk-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: rgba(var(--primary-rgb), 0.05);
+  border: 1px solid rgba(var(--primary-rgb), 0.2);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+  margin-bottom: var(--space-4);
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bulk-selection-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.selection-count {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+.selection-count strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.clear-selection-btn {
+  padding: var(--space-1) var(--space-2);
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-selection-btn:hover {
+  text-decoration: underline;
+}
+
+.bulk-action-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.bulk-action-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bulk-action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.bulk-action-btn svg {
+  stroke-width: 2;
+}
+
+.bulk-delete-btn {
+  background: rgba(var(--danger-rgb), 0.1);
+  border-color: rgba(var(--danger-rgb), 0.3);
+  color: var(--danger);
+}
+
+.bulk-delete-btn:hover {
+  background: rgba(var(--danger-rgb), 0.2);
+  border-color: rgba(var(--danger-rgb), 0.4);
+}
+
+.bulk-status-dropdown {
+  position: relative;
+}
+
+.status-dropdown-menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  min-width: 150px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.status-option:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.status-indicator {
+  font-size: var(--font-xs);
+}
+
+.status-option.status-active .status-indicator {
+  color: var(--success);
+}
+
+.status-option.status-inactive .status-indicator {
+  color: var(--warning);
+}
+
+.status-option.status-deprecated .status-indicator {
+  color: var(--danger);
+}
+
+@media (max-width: 768px) {
+  .tools-bulk-actions {
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: stretch;
+  }
+  
+  .bulk-action-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .bulk-action-btn {
+    flex: 1;
+    justify-content: center;
+    font-size: var(--font-xs);
+    padding: var(--space-2);
+  }
+  
+  .bulk-action-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+}

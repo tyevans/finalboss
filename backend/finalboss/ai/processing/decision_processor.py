@@ -1,7 +1,8 @@
 """Decision processing and tool execution for AI agents."""
 
 from typing import Dict, Any, List
-from ...components import AIComponent, AIState, GoalComponent
+from ..components import AIComponent, AIState, GoalComponent
+from ...components.message import MessageComponent
 from ...mcp.components import MCPClientComponent
 from ...core.component import ComponentManager
 from ...utils.logging_config import get_system_logger
@@ -45,13 +46,27 @@ class DecisionProcessor:
         tool_calls = decision.get('tool_calls', [])
         if tool_calls:
             agent_logger.debug("Backend requested tool calls", tools=tool_calls)
-            await self.execute_tool_calls(entity, tool_calls, ai_component, component_manager, agent_logger)
+            # Get tool parameters if available
+            tool_parameters = decision.get('tool_parameters', None)
+            await self.execute_tool_calls(entity, tool_calls, ai_component, component_manager, agent_logger, tool_parameters)
         
         # Handle messages
         message = decision.get('message')
         if message:
             agent_logger.debug("Backend wants to send message", message=message)
-            # TODO: Implement message sending
+            # Send message through the message component
+            message_comp = component_manager.get_component(entity.id, MessageComponent)
+            if message_comp:
+                # Add message to outbox with session metadata if available
+                metadata = decision.get('message_metadata', {})
+                # Check if we have session context from a recent inbox message
+                if message_comp.inbox:
+                    latest_msg = message_comp.inbox[-1]
+                    if latest_msg.metadata and 'session_id' in latest_msg.metadata:
+                        metadata['session_id'] = latest_msg.metadata['session_id']
+                
+                message_comp.add_message("assistant", message, metadata=metadata)
+                agent_logger.info("Message added to outbox", message_preview=message[:100])
         
         # Update decision timing
         ai_component.last_decision_time = 0.0
@@ -69,7 +84,8 @@ class DecisionProcessor:
         tool_calls: List[str],
         ai_component: AIComponent,
         component_manager: ComponentManager,
-        agent_logger
+        agent_logger,
+        tool_parameters: Dict[str, Any] = None
     ) -> None:
         """Execute MCP tool calls requested by the backend."""
         if not tool_calls:
@@ -97,14 +113,15 @@ class DecisionProcessor:
             try:
                 agent_logger.debug("Attempting to execute tool", tool=tool_name)
                 
-                # For now, use empty parameters - in future versions, parameters 
-                # could be extracted from the agent's context or decision
+                # Check if we have specific parameters for this tool
                 parameters = {}
-                
-                # Basic parameter inference based on tool name and context
-                parameters = self._infer_tool_parameters(tool_name, entity, component_manager, agent_logger)
-                if parameters is None:
-                    continue  # Skip this tool
+                if tool_parameters and tool_name in tool_parameters:
+                    parameters = tool_parameters[tool_name]
+                else:
+                    # Basic parameter inference based on tool name and context
+                    parameters = self._infer_tool_parameters(tool_name, entity, component_manager, agent_logger)
+                    if parameters is None:
+                        continue  # Skip this tool
 
                 # Execute the tool
                 result = await tool_system.execute_tool(
@@ -119,6 +136,47 @@ class DecisionProcessor:
                         result_preview=str(result.result)[:100] + "..." if len(str(result.result)) > 100 else str(result.result)
                     )
                     
+                    # Add tool execution to message history for persistence
+                    message_comp = component_manager.get_component(entity.id, MessageComponent)
+                    if message_comp:
+                        from ...components.message import Message
+                        from datetime import datetime
+                        
+                        # Add the tool call as an assistant message
+                        tool_call_message = f"I executed tool '{tool_name}' with parameters: {parameters}"
+                        tool_call_msg = Message(
+                            sender="assistant",
+                            content=tool_call_message,
+                            timestamp=datetime.utcnow(),
+                            metadata={
+                                "tool_call": True,
+                                "tool_name": tool_name,
+                                "tool_parameters": parameters
+                            }
+                        )
+                        message_comp.message_history.append(tool_call_msg)
+                        
+                        # Add the tool result as a system message  
+                        result_message = f"Tool '{tool_name}' result: {str(result.result)}"
+                        tool_result_msg = Message(
+                            sender="system",
+                            content=result_message,
+                            timestamp=datetime.utcnow(),
+                            metadata={
+                                "tool_result": True,
+                                "tool_name": tool_name,
+                                "execution_time": result.execution_time,
+                                "success": True
+                            }
+                        )
+                        message_comp.message_history.append(tool_result_msg)
+                        
+                        # Trim history if needed
+                        if len(message_comp.message_history) > message_comp.max_history_size:
+                            message_comp.message_history = message_comp.message_history[-message_comp.max_history_size:]
+                        
+                        agent_logger.debug("Added tool execution to message history", tool=tool_name)
+                    
                     # Update agent's current thought with tool result
                     ai_component.current_thought = f"Used {tool_name}: {str(result.result)[:200]}..."
                         
@@ -129,12 +187,94 @@ class DecisionProcessor:
                         error=result.error
                     )
                     
+                    # Add failed tool execution to message history
+                    message_comp = component_manager.get_component(entity.id, MessageComponent)
+                    if message_comp:
+                        from ...components.message import Message
+                        from datetime import datetime
+                        
+                        # Add the tool call as an assistant message
+                        tool_call_message = f"I tried to execute tool '{tool_name}' with parameters: {parameters}"
+                        tool_call_msg = Message(
+                            sender="assistant",
+                            content=tool_call_message,
+                            timestamp=datetime.utcnow(),
+                            metadata={
+                                "tool_call": True,
+                                "tool_name": tool_name,
+                                "tool_parameters": parameters
+                            }
+                        )
+                        message_comp.message_history.append(tool_call_msg)
+                        
+                        # Add the error as a system message
+                        error_message = f"Tool '{tool_name}' failed: {result.error}"
+                        error_msg = Message(
+                            sender="system",
+                            content=error_message,
+                            timestamp=datetime.utcnow(),
+                            metadata={
+                                "tool_result": True,
+                                "tool_name": tool_name,
+                                "success": False,
+                                "error": result.error
+                            }
+                        )
+                        message_comp.message_history.append(error_msg)
+                        
+                        # Trim history if needed
+                        if len(message_comp.message_history) > message_comp.max_history_size:
+                            message_comp.message_history = message_comp.message_history[-message_comp.max_history_size:]
+                        
+                        agent_logger.debug("Added failed tool execution to message history", tool=tool_name)
+                    
             except Exception as e:
                 agent_logger.error(
                     "Error executing tool",
                     tool=tool_name,
                     error=str(e)
                 )
+                
+                # Add exception to message history
+                message_comp = component_manager.get_component(entity.id, MessageComponent)
+                if message_comp:
+                    from ...components.message import Message
+                    from datetime import datetime
+                    
+                    # Add the tool call attempt as an assistant message
+                    tool_call_message = f"I attempted to execute tool '{tool_name}' but encountered an error"
+                    tool_call_msg = Message(
+                        sender="assistant",
+                        content=tool_call_message,
+                        timestamp=datetime.utcnow(),
+                        metadata={
+                            "tool_call": True,
+                            "tool_name": tool_name,
+                            "tool_parameters": parameters if 'parameters' in locals() else {}
+                        }
+                    )
+                    message_comp.message_history.append(tool_call_msg)
+                    
+                    # Add the exception as a system message
+                    exception_message = f"Tool '{tool_name}' execution failed with exception: {str(e)}"
+                    exception_msg = Message(
+                        sender="system",
+                        content=exception_message,
+                        timestamp=datetime.utcnow(),
+                        metadata={
+                            "tool_result": True,
+                            "tool_name": tool_name,
+                            "success": False,
+                            "exception": str(e)
+                        }
+                    )
+                    message_comp.message_history.append(exception_msg)
+                    
+                    # Trim history if needed
+                    if len(message_comp.message_history) > message_comp.max_history_size:
+                        message_comp.message_history = message_comp.message_history[-message_comp.max_history_size:]
+                    
+                    agent_logger.debug("Added tool execution exception to message history", tool=tool_name)
 
     def _infer_tool_parameters(
         self, 
@@ -146,7 +286,45 @@ class DecisionProcessor:
         """Infer parameters for tool execution based on tool name and context."""
         parameters = {}
         
-        if tool_name == "mcp_duckduckgo_search":
+        if tool_name == "create_tasks":
+            # Create basic task list based on current goal
+            goal = component_manager.get_component(entity.id, GoalComponent)
+            if goal and goal.primary_goal:
+                # Create a simple task breakdown for the goal
+                parameters = {
+                    "tasks": [
+                        {
+                            "title": f"Research: {goal.primary_goal}",
+                            "description": f"Gather information about {goal.primary_goal}",
+                            "task_type": "search"
+                        },
+                        {
+                            "title": f"Analyze findings",
+                            "description": f"Analyze the research results for {goal.primary_goal}",
+                            "task_type": "analyze"
+                        },
+                        {
+                            "title": f"Summarize results",
+                            "description": f"Create a summary of findings about {goal.primary_goal}",
+                            "task_type": "summarize"
+                        }
+                    ],
+                    "execution_strategy": "sequential"
+                }
+            else:
+                # Default task structure
+                parameters = {
+                    "tasks": [
+                        {
+                            "title": "Initial exploration",
+                            "description": "Explore the problem space",
+                            "task_type": "search"
+                        }
+                    ],
+                    "execution_strategy": "sequential"
+                }
+                
+        elif tool_name == "mcp_duckduckgo_search":
             # Try to infer search query from agent's goals or thoughts
             goal = component_manager.get_component(entity.id, GoalComponent)
             if goal and goal.primary_goal:

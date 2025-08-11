@@ -1,0 +1,100 @@
+/* ==============================================
+   AGENT CHAT PAGE - BASE STYLES
+   Foundation and container styles
+   ============================================== */
+
+/* Page Container */
+.agent-chat-page {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Chat Interface Container - Full height wrapper */
+.agent-chat-page-container {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Page Content */
+.chat-page-content {
+  max-width: var(--container-2xl);
+  margin: 0 auto;
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* .section-title - using centralized definition from components.css */
+
+.section-icon {
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--brand-primary);
+}
+
+/* Button Base Styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--duration-300) ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--gradient-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-icon {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.btn-lg {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-lg);
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Base Responsive Design */
+@media (max-width: 1024px) {
+  .chat-page-content {
+    padding: var(--space-6);
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-page-content {
+    padding: var(--space-4);
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 480px) {
+  .chat-page-content {
+    padding: var(--space-3);
+  }
+}

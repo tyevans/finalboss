@@ -6,9 +6,11 @@ import structlog
 from typing import Dict, List, Any, Optional, Set, Callable
 from uuid import UUID
 from ..core import World, Entity
-from ..components import (
-    AIComponent, GoalComponent, IdentityComponent, MessageComponent, PositionComponent
+from ..ai.components import (
+    AIComponent, GoalComponent
 )
+from ..components.identity import IdentityComponent
+from ..components.message import MessageComponent
 from .agent_factory import AgentFactory
 from ..utils.logging_config import LoggingMixin, get_orchestrator_logger
 

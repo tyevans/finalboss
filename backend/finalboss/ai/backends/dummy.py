@@ -1,7 +1,8 @@
 """Dummy AI backend for testing and fallback behavior."""
 
 from typing import Dict, Any, List
-from ...components.ai import AIComponent, AIState
+from ...ai.components import AIComponent, AIState
+from ...components.message import MessageComponent
 from ...components.identity import IdentityComponent
 from ...core.entity import Entity
 from ...core.component import ComponentManager
@@ -31,7 +32,6 @@ class DummyBackend(AIBackend):
         self,
         entity: Entity,
         ai_component: AIComponent,
-        identity: IdentityComponent,
         context: Dict[str, Any],
         component_manager: ComponentManager
     ) -> Dict[str, Any]:
@@ -39,6 +39,13 @@ class DummyBackend(AIBackend):
         
         self.decision_count += 1
         current_state = ai_component.state
+        
+        logger.info(
+            f"Dummy backend processing agent",
+            entity_id=str(entity.id),
+            current_state=current_state.value if hasattr(current_state, 'value') else str(current_state),
+            context_keys=list(context.keys())
+        )
         
         # Simple state-based decisions
         if current_state == AIState.IDLE:
@@ -87,13 +94,73 @@ class DummyBackend(AIBackend):
             }
             
         elif current_state == AIState.COMMUNICATING:
-            # After communicating, go back to thinking
-            decision = {
-                'action': 'finish_communication',
-                'new_state': AIState.THINKING,
-                'reasoning': 'Finished communicating, back to planning',
-                'confidence': 0.8
-            }
+            # Generate a response to messages
+            message_comp = component_manager.get_component(entity.id, MessageComponent)
+            logger.info(
+                f"Processing COMMUNICATING state",
+                has_component=message_comp is not None,
+                has_messages=message_comp.has_messages() if message_comp else False,
+                inbox_size=len(message_comp.inbox) if message_comp else 0,
+                outbox_size=len(message_comp.outbox) if message_comp else 0
+            )
+            
+            if message_comp and message_comp.has_messages():
+                # Get the last message to respond to
+                last_message = message_comp.inbox[-1] if message_comp.inbox else None
+                if last_message:
+                    logger.info(
+                        f"Found message to respond to",
+                        message_content=last_message.content[:100],
+                        message_sender=last_message.sender,
+                        message_metadata=last_message.metadata
+                    )
+                    
+                    # Generate a simple response
+                    response_content = f"I understand you said: '{last_message.content[:50]}...'. I'm currently a simple test agent. How can I help you?"
+                    
+                    # Add response to outbox with proper metadata
+                    message_comp.send_message(
+                        content=response_content,
+                        metadata=last_message.metadata  # Preserve metadata including session_id
+                    )
+                    
+                    logger.info(
+                        f"Added response to outbox",
+                        response_content=response_content[:100],
+                        outbox_size=len(message_comp.outbox),
+                        metadata=last_message.metadata
+                    )
+                    
+                    # Clear the processed message from inbox
+                    message_comp.clear_inbox()
+                    
+                    decision = {
+                        'action': 'respond_to_message',
+                        'new_state': AIState.IDLE,
+                        'reasoning': 'Responded to message',
+                        'confidence': 0.9,
+                        'response': response_content
+                    }
+                else:
+                    logger.warning("No last message found in inbox")
+                    decision = {
+                        'action': 'finish_communication',
+                        'new_state': AIState.THINKING,
+                        'reasoning': 'No messages to respond to',
+                        'confidence': 0.8
+                    }
+            else:
+                logger.warning(
+                    f"No messages to process",
+                    has_component=message_comp is not None,
+                    has_messages=message_comp.has_messages() if message_comp else False
+                )
+                decision = {
+                    'action': 'finish_communication',
+                    'new_state': AIState.THINKING,
+                    'reasoning': 'No message component or messages',
+                    'confidence': 0.8
+                }
             
         else:
             # Fallback to idle
@@ -104,9 +171,13 @@ class DummyBackend(AIBackend):
                 'confidence': 0.4
             }
         
+        # Get identity for logging
+        identity = component_manager.get_component(entity.id, IdentityComponent)
+        agent_name = identity.name if identity else "Unknown"
+        
         logger.debug(
             "Dummy backend decision made",
-            agent_name=identity.name,
+            agent_name=agent_name,
             decision_count=self.decision_count,
             current_state=current_state.value if hasattr(current_state, 'value') else str(current_state),
             new_state=decision['new_state'].value,

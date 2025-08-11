@@ -19,7 +19,6 @@ class ContextProviderType(Enum):
     GOAL = "goal"
     IDENTITY = "identity"
     POSITION = "position"
-    INVENTORY = "inventory"
     ENVIRONMENT = "environment"
     SOCIAL = "social"
     TEMPORAL = "temporal"
@@ -68,7 +67,6 @@ class ContextProviderComponent(Component):
             ContextProviderType.GOAL: 9.0,
             ContextProviderType.MEMORY: 8.0,
             ContextProviderType.POSITION: 7.0,
-            ContextProviderType.INVENTORY: 6.0,
             ContextProviderType.ENVIRONMENT: 5.0,
             ContextProviderType.SOCIAL: 4.0,
             ContextProviderType.TEMPORAL: 3.0,

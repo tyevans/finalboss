@@ -173,7 +173,7 @@
   margin-bottom: var(--space-2);
 }
 
-.agent-name {
+.agent-node .agent-name {
   font-size: var(--font-size-xs);
   opacity: 0.8;
 }

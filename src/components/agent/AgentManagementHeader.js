@@ -6,7 +6,9 @@ const AgentManagementHeader = ({ currentOrganization, onCreateAgent }) => {
       <div className="header-left">
         <div>
           <h2 className="section-title">Agent Management</h2>
-          <p className="section-subtitle">for {currentOrganization.name}</p>
+          {currentOrganization && (
+            <p className="section-subtitle">for {currentOrganization.name}</p>
+          )}
         </div>
       </div>
       <div className="header-right">

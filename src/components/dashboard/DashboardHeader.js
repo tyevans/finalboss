@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../styles/DashboardHeader.css';
 
 const DashboardHeader = ({ 
   user, 
@@ -25,7 +26,7 @@ const DashboardHeader = ({
             className="profile-btn"
             title="Manage Profile"
           >
-            👤 Profile
+            👤 <span>Profile</span>
           </a>
           <button className="logout-btn" onClick={logout}>
             Sign Out

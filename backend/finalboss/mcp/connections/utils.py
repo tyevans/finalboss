@@ -3,8 +3,8 @@ import asyncio
 from typing import Dict, Any, Optional
 
 from mcp import StdioServerParameters
-from ....components.mcp import ToolResult
-from ....utils.logging_config import get_system_logger
+from ..components import ToolResult
+from finalboss.utils.logging_config import get_system_logger
 
 logger = get_system_logger("MCP.ConnectionUtils")
 

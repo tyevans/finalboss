@@ -63,6 +63,11 @@ class CurrentUser:
         self.all_roles = all_roles
         
         logger.debug(f"User {self.username} roles - Realm: {realm_roles}, Client: {client_roles}, All: {all_roles}")
+    
+    @property
+    def id(self):
+        """Get the database user ID"""
+        return self.db_user.id if self.db_user else None
 
 
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
@@ -182,6 +187,9 @@ async def require_organization_role(
     db: Session
 ) -> UserOrganization:
     """Check if user has required role in organization"""
+    logger.debug(f"Checking organization role for user {current_user.username} (ID: {current_user.db_user.id}) in organization {organization_id}")
+    logger.debug(f"Required roles: {[role.value for role in required_roles]}")
+    
     # Check if user is a member of the organization with required role
     membership = db.query(UserOrganization).filter(
         UserOrganization.user_id == current_user.db_user.id,
@@ -191,11 +199,23 @@ async def require_organization_role(
     ).first()
     
     if not membership:
+        # Check if user has any membership at all (for better debugging)
+        any_membership = db.query(UserOrganization).filter(
+            UserOrganization.user_id == current_user.db_user.id,
+            UserOrganization.organization_id == organization_id
+        ).first()
+        
+        if any_membership:
+            logger.warning(f"User {current_user.username} has membership in org {organization_id} but wrong role/inactive. Role: {any_membership.role}, Active: {any_membership.is_active}")
+        else:
+            logger.warning(f"User {current_user.username} has no membership in organization {organization_id}")
+            
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Insufficient permissions in organization. Required roles: {[role.value for role in required_roles]}"
         )
     
+    logger.debug(f"User {current_user.username} has role {membership.role} in organization {organization_id}")
     return membership
 
 
@@ -205,6 +225,7 @@ async def require_organization_access(
     db: Session
 ) -> UserOrganization:
     """Check if user has any access to organization"""
+    logger.debug(f"Checking organization access for user {current_user.username} to organization {organization_id}")
     return await require_organization_role(
         organization_id,
         [UserRole.OWNER, UserRole.ADMIN, UserRole.MEMBER, UserRole.VIEWER],

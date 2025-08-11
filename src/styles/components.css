@@ -9,6 +9,7 @@
    - Hover effects: Standardized transform and background changes
    - Metrics/Activities: Consolidated similar item patterns
    - Organization components: Unified org-related component styling
+   - Section titles: Centralized .section-title definition with consistent styling
    
    STATUS COLOR GROUPS:
    - .status-success/.status-active: Green (success states)
@@ -19,6 +20,56 @@
    - .status-busy: Orange (busy states)
    - .status-paused: Blue (paused states)
    ============================================== */
+
+/* ==============================================
+   SECTION TITLES - Centralized Definition
+   ============================================== */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-4) 0;
+  line-height: var(--line-height-tight);
+}
+
+/* Section title variants */
+.section-title--large {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-6);
+}
+
+.section-title--small {
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--space-3);
+}
+
+.section-title--centered {
+  justify-content: center;
+  text-align: center;
+}
+
+.section-title--no-margin {
+  margin-bottom: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .section-title {
+    font-size: var(--font-size-xl);
+  }
+  
+  .section-title--large {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .section-title--small {
+    font-size: var(--font-size-lg);
+  }
+}
 
 /* Status Indicators */
 .status-badge {
@@ -109,6 +160,26 @@
 .status-indicator.error {
   background: rgb(239, 68, 68);
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+}
+
+.status-indicator.status-success {
+  background: var(--color-success);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
+}
+
+.status-indicator.status-error {
+  background: var(--color-error);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+}
+
+.status-indicator.status-warning {
+  background: var(--color-warning);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
+}
+
+.status-indicator.status-neutral {
+  background: var(--color-neutral);
+  box-shadow: 0 0 0 2px rgba(156, 163, 175, 0.3);
 }
 
 /* Base Glass Effect Components */

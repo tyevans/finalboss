@@ -36,6 +36,7 @@ class MCPServerBase(BaseModel):
     transport: str = Field(default="http", max_length=50)
     auth_type: MCPAuthType = MCPAuthType.NONE
     auth_config: Optional[Dict[str, Any]] = None
+    transport_config: Optional[Dict[str, Any]] = None
     timeout_seconds: int = Field(default=30, gt=0)
     max_retries: int = Field(default=3, ge=0)
     retry_delay_seconds: int = Field(default=5, ge=0)

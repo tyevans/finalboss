@@ -10,12 +10,7 @@
   flex: 1;
 }
 
-.section-title {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: white;
-  margin: 0 0 var(--space-1) 0;
-}
+/* .section-title - using centralized definition from components.css */
 
 .section-subtitle {
   font-size: var(--font-size-base);

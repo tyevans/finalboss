@@ -1,18 +1,21 @@
 """MCP tool execution system."""
 import asyncio
-from typing import Dict, Any
+from typing import Dict, Any, Type, Optional
 
 from jsonschema import validate, ValidationError as JSONValidationError
 
-from ...core.system import System
-from ...core.entity import EntityManager
-from ...core.component import ComponentManager
-from ...components.mcp import (
+from finalboss.core.system import System
+from finalboss.core.entity import EntityManager
+from finalboss.core.component import ComponentManager
+from .components import (
     MCPClientComponent, ToolResult, ToolSchema,
     ConnectionError, ToolNotFoundError, ToolExecutionError, ValidationError
 )
-from ...components.ai import AIComponent
-from ...utils.logging_config import LoggingMixin, get_system_logger
+from ..ai.components import AIComponent
+from ..builtin_tools.base import BuiltinTool
+from ..builtin_tools.registry import builtin_tool_registry
+from ..components.task import TaskComponent
+from finalboss.utils.logging_config import LoggingMixin, get_system_logger
 
 logger = get_system_logger("MCP.Execution")
 
@@ -46,6 +49,34 @@ class MCPToolSystem(System, LoggingMixin):
         # Tool execution is triggered by AI backends or other systems
         pass
     
+    def register_builtin_tool(self, entity_id, tool_class: Type[BuiltinTool], component_manager: Optional[ComponentManager] = None) -> None:
+        """Register a built-in tool for an entity.
+        
+        Args:
+            entity_id: The entity ID
+            tool_class: The built-in tool class to register
+            component_manager: Optional component manager to update MCP component
+        """
+        # Register with the registry
+        builtin_tool_registry.register_tool_for_entity(entity_id, tool_class)
+        
+        # Also register with MCP component if available
+        if component_manager:
+            mcp_client = component_manager.get_component(entity_id, MCPClientComponent)
+            if mcp_client:
+                # Convert builtin tool schema to MCP ToolSchema
+                builtin_schema = tool_class.get_schema()
+                mcp_schema = ToolSchema(
+                    name=builtin_schema.name,
+                    description=builtin_schema.description,
+                    parameters=builtin_schema.parameters,
+                    category=builtin_schema.category,
+                    server_name=builtin_schema.server_name
+                )
+                mcp_client.register_builtin_tool(mcp_schema)
+        
+        logger.info(f"Registered built-in tool {tool_class.name} for entity {entity_id}")
+    
     async def execute_tool(
         self,
         entity,
@@ -61,6 +92,35 @@ class MCPToolSystem(System, LoggingMixin):
             tool_name=tool_name,
             parameters=parameters
         )
+        
+        # Check if it's a built-in tool first
+        logger.debug(
+            "Checking for built-in tool",
+            entity_id=str(entity.id),
+            tool_name=tool_name,
+            registered_tools=list(builtin_tool_registry.get_entity_tools(entity.id).keys())
+        )
+        
+        builtin_tool = builtin_tool_registry.get_tool(entity.id, tool_name)
+        if builtin_tool:
+            logger.debug(
+                "Found built-in tool, executing",
+                entity_id=str(entity.id),
+                tool_name=tool_name,
+                tool_class=builtin_tool.__name__
+            )
+            return await self._execute_builtin_tool(
+                entity,
+                tool_name,
+                parameters,
+                component_manager
+            )
+        else:
+            logger.debug(
+                "Built-in tool not found, checking MCP tools",
+                entity_id=str(entity.id),
+                tool_name=tool_name
+            )
         
         mcp_client = component_manager.get_component(entity.id, MCPClientComponent)
         
@@ -163,6 +223,71 @@ class MCPToolSystem(System, LoggingMixin):
                 schema=tool_schema.parameters
             )
             raise ValidationError(f"Parameter validation failed: {e.message}")
+    
+    async def _execute_builtin_tool(
+        self,
+        entity,
+        tool_name: str,
+        parameters: Dict[str, Any],
+        component_manager: ComponentManager
+    ) -> ToolResult:
+        """Execute a built-in tool for an entity.
+        
+        Args:
+            entity: The entity executing the tool
+            tool_name: Name of the tool
+            parameters: Tool parameters
+            component_manager: Component manager for accessing entity components
+            
+        Returns:
+            ToolResult with execution outcome
+        """
+        logger.debug(f"Executing built-in tool {tool_name} for entity {entity.id}")
+        
+        # Build context for tool execution
+        context = {}
+        
+        # Add task component if tool needs it
+        task_component = component_manager.get_component(entity.id, TaskComponent)
+        if task_component:
+            context['task_component'] = task_component
+        
+        # Execute the tool
+        try:
+            result = await builtin_tool_registry.execute_tool(
+                entity.id,
+                tool_name,
+                parameters,
+                context
+            )
+            
+            # Update statistics
+            self._execution_stats['tools_executed'] += 1
+            if result.get('success', False):
+                self._execution_stats['successful_executions'] += 1
+            else:
+                self._execution_stats['failed_executions'] += 1
+            
+            return ToolResult(
+                tool_name=tool_name,
+                success=result.get('success', False),
+                result=result,
+                error=result.get('error'),
+                server_name="builtin"
+            )
+            
+        except Exception as e:
+            logger.error(f"Error executing built-in tool {tool_name}: {e}")
+            self._execution_stats['tools_executed'] += 1
+            self._execution_stats['failed_executions'] += 1
+            
+            return ToolResult(
+                tool_name=tool_name,
+                success=False,
+                result={},
+                error=str(e),
+                server_name="builtin"
+            )
     
     def get_execution_stats(self) -> Dict[str, Any]:
         """Get execution statistics."""
